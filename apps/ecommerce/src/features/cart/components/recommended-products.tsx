@@ -4,13 +4,13 @@ import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+} from '@/components/ui/drawer'
 import { ProductGrid } from '@/components/share/ProductGrid'
 import { ProductCard } from '@/features/product/components'
 import { useHydrated } from '@/features/product/components/use-hydrated'
@@ -83,7 +83,7 @@ export function RecommendedProducts({
   )
 }
 
-/** Opens once per page view, on mobile only, without an overlay so the checkout stays usable. */
+/** Opens once per page view, on mobile only; modal so the page behind is locked while it is open. */
 function RecommendedDrawer({ products }: { products: Product[] }) {
   const [open, setOpen] = useState(false)
   const { toggle, isLiked } = useWishlistStore()
@@ -95,22 +95,16 @@ function RecommendedDrawer({ products }: { products: Product[] }) {
   }, [])
 
   return (
-    <Sheet open={open} onOpenChange={setOpen} modal={false}>
-      <SheetContent
-        side="bottom"
-        showCloseButton={false}
-        onInteractOutside={(event) => event.preventDefault()}
-        onOpenAutoFocus={(event) => event.preventDefault()}
-        className="bg-surface max-h-[52vh] gap-0 p-0 motion-reduce:data-closed:animate-none motion-reduce:data-open:animate-none md:hidden"
-      >
-        <SheetHeader className="flex-row items-start justify-between gap-4 px-4 pt-4 pb-3">
+    <Drawer open={open} onOpenChange={setOpen}>
+      <DrawerContent className="bg-surface max-h-[85dvh] gap-0 md:hidden">
+        <DrawerHeader className="flex-row items-start justify-between gap-4 px-4 pt-3 pb-3 text-left">
           <div>
-            <SheetTitle className="font-heading text-xl font-normal">{HEADING.cart}</SheetTitle>
-            <SheetDescription className="text-[13px]">
+            <DrawerTitle className="font-heading text-xl font-normal">{HEADING.cart}</DrawerTitle>
+            <DrawerDescription className="text-[13px]">
               Piezas que suelen sumarse a este pedido.
-            </SheetDescription>
+            </DrawerDescription>
           </div>
-          <SheetClose asChild>
+          <DrawerClose asChild>
             <Button
               variant="ghost"
               size="icon-lg"
@@ -119,11 +113,14 @@ function RecommendedDrawer({ products }: { products: Product[] }) {
             >
               <X />
             </Button>
-          </SheetClose>
-        </SheetHeader>
-        <ul className="flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-5">
+          </DrawerClose>
+        </DrawerHeader>
+        <ul
+          data-vaul-no-drag
+          className="grid min-h-0 flex-1 grid-cols-2 gap-3 overflow-x-hidden overflow-y-auto overscroll-contain px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+        >
           {products.map((product) => (
-            <li key={product.id} className="w-[42%] shrink-0 snap-start">
+            <li key={product.id} className="min-w-0">
               <ProductCard
                 product={product}
                 liked={isLiked(product.id)}
@@ -132,7 +129,7 @@ function RecommendedDrawer({ products }: { products: Product[] }) {
             </li>
           ))}
         </ul>
-      </SheetContent>
-    </Sheet>
+      </DrawerContent>
+    </Drawer>
   )
 }

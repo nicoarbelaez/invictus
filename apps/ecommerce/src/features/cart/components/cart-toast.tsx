@@ -7,14 +7,13 @@ import { formatCurrency } from '@/utils/formatters/currency'
 import { useCartUIStore } from '@/features/cart/store'
 
 interface CartToastProps {
-  id: string | number
   title: string
   price: number
   quantity: number
   image?: string
 }
 
-function CartToast({ id, title, price, quantity, image }: CartToastProps) {
+function CartToast({ title, price, quantity, image }: CartToastProps) {
   const openSheet = useCartUIStore((state) => state.openSheet)
 
   return (
@@ -35,14 +34,7 @@ function CartToast({ id, title, price, quantity, image }: CartToastProps) {
         </p>
       </div>
 
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => {
-          sonnerToast.dismiss(id)
-          openSheet()
-        }}
-      >
+      <Button variant="outline" size="sm" onClick={openSheet}>
         Ver carrito
       </Button>
     </div>
@@ -57,7 +49,11 @@ export interface ShowCartToastOptions {
 }
 
 export function showCartToast(options: ShowCartToastOptions) {
-  sonnerToast.custom((id) => <CartToast id={id} {...options} />, {
+  const { trackToast, untrackToast } = useCartUIStore.getState()
+  const id = sonnerToast.custom(() => <CartToast {...options} />, {
     duration: 4000,
+    onDismiss: () => untrackToast(id),
+    onAutoClose: () => untrackToast(id),
   })
+  trackToast(id)
 }
