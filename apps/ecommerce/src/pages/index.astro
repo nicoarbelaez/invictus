@@ -1,15 +1,20 @@
 ---
 import BaseLayout from '@/layouts/base-layout.astro'
 import Hero from '@/components/landing/hero.astro'
-import { ProductList } from '@/components/share/ProductList'
-import { productRepository } from '@/features/product/repository'
-
-const products = await productRepository.getProducts()
+import CategoryMosaic from '@/components/landing/category-mosaic.astro'
+import FeaturedProducts from '@/components/landing/featured-products.astro'
+import GoldCertified from '@/components/landing/gold-certified.astro'
+import Reviews from '@/components/landing/reviews.astro'
+import SellGoldBand from '@/components/landing/sell-gold-band.astro'
+import Shipping from '@/components/landing/shipping.astro'
 ---
 
 <BaseLayout>
   <Hero />
-  <div class="mx-auto flex min-h-screen max-w-6xl flex-col px-8 pt-14 lg:px-12">
-    <ProductList products={products} client:visible={{ rootMargin: '200px' }} />
-  </div>
+  <CategoryMosaic />
+  <FeaturedProducts />
+  <GoldCertified />
+  <Reviews />
+  <SellGoldBand />
+  <Shipping />
 </BaseLayout>

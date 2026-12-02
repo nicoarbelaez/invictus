@@ -1,0 +1,104 @@
+---
+import BaseLayout from '@/layouts/base-layout.astro'
+import SectionHeading from '@/components/landing/section-heading.astro'
+import { buttonVariants } from '@/components/ui/button'
+import { WHATSAPP_NUMBER } from '@/config/site'
+
+// wa.me works on desktop and mobile without client JS (buildWhatsAppUrl needs `navigator`).
+const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+  'Hola, quiero cotizar una pieza de oro. Les envío foto y peso.'
+)}`
+
+const steps = [
+  {
+    title: 'Envíanos foto y peso',
+    text: 'Escríbenos por WhatsApp con una foto de la pieza y su peso en gramos, si lo conoces.',
+  },
+  {
+    title: 'Te damos una cotización',
+    text: 'Revisamos la ley y el estado de la pieza y te respondemos con una oferta sin compromiso.',
+  },
+  {
+    title: 'Recibes tu pago',
+    text: 'Si aceptas, verificamos la pieza y te pagamos el mismo día.',
+  },
+]
+
+// MOCK FAQ content until the buying process is confirmed (DESIGN.md §5).
+const MOCK_FAQ = [
+  {
+    question: '¿Qué tipo de oro compran?',
+    answer:
+      'Compramos joyas y piezas de oro de 10K, 14K, 18K y 24K, completas o dañadas. No compramos piezas enchapadas.',
+  },
+  {
+    question: '¿Cómo se paga?',
+    answer: 'Por transferencia bancaria o en efectivo, una vez verificada la pieza.',
+  },
+  {
+    question: '¿Necesito factura de compra?',
+    answer:
+      'No es obligatoria. Te pediremos tu documento de identidad para registrar la operación.',
+  },
+]
+---
+
+<BaseLayout
+  title="Compramos tu oro"
+  description="Cotiza tus joyas de oro por WhatsApp: envía foto y peso, recibe una oferta y tu pago."
+>
+  <section class="mx-auto max-w-7xl px-4 pt-10 pb-14 md:px-6 md:pt-20 md:pb-24">
+    <div class="max-w-2xl">
+      <h1 class="font-heading text-4xl leading-tight font-normal text-balance md:text-[56px]">
+        Compramos tu oro
+      </h1>
+      <p class="text-muted-foreground mt-4 text-[15px] leading-relaxed md:text-base">
+        Vende tus joyas de oro de forma segura. Te damos una cotización por WhatsApp a partir de una
+        foto y el peso de la pieza.
+      </p>
+      <a
+        href={whatsappUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class={buttonVariants({ size: 'lg', className: 'mt-8 w-full md:w-auto' })}
+      >
+        Cotizar por WhatsApp
+      </a>
+    </div>
+  </section>
+
+  <section aria-labelledby="pasos" class="bg-surface">
+    <div class="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-24">
+      <SectionHeading id="pasos" title="Cómo funciona" />
+      <ol class="grid gap-8 md:grid-cols-3 md:gap-6">
+        {
+          steps.map((step, i) => (
+            <li class="border-border border-t pt-6">
+              <span class="font-heading text-gold text-4xl tabular-nums" aria-hidden="true">
+                {i + 1}
+              </span>
+              <h3 class="mt-3 text-base font-medium">{step.title}</h3>
+              <p class="text-muted-foreground mt-2 text-[15px] leading-relaxed">{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="preguntas" class="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-24">
+    <div class="max-w-3xl">
+      <SectionHeading id="preguntas" title="Preguntas frecuentes" />
+      <dl class="divide-border border-border divide-y border-y">
+        {
+          MOCK_FAQ.map((item) => (
+            <div class="py-6">
+              <dt class="text-base font-medium">{item.question}</dt>
+              <dd class="text-muted-foreground mt-2 text-[15px] leading-relaxed">{item.answer}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+</BaseLayout>

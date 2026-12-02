@@ -1,9 +1,14 @@
 export { MobileMenuDrawer } from './mobile-menu-drawer'
-export { NavActions } from './NavActions'
-export { NavbarMotion } from './NavbarMotion'
+export { NavActions } from './nav-actions'
+export { NavbarMotion } from './navbar-motion'
 export { NavBrand } from './nav-brand'
-export { type NavCategory, NavCategoriesBar } from './NavCategoriesBar'
-export { NavDesktop } from './nav-desktop'
+export {
+  type NavCategory,
+  GOLD_BUYING_HREF,
+  NavDesktop,
+  iconButtonClass,
+  navLinkClass,
+} from './nav-desktop'
 export { NavMobile } from './nav-mobile'
-export { NavSearch } from './NavSearch'
+export { NavSearch } from './nav-search'
 export { useNavScroll } from './useNavScroll'

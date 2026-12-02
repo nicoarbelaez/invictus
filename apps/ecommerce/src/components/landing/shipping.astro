@@ -1,0 +1,44 @@
+---
+import { Globe, MapPin, Truck } from 'lucide-react'
+import SectionHeading from '@/components/landing/section-heading.astro'
+
+// MOCK delivery times until real shipping data is confirmed (DESIGN.md §9).
+const MOCK_SHIPPING = [
+  {
+    icon: MapPin,
+    title: 'Cali',
+    time: 'Entrega en 24 horas',
+    text: 'Envío a domicilio en toda la ciudad.',
+  },
+  {
+    icon: Truck,
+    title: 'Nacional',
+    time: '2 a 4 días hábiles',
+    text: 'Envío asegurado a todo Colombia.',
+  },
+  {
+    icon: Globe,
+    title: 'Internacional',
+    time: '5 a 10 días hábiles',
+    text: 'Consulta destinos y costos por WhatsApp.',
+  },
+]
+---
+
+<section aria-labelledby="envios" class="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-24">
+  <SectionHeading id="envios" title="Envíos" />
+  <ul class="grid gap-8 md:grid-cols-3 md:gap-6">
+    {
+      MOCK_SHIPPING.map(({ icon: Icon, title, time, text }) => (
+        <li class="flex gap-4">
+          <Icon className="text-gold mt-0.5 size-6 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+          <div>
+            <h3 class="text-base font-medium">{title}</h3>
+            <p class="mt-1 text-[15px] font-medium tabular-nums">{time}</p>
+            <p class="text-muted-foreground mt-1 text-[15px] leading-relaxed">{text}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</section>

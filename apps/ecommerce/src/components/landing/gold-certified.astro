@@ -1,0 +1,45 @@
+---
+import { BadgeCheck, Gem, ShieldCheck } from 'lucide-react'
+import SectionHeading from '@/components/landing/section-heading.astro'
+
+const points = [
+  {
+    icon: Gem,
+    title: '75 % oro puro',
+    text: 'El oro 18K tiene 18 de 24 partes de oro. Es resistente para el uso diario y conserva su color.',
+  },
+  {
+    icon: BadgeCheck,
+    title: 'Certificado por pieza',
+    text: 'Cada joya se entrega con su certificado de ley 18K y su peso en gramos.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Garantía de 12 meses',
+    text: 'Cubre defectos de fabricación en broches, soldaduras y engastes.',
+  },
+]
+---
+
+<section aria-labelledby="oro-18k" class="bg-surface">
+  <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-12 md:gap-12 md:px-6 md:py-24">
+    <div class="md:col-span-5">
+      <SectionHeading id="oro-18k" title="Oro 18K certificado" />
+      <p class="text-muted-foreground -mt-4 max-w-md text-[15px] leading-relaxed md:text-base">
+        Vendemos solo joyería en oro 18K. Cada pieza indica su peso, su ley y su precio antes de que
+        decidas.
+      </p>
+    </div>
+    <ul class="grid gap-8 md:col-span-7 md:grid-cols-3 md:gap-6">
+      {
+        points.map(({ icon: Icon, title, text }) => (
+          <li class="border-border border-t pt-6">
+            <Icon className="text-gold size-6" strokeWidth={1.5} aria-hidden="true" />
+            <h3 class="mt-4 text-base font-medium">{title}</h3>
+            <p class="text-muted-foreground mt-2 text-[15px] leading-relaxed">{text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

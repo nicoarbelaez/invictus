@@ -7,20 +7,18 @@ interface NavBarProps {
   categories: NavCategory[]
   siteName: string
   logoUrl: string
+  currentPath: string
 }
 
-export function NavBar({ categories, siteName, logoUrl }: NavBarProps) {
+export function NavBar({ categories, siteName, logoUrl, currentPath }: NavBarProps) {
+  const props = { categories, siteName, logoUrl, currentPath }
+
   return (
     <>
-      <NavbarMotion className="hidden lg:block">
-        <NavDesktop categories={categories} siteName={siteName} logoUrl={logoUrl} />
+      <NavbarMotion>
+        <NavDesktop className="hidden lg:flex" {...props} />
+        <NavMobile className="lg:hidden" {...props} />
       </NavbarMotion>
-
-      <NavbarMotion className="lg:hidden">
-        <NavMobile categories={categories} siteName={siteName} logoUrl={logoUrl} />
-      </NavbarMotion>
-
-      <div aria-hidden="true" className="h-14 shrink-0 lg:h-[108px]" />
 
       <CartSheet />
     </>

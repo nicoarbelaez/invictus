@@ -1,31 +1,67 @@
-import {
-  NavActions,
-  NavBrand,
-  NavCategoriesBar,
-  NavSearch,
-  type NavCategory,
-} from '@/components/global/nav'
+import { cn } from '@/lib/utils'
+import { NavActions, NavBrand, NavSearch } from '@/components/global/nav'
+
+export interface NavCategory {
+  label: string
+  href: string
+}
+
+/** Page owned by the home unit (DESIGN.md §5 "Compramos tu oro"). */
+export const GOLD_BUYING_HREF = '/compramos-tu-oro'
+
+export const navLinkClass =
+  'text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground decoration-gold rounded-sm text-sm font-medium underline-offset-[6px] transition-colors outline-none hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:underline'
+
+// shortcut: Button size="icon" is 32px; header icons need a 40px target. Move to a cva size if reused.
+export const iconButtonClass = 'size-10'
 
 interface NavDesktopProps {
   categories: NavCategory[]
   siteName: string
   logoUrl: string
+  currentPath: string
+  className?: string
 }
 
-export function NavDesktop({ categories, siteName, logoUrl }: NavDesktopProps) {
+export function NavDesktop({
+  categories,
+  siteName,
+  logoUrl,
+  currentPath,
+  className,
+}: NavDesktopProps) {
   return (
-    <>
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-4 px-8 lg:px-12">
-        <NavBrand siteName={siteName} logoUrl={logoUrl} />
+    <div className={cn('mx-auto h-18 w-full max-w-7xl items-center gap-10 px-6', className)}>
+      <NavBrand className="h-11" siteName={siteName} logoUrl={logoUrl} />
 
-        <div className="flex flex-1 justify-center">
-          <NavSearch />
-        </div>
+      <nav aria-label="Categorías" className="flex-1">
+        <ul className="flex items-center gap-7">
+          {categories.map((category) => (
+            <li key={category.href}>
+              <a
+                href={category.href}
+                aria-current={currentPath === category.href ? 'page' : undefined}
+                className={navLinkClass}
+              >
+                {category.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
+      <a
+        href={GOLD_BUYING_HREF}
+        aria-current={currentPath === GOLD_BUYING_HREF ? 'page' : undefined}
+        className={navLinkClass}
+      >
+        Compramos tu oro
+      </a>
+
+      <div className="-mr-2 flex items-center gap-1">
+        <NavSearch />
         <NavActions />
       </div>
-
-      <NavCategoriesBar categories={categories} />
-    </>
+    </div>
   )
 }

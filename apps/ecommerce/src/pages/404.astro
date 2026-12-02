@@ -1,62 +1,53 @@
 ---
 import BaseLayout from '@/layouts/base-layout.astro'
-import { Button } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { ProductList } from '@/components/share/ProductList'
-import { Separator } from '@/components/ui/separator'
-import IconWrapper from '@/components/IconWrapper.astro'
-import { ChevronLeft } from 'lucide-react'
 import { productRepository } from '@/features/product/repository'
+import { WHATSAPP_NUMBER } from '@/config/site'
 
-const products = await productRepository.getProducts()
+const products = (await productRepository.getProducts()).slice(0, 4)
 ---
 
 <BaseLayout
   title="Página no encontrada | Invictus Joyas"
   description="La página que buscas no existe."
-  className="flex flex-col gap-28"
 >
-  <div class="flex flex-col items-center justify-center pt-28 text-center">
-    <p class="text-muted-foreground text-sm font-medium tracking-widest uppercase">404</p>
-    <h1 class="mt-4 text-3xl font-medium tracking-tight md:text-4xl">Página no encontrada</h1>
-    <p class="text-muted-foreground mt-3 max-w-sm text-sm text-balance">
-      La página que buscas no existe o fue movida. Vuelve al inicio para seguir explorando nuestra
-      colección.
+  <section class="mx-auto max-w-7xl px-4 pt-20 pb-14 text-center md:px-6 md:pt-28 md:pb-24">
+    <p class="text-muted-foreground text-sm">Error 404</p>
+    <h1 class="font-heading mt-4 text-[36px] leading-tight text-balance md:text-[56px]">
+      No encontramos esta página
+    </h1>
+    <p
+      class="text-muted-foreground mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-balance md:text-base"
+    >
+      Es posible que el enlace haya cambiado o que la pieza ya no esté disponible.
     </p>
-    <div class="mt-4 flex flex-wrap justify-center gap-3">
-      <a href="/">
-        <Button variant="outline">
-          <ChevronLeft />
-          <span>Volver al inicio</span>
-        </Button>
-      </a>
-
+    <div class="mt-8 flex flex-col items-center gap-5">
+      <a href="/" class={buttonVariants({ size: 'lg' })}>Volver al inicio</a>
       <a
-        href="https://www.instagram.com/invictusjoyas/"
-        class="inline-flex items-center gap-2"
-        rel="external noreferrer noopener"
+        href={`https://wa.me/${WHATSAPP_NUMBER}`}
         target="_blank"
+        rel="noopener noreferrer"
+        class={cn(buttonVariants({ variant: 'link' }), 'h-auto px-0')}
       >
-        <Button>
-          <IconWrapper icon="mdi:instagram" />
-          <span>@invictusjoyas</span>
-        </Button>
-      </a>
-
-      <a
-        href="https://www.tiktok.com/@invictusjoyas"
-        class="inline-flex items-center gap-2"
-        rel="external noreferrer noopener"
-        target="_blank"
-      >
-        <Button variant="secondary">
-          <IconWrapper icon="ic:baseline-tiktok" />
-          <span>@invictusjoyas</span>
-        </Button>
+        Buscar una pieza por WhatsApp
       </a>
     </div>
-  </div>
+  </section>
 
-  <Separator />
-
-  <ProductList products={products} client:visible={{ rootMargin: '100px' }} />
+  {
+    products.length > 0 && (
+      <section class="border-t" aria-labelledby="suggested-title">
+        <div class="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-24">
+          <h2 id="suggested-title" class="font-heading text-[28px] md:text-[36px]">
+            Piezas que te pueden gustar
+          </h2>
+          <div class="mt-8">
+            <ProductList products={products} client:visible={{ rootMargin: '100px' }} />
+          </div>
+        </div>
+      </section>
+    )
+  }
 </BaseLayout>

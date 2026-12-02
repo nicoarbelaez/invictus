@@ -1,9 +1,10 @@
 'use client'
 
-import { Heart, ShoppingCart } from 'lucide-react'
+import { Heart, ShoppingBag } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { CountBadge } from '@/components/share'
+import { iconButtonClass } from '@/components/global/nav'
 import { useWishlistStore } from '@/features/product/store'
 import { useCartStore, useCartUIStore } from '@/features/cart/store'
 
@@ -28,15 +29,16 @@ export function NavActions({ className, cartOnly = false }: NavActionsProps) {
           <Button
             variant="ghost"
             size="icon"
+            className={iconButtonClass}
             aria-label={`Favoritos${wishlistCount > 0 ? ` (${wishlistCount})` : ''}`}
             asChild
           >
             <a href="/wishlist">
-              <Heart className="size-5" />
+              <Heart className="size-5" strokeWidth={1.5} />
             </a>
           </Button>
 
-          <CountBadge count={wishlistCount} floating position="top-left" />
+          <CountBadge count={wishlistCount} floating className="top-0.5 right-0.5" />
         </div>
       )}
 
@@ -44,13 +46,14 @@ export function NavActions({ className, cartOnly = false }: NavActionsProps) {
         <Button
           variant="ghost"
           size="icon"
+          className={iconButtonClass}
           aria-label={`Carrito${cartCount > 0 ? ` (${cartCount})` : ''}`}
           onClick={openSheet}
         >
-          <ShoppingCart className="size-5" />
+          <ShoppingBag className="size-5" strokeWidth={1.5} />
         </Button>
 
-        <CountBadge count={cartCount} floating position="top-right" />
+        <CountBadge count={cartCount} floating className="top-0.5 right-0.5" />
       </div>
     </div>
   )

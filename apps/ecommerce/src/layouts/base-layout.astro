@@ -1,6 +1,7 @@
 ---
 import BaseHead from '@/components/base-head.astro'
-import Footer from '@/components/global/Footer.astro'
+import AnnouncementBar from '@/components/global/announcement-bar.astro'
+import Footer from '@/components/global/footer.astro'
 import { NavBar } from '@/components/global/nav-bar'
 import { Toaster } from '@/components/ui/sonner'
 import { cn } from '@/lib/utils'
@@ -55,20 +56,30 @@ const navCategories = categories.map((c) => ({
   </head>
 
   <body class="bg-background text-foreground">
+    <a
+      href="#main"
+      class="bg-primary text-primary-foreground focus-visible:ring-ring sr-only z-60 rounded-full px-4 py-2 text-sm focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus-visible:ring-2"
+    >
+      Saltar al contenido
+    </a>
+
+    <AnnouncementBar />
+
     <NavBar
       categories={navCategories}
       siteName={site.siteName}
       logoUrl={site.logoUrl}
+      currentPath={Astro.url.pathname.replace(/\/$/, '') || '/'}
       client:idle={{ timeout: 200 }}
     />
     <Toaster position="bottom-right" richColors client:idle />
 
     <div class="flex min-h-dvh flex-col">
-      <main class={cn('grow', className)}>
+      <main id="main" class={cn('grow', className)}>
         <slot />
       </main>
 
-      <Footer />
+      <Footer categories={navCategories} siteName={site.siteName} />
     </div>
   </body>
 </html>

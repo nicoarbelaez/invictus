@@ -17,6 +17,7 @@ interface NavbarMotionProps {
   className?: string
 }
 
+// Sticky (not fixed) so the static announcement bar above scrolls away and no spacer is needed.
 export function NavbarMotion({ children, className }: NavbarMotionProps) {
   const isVisible = useNavScroll()
   const shouldReduceMotion = useReducedMotion()
@@ -27,10 +28,7 @@ export function NavbarMotion({ children, className }: NavbarMotionProps) {
       variants={variants}
       animate={isVisible ? 'visible' : 'hidden'}
       transition={shouldReduceMotion ? INSTANT_TRANSITION : BASE_TRANSITION}
-      className={cn(
-        'bg-background/95 supports-backdrop-filter:bg-background/70 fixed inset-x-0 top-0 z-50 border-b backdrop-blur',
-        className
-      )}
+      className={cn('bg-background sticky top-0 z-50 border-b', className)}
     >
       {children}
     </motion.header>

@@ -1,11 +1,117 @@
-<footer>
-  <div class="mx-auto w-fit justify-center py-12 text-center">
-    <p class="text-base-900 text-base font-medium">Invictus Joyas</p>
-    <p class="text-base-500 mt-1 text-sm">
-      Diseñado y desarrollado por<br />
-      <a href="https://arbelaeznicolas.dev/" class="hover:text-base-500 underline transition-all">
-        Arbelaez Nicolas
+---
+import { MessageCircle } from 'lucide-react'
+import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+import { GOLD_BUYING_HREF, type NavCategory } from '@/components/global/nav'
+import { PHONE, WHATSAPP_NUMBER } from '@/config/site'
+
+interface Props {
+  categories: NavCategory[]
+  siteName: string
+}
+
+const { categories, siteName } = Astro.props
+
+const whatsappHref = `https://wa.me/${WHATSAPP_NUMBER}`
+const phoneLabel = PHONE.replace(/^\+57(\d{3})(\d{3})(\d{4})$/, '+57 $1 $2 $3')
+const year = new Date().getFullYear()
+
+// Mock until the business confirms hours and legal pages (DESIGN.md §9).
+const openingHours = [
+  'Lunes a viernes, 9:00 a. m. a 6:00 p. m.',
+  'Sábados, 9:00 a. m. a 1:00 p. m.',
+]
+const legalLinks = [
+  { label: 'Términos y condiciones', href: '/terminos-y-condiciones' },
+  { label: 'Política de privacidad', href: '/politica-de-privacidad' },
+  { label: 'Envíos, cambios y garantía', href: '/envios-y-garantia' },
+]
+
+const linkClass =
+  'text-muted-foreground hover:text-foreground decoration-gold focus-visible:ring-ring rounded-sm underline-offset-4 transition-colors outline-none hover:underline focus-visible:ring-2'
+const headingClass = 'text-foreground text-sm font-medium'
+---
+
+<footer class="bg-background border-t">
+  <div
+    class="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-14 md:grid-cols-12 md:px-6 md:py-20"
+  >
+    <div class="col-span-2 md:col-span-4">
+      <p class="font-heading text-2xl">{siteName}</p>
+      <p class="text-muted-foreground mt-3 max-w-xs text-[15px] leading-relaxed">
+        Joyería en oro 18K certificado. Te asesoramos de forma personalizada por WhatsApp.
+      </p>
+      <a
+        href={whatsappHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        class={cn(buttonVariants({ variant: 'link' }), 'mt-5 h-auto px-0')}
+      >
+        <MessageCircle className="text-gold" strokeWidth={1.5} aria-hidden="true" />
+        Escribir por WhatsApp
       </a>
-    </p>
+    </div>
+
+    <nav aria-label="Categorías" class="md:col-span-2">
+      <h2 class={headingClass}>Categorías</h2>
+      <ul class="mt-4 space-y-3 text-sm">
+        {
+          categories.map((category) => (
+            <li>
+              <a href={category.href} class={linkClass}>
+                {category.label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href={GOLD_BUYING_HREF} class={linkClass}>Compramos tu oro</a>
+        </li>
+      </ul>
+    </nav>
+
+    <nav aria-label="Legales" class="md:order-last md:col-span-3">
+      <h2 class={headingClass}>Legales</h2>
+      <ul class="mt-4 space-y-3 text-sm">
+        {
+          legalLinks.map((link) => (
+            <li>
+              <a href={link.href} class={linkClass}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="col-span-2 md:col-span-3">
+      <h2 class={headingClass}>Atención al cliente</h2>
+      <ul class="text-muted-foreground mt-4 space-y-1 text-sm">
+        {openingHours.map((line) => <li>{line}</li>)}
+      </ul>
+      <p class="mt-4 text-sm">
+        <a href={whatsappHref} target="_blank" rel="noopener noreferrer" class={linkClass}>
+          WhatsApp {phoneLabel}
+        </a>
+      </p>
+    </div>
+  </div>
+
+  <div class="border-t">
+    <div
+      class="text-muted-foreground mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs md:flex-row md:justify-between md:px-6"
+    >
+      <p>© {year} {siteName}. Oro 18K certificado.</p>
+      <p>
+        Diseño y desarrollo:
+        <a
+          href="https://arbelaeznicolas.dev/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class={linkClass}>Arbelaez Nicolas</a
+        >
+      </p>
+    </div>
   </div>
 </footer>
