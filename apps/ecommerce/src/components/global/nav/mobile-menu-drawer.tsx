@@ -103,23 +103,23 @@ export function MobileMenuDrawer({
         </nav>
 
         <div className="grid shrink-0 grid-cols-2 gap-2 border-t p-4">
-          <Button variant="outline" className="w-full min-w-0 justify-start px-3" asChild>
+          <Button variant="outline" className="w-full min-w-0 justify-center gap-2 px-3" asChild>
             <a href="/wishlist">
               <Heart strokeWidth={1.5} />
               <span>Favoritos</span>
-              <CountBadge count={wishlistCount} className="ml-auto" />
+              <CountBadge count={wishlistCount} className="shrink-0" />
             </a>
           </Button>
 
           <SheetClose asChild>
             <Button
               variant="outline"
-              className="w-full min-w-0 justify-start px-3"
+              className="w-full min-w-0 justify-center gap-2 px-3"
               onClick={openSheet}
             >
               <ShoppingBag strokeWidth={1.5} />
               <span>Carrito</span>
-              <CountBadge count={cartCount} className="ml-auto" />
+              <CountBadge count={cartCount} className="shrink-0" />
             </Button>
           </SheetClose>
         </div>

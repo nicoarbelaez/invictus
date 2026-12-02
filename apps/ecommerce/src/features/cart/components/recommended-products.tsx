@@ -97,11 +97,11 @@ function RecommendedDrawer({ products }: { products: Product[] }) {
   return (
     <Drawer open={open} onOpenChange={setOpen}>
       <DrawerContent className="bg-surface max-h-[85dvh] gap-0 md:hidden">
-        <DrawerHeader className="flex-row items-start justify-between gap-4 px-4 pt-3 pb-3 text-left">
+        <DrawerHeader className="flex-row items-start justify-between gap-4 px-4 pt-3 pb-3 text-left group-data-[vaul-drawer-direction=bottom]/drawer-content:text-left">
           <div>
             <DrawerTitle className="font-heading text-xl font-normal">{HEADING.cart}</DrawerTitle>
             <DrawerDescription className="text-[13px]">
-              Piezas que suelen sumarse a este pedido.
+              Lo que otros clientes como tú se llevan junto con este pedido.
             </DrawerDescription>
           </div>
           <DrawerClose asChild>
