@@ -1,20 +1,20 @@
 'use client'
 
 import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
 
 import {
   ProductBadge,
   ProductCardImage,
   ProductCardPrice,
   ProductLikeButton,
-  ProductQuickViewDialog,
 } from '@/features/product/components'
 import { formatProductMeta, productBadge } from './product-meta'
 import { ProductCardProps } from '@/features/product/domain'
 import { useShare, useProductActions } from '@/features/product/hooks'
 import { ProductCardProvider } from '@/features/product/context'
 
-/** Whole card is the link (DESIGN.md §5); the heart is the only icon. */
+/** Image and name link to the product page; the button sits below the price (DESIGN.md §5). */
 export function ProductCard({
   product,
   liked = false,
@@ -35,6 +35,9 @@ export function ProductCard({
   })
   const actions = useProductActions(product)
   const badge = productBadge(product)
+  const addToCart = onAddToCart ?? actions.onAddToCart
+  const hasOptions = !!product.variants?.some((v) => v.active !== false)
+  const soldOut = !!product.commercial?.soldOut
 
   return (
     <ProductCardProvider
@@ -42,14 +45,14 @@ export function ProductCard({
         product,
         sections,
         liked,
-        onAddToCart: onAddToCart ?? actions.onAddToCart,
+        onAddToCart: addToCart,
         onBuyNow: onBuyNow ?? actions.onBuyNow,
         handleLike: onLike,
         handleShare,
         shareFeedback,
       }}
     >
-      <article className={cn('group/card relative w-full', className)}>
+      <article className={cn('group/card relative flex w-full flex-col', className)}>
         <a
           href={href}
           className="focus-visible:ring-ring/50 block outline-none focus-visible:ring-3"
@@ -64,11 +67,29 @@ export function ProductCard({
           </div>
         </a>
 
+        <div className="mt-auto pt-3">
+          {hasOptions && !soldOut ? (
+            <Button asChild variant="outline" size="sm" className="w-full">
+              <a href={href}>Elegir opciones</a>
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="w-full"
+              disabled={soldOut}
+              onClick={() => addToCart(1)}
+            >
+              {soldOut ? 'Agotado' : 'Añadir al carrito'}
+            </Button>
+          )}
+        </div>
+
         {/* Overlay controls sit on the image box, outside the link so no button is nested in it. */}
         <div className="pointer-events-none absolute inset-x-0 top-0 aspect-4/5">
           {badge && <ProductBadge position="top-left">{badge}</ProductBadge>}
           <ProductLikeButton className="pointer-events-auto absolute top-2 right-2 z-20" />
-          <ProductQuickViewDialog />
         </div>
       </article>
     </ProductCardProvider>

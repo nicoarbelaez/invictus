@@ -1,4 +1,4 @@
-import type { Product, ProductVariant } from '@/features/product/domain'
+import { computeFinalPrice, type Product, type ProductVariant } from '@/features/product/domain'
 
 export const GOLD_COLOR_LABEL: Record<'yellow' | 'white' | 'rose', string> = {
   yellow: 'amarillo',
@@ -44,4 +44,12 @@ export function withVariant(product: Product, variant?: ProductVariant): Product
 
 export function whatsAppProductMessage(product: Product, url: string): string {
   return `Hola, quiero más información sobre ${product.title} (${formatProductMeta(product)}). ${url}`
+}
+
+/** Final price plus, when discounted, the struck original and one neutral badge ("-15 %"). */
+export function priceDisplay(product: Pick<Product, 'price' | 'discount'>) {
+  const final = computeFinalPrice(product)
+  if (!product.discount) return { final, original: null, badge: null }
+  const percent = (product.discount * 100).toLocaleString('es-CO', { maximumFractionDigits: 1 })
+  return { final, original: product.price, badge: `-${percent} %` }
 }

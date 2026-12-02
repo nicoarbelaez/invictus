@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Product } from '@/features/product/domain'
 import { applyCatalogFilters, EMPTY_FILTERS } from './catalog'
-import { formatProductMeta, productBadge, withVariant } from './product-meta'
+import { formatProductMeta, priceDisplay, productBadge, withVariant } from './product-meta'
 
 const make = (
   id: string,
@@ -78,5 +78,16 @@ describe('product meta', () => {
     const v = withVariant(products[0], { id: '45', name: '45 cm', price: 1_100_000 })
     expect(v).toMatchObject({ id: 'a:45', title: 'a · 45 cm', price: 1_100_000, slug: 'a' })
     expect(withVariant(products[0], { id: '50', name: '50 cm' }).price).toBe(1_500_000)
+  })
+
+  it('shows final price, struck original and one discount badge text', () => {
+    const d = priceDisplay({ price: 2_080_000, discount: 0.15 })
+    expect(d).toEqual({ final: 1_768_000, original: 2_080_000, badge: '-15 %' })
+    expect(priceDisplay({ price: 1_000_000, discount: 0.125 }).badge).toBe('-12,5 %')
+    expect(priceDisplay({ price: 1_500_000 })).toEqual({
+      final: 1_500_000,
+      original: null,
+      badge: null,
+    })
   })
 })

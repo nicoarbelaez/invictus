@@ -6,6 +6,13 @@ import { SlidersHorizontal } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
   Sheet,
   SheetClose,
   SheetContent,
@@ -90,20 +97,24 @@ function FilterGroups({ filters, onChange, colors, className }: GroupsProps) {
 
 function SortSelect({ value, onChange }: { value: SortKey; onChange: (sort: SortKey) => void }) {
   return (
-    <label className="flex min-w-0 items-center gap-2 text-sm">
+    <div className="flex min-w-0 items-center gap-2 text-sm">
       <span className="text-muted-foreground max-md:sr-only">Ordenar por</span>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value as SortKey)}
-        className="border-border bg-surface focus-visible:ring-ring/50 h-9 min-w-0 rounded-lg border px-3 outline-none focus-visible:ring-3"
-      >
-        {SORT_OPTIONS.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </label>
+      <Select value={value} onValueChange={(v) => onChange(v as SortKey)}>
+        <SelectTrigger
+          aria-label="Ordenar por"
+          className="border-border bg-background hover:bg-muted min-w-0 rounded-full px-4 data-[size=default]:h-9"
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent position="popper" align="end" className="bg-surface">
+          {SORT_OPTIONS.map((o) => (
+            <SelectItem key={o.value} value={o.value}>
+              {o.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   )
 }
 

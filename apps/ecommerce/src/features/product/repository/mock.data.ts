@@ -48,6 +48,7 @@ const SEEDS: Seed[] = [
     'yellow',
     {
       measurement: { type: 'ring-size', value: 8, system: 'CO' },
+      discount: 0.1,
     },
   ],
   ['anillo-sello-oro-blanco', 'Anillo sello oro blanco', 'anillos', 5.1, 2350000, 'white'],
@@ -78,6 +79,7 @@ const SEEDS: Seed[] = [
     {
       measurement: { type: 'length', value: 45, unit: 'cm' },
       trust: { ...trust, featured: true },
+      discount: 0.15,
     },
   ],
   [

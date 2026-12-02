@@ -179,11 +179,8 @@
     @apply font-sans;
 
     scroll-behavior: smooth;
-    scrollbar-gutter: stable;
-
-    /* Firefox */
-    scrollbar-width: thin;
-    scrollbar-color: var(--scrollbar-thumb) transparent;
+    /* Native page scrollbar hidden so it never overlays the announcement bar and header (E7). */
+    scrollbar-width: none;
   }
 
   body {
@@ -226,6 +223,10 @@
   }
 
   /* Chrome, Edge, Safari */
+  html::-webkit-scrollbar {
+    display: none;
+  }
+
   ::-webkit-scrollbar {
     width: var(--scrollbar-size);
     height: var(--scrollbar-size);

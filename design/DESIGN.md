@@ -14,7 +14,7 @@ Sistema de diseño del storefront (`apps/ecommerce`). Fuente de verdad para cual
 
 1. **El dato es el lujo.** Peso, ley y precio son protagonistas, en sans tabular y legibles. Quien compra o vende oro piensa en gramos (N).
 2. **Una acción por pantalla.** Nunca dos CTA del mismo peso compitiendo (anti-patrón VIP/N).
-3. **Calma, no urgencia.** Sin cuentas regresivas, "N personas viendo", descuentos rojos en todo ni emojis (anti-patrón VIP).
+3. **Calma, no urgencia.** Sin cuentas regresivas, "N personas viendo", descuentos rojos ni emojis (anti-patrón VIP). Un descuento se muestra con un solo badge neutro.
 4. **La foto manda, el dorado acompaña.** El dorado de marca es acento (líneas, íconos, detalles), nunca fondo de bloques grandes ni color de texto de cuerpo.
 5. **Confianza visible, nunca inventada.** Solo se muestran pruebas reales (E5).
 
@@ -82,18 +82,19 @@ Mínimo absoluto: 12 px (nunca el menú de 12 px en mayúsculas de VIP).
 ### Tarjeta de producto
 - Imagen 4:5 sobre `--surface`; segunda imagen (pieza en uso) al hacer hover en desktop (N, VIP).
 - Nombre (máx. 2 líneas), metadatos "3,2 g · Oro amarillo 18K" (N), precio.
-- Máximo un badge: "Nuevo" o "Agotado". Sin badges de descuento.
-- **Sin botón:** toda la tarjeta es el enlace (EG). Corazón de favorito arriba a la derecha (único ícono).
+- Máximo un badge sobre la imagen: "Nuevo" o "Agotado". Con descuento: precio final, precio original tachado en `--muted-foreground` y **un** badge neutro pequeño "-15 %" junto al precio (nunca rojo, nunca urgencia).
+- Imagen y nombre enlazan a la ficha. Debajo del precio, un botón `outline` `sm` a todo el ancho: "Añadir al carrito" (reutiliza `useProductActions`); en productos con variantes "Elegir opciones" (enlaza a la ficha); agotado: "Agotado" deshabilitado. Sin vista rápida. Corazón de favorito arriba a la derecha (único ícono sobre la imagen).
 - Grilla: 4 columnas desktop, 3 tablet, 2 móvil; gap 24 / 16 px.
 
 ### Listado de categoría
-- Título display + conteo de piezas. Filtros: color del oro, tipo, rango de precio. Desktop: barra horizontal de filtros sobre la grilla; móvil: botón "Filtrar" que abre un drawer inferior (oportunidad: ninguna referencia lo resuelve bien). Ordenar: relevancia, precio, novedades. "Cargar más" en lugar de paginación (EG, VIP).
+- Título display + conteo de piezas. Filtros: color del oro, tipo, rango de precio. Desktop: barra horizontal de filtros sobre la grilla; móvil: botón "Filtrar" que abre un drawer inferior (oportunidad: ninguna referencia lo resuelve bien). Ordenar: relevancia, precio, novedades, con el `Select` de shadcn (disparador en píldora como el botón "Filtrar", menú sobre `--surface`). "Cargar más" en lugar de paginación (EG, VIP).
 
 ### Ficha de producto
 - Desktop dos columnas (galería 7/12, compra 5/12, sticky). Galería con miniaturas debajo; incluye al menos una foto en uso (VIP).
 - Bloque de compra en este orden: título display → metadatos (peso, ley, color) → precio → variantes en píldoras (talla/largo) (VIP) → **"Añadir al carrito"** (CTA oscuro, ancho completo) → enlace "Preguntar por WhatsApp" con mensaje precargado con nombre, variante y URL (EG) → 3 garantías con ícono: certificado 18K, garantía, envío nacional e internacional (N).
 - Debajo: acordeón "Especificaciones", "Cuidados", "Envíos y garantía" (N), luego "También te puede gustar" (4 productos).
 - Móvil: barra fija inferior con precio + "Añadir al carrito" (VIP).
+- Desktop: cuando el bloque de compra queda menos de 50 % visible al hacer scroll, aparece una tarjeta fija arriba a la derecha (miniatura, título, precio final y "+"); el "+" despliega variantes, "Añadir al carrito" y favorito. Se oculta al volver el bloque a la vista. Una sola transición de 200 ms; sin animación con `prefers-reduced-motion`.
 
 ### Carrito
 - Reutiliza el carrito existente. CTA único "Finalizar pedido por WhatsApp"; el mensaje lista pieza, variante, precio, URL y total.
@@ -135,6 +136,7 @@ Imágenes mock: placeholders neutros sobre `--surface`, nunca fotos de las refer
 | 2 columnas en móvil | 1 columna con tarjetas gigantes (EG) |
 | Dorado solo como acento | Bloques grandes dorados o degradados metálicos |
 | Copys sobrios en español neutro | Emojis, mayúsculas gritadas, "¡Ahorras!" |
+| Descuento: precio final + original tachado + un badge neutro "-15 %" | Descuentos en rojo, varios badges, cuentas regresivas o urgencia |
 | Íconos de `lucide-react` (AGENTS.md) | Íconos decorativos en cada elemento |
 
 ## 8. Verificación
