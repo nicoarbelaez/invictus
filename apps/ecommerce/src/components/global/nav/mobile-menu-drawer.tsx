@@ -102,8 +102,8 @@ export function MobileMenuDrawer({
           </div>
         </nav>
 
-        <div className="flex shrink-0 gap-2 border-t p-4">
-          <Button variant="outline" className="flex-1 justify-start" asChild>
+        <div className="grid shrink-0 grid-cols-2 gap-2 border-t p-4">
+          <Button variant="outline" className="w-full min-w-0 justify-start px-3" asChild>
             <a href="/wishlist">
               <Heart strokeWidth={1.5} />
               <span>Favoritos</span>
@@ -112,7 +112,11 @@ export function MobileMenuDrawer({
           </Button>
 
           <SheetClose asChild>
-            <Button variant="outline" className="flex-1 justify-start" onClick={openSheet}>
+            <Button
+              variant="outline"
+              className="w-full min-w-0 justify-start px-3"
+              onClick={openSheet}
+            >
               <ShoppingBag strokeWidth={1.5} />
               <span>Carrito</span>
               <CountBadge count={cartCount} className="ml-auto" />

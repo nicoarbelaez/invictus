@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '@/layouts/base-layout.astro'
 import { WishlistView } from '@/features/product/components/WishlistView'
+import { RecommendedProducts } from '@/features/cart/components'
 import { productRepository } from '@/features/product/repository'
 
 const products = await productRepository.getProducts()
@@ -11,4 +12,5 @@ const products = await productRepository.getProducts()
   description="Tus joyas favoritas guardadas en un solo lugar."
 >
   <WishlistView products={products} client:idle={{ timeout: 200 }} />
+  <RecommendedProducts products={products} source="wishlist" client:idle />
 </BaseLayout>

@@ -12,7 +12,7 @@ const categories = await productRepository.getCategories()
 >
   <SectionHeading id="categorias-title" title="Categorías" />
   <ul
-    class="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-6 md:gap-6 md:overflow-visible md:px-0 md:pb-0"
+    class="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-6 md:gap-6 md:overflow-visible md:px-0 md:pb-0"
   >
     {
       categories.map((category, i) => (

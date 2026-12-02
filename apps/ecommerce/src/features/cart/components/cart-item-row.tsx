@@ -60,9 +60,13 @@ export function CartItemRow({ item, onRemove, onQuantityChange }: CartItemRowPro
           </Button>
         </div>
 
-        <div className="mt-auto flex items-center justify-between gap-3 pt-3">
-          <QuantitySelector value={item.quantity} onChange={onQuantityChange} className="w-28" />
-          <span className="text-[15px] font-semibold tabular-nums">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-3">
+          <QuantitySelector
+            value={item.quantity}
+            onChange={onQuantityChange}
+            className="w-28 shrink-0"
+          />
+          <span className="ml-auto shrink-0 text-[15px] font-semibold whitespace-nowrap tabular-nums">
             {formatCurrency(item.price * item.quantity)}
           </span>
         </div>

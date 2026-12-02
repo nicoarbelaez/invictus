@@ -1,9 +1,11 @@
 ---
 import BaseLayout from '@/layouts/base-layout.astro'
-import { CartCheckoutView } from '@/features/cart/components'
+import { CartCheckoutView, RecommendedProducts } from '@/features/cart/components'
+import { productRepository } from '@/features/product/repository'
 import { getSiteSettings } from '@/lib/cms'
 
 const site = await getSiteSettings()
+const products = await productRepository.getProducts()
 ---
 
 <BaseLayout
@@ -13,4 +15,5 @@ const site = await getSiteSettings()
   <div class="mx-auto w-full max-w-7xl px-4 md:px-6">
     <CartCheckoutView siteName={site.siteName} client:load />
   </div>
+  <RecommendedProducts products={products} source="cart" drawer client:idle />
 </BaseLayout>

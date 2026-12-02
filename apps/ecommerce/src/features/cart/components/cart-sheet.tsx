@@ -2,7 +2,6 @@
 
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import {
   Sheet,
   SheetClose,
@@ -57,7 +56,7 @@ export function CartSheet() {
           </div>
         ) : (
           <>
-            <ScrollArea className="min-h-0 flex-1">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
               <div className="divide-border divide-y px-6">
                 {items.map((item) => (
                   <CartItemRow
@@ -68,7 +67,7 @@ export function CartSheet() {
                   />
                 ))}
               </div>
-            </ScrollArea>
+            </div>
 
             <div className="border-border shrink-0 border-t px-6 pt-5 pb-6">
               <div className="flex items-baseline justify-between">
