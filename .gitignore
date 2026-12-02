@@ -125,3 +125,6 @@ $RECYCLE.BIN/
 
 agent-transcripts/
 *.canvas.tsx.bak
+
+# Design reference captures (large, regenerable by design-researcher)
+design/references/**/*.png

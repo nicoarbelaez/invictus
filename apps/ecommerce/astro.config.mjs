@@ -21,6 +21,14 @@ export default defineConfig({
         access: 'secret',
         min: 1,
       }),
+
+      // true = in-memory mock catalog and default site settings; no Strapi calls (design work).
+      // CMS_URL / CMS_TOKEN are still validated: use placeholders in .env.
+      CMS_MOCK: envField.boolean({
+        context: 'server',
+        access: 'public',
+        default: false,
+      }),
     },
 
     // Fail fast at `astro dev` / `astro build` if CMS_URL or CMS_TOKEN are missing.

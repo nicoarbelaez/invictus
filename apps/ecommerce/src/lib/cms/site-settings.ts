@@ -1,3 +1,4 @@
+import { CMS_MOCK } from 'astro:env/server'
 import { cms } from '@/lib/cms/client'
 import { isStrapiError } from '@/lib/cms/errors'
 import { oncePerBuild } from '@/lib/cms/once-per-build'
@@ -100,5 +101,6 @@ async function fetchSiteSettings(): Promise<SiteSettings> {
 
 /** Branding + SEO + banner from Global. Build-time only; see `oncePerBuild`. */
 export function getSiteSettings(): Promise<SiteSettings> {
+  if (CMS_MOCK) return Promise.resolve(FALLBACK)
   return oncePerBuild('site-settings', fetchSiteSettings)
 }

@@ -220,5 +220,3 @@ export class CmsProductRepository implements ProductRepository {
     }, [])
   }
 }
-
-export const productRepository = new CmsProductRepository()
