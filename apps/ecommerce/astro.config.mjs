@@ -22,12 +22,14 @@ export default defineConfig({
         min: 1,
       }),
 
-      // true = in-memory mock catalog and default site settings; no Strapi calls (design work).
-      // CMS_URL / CMS_TOKEN are still validated: use placeholders in .env.
+      // true = in-memory mock catalog and default site settings; no Strapi calls.
+      // Defaults to true while Strapi is on standby (product schemas undefined, prod CMS returns
+      // 400 "Invalid key Portada"). Set CMS_MOCK=false once the CMS schema is deployed.
+      // CMS_URL / CMS_TOKEN are still validated: use placeholders locally.
       CMS_MOCK: envField.boolean({
         context: 'server',
         access: 'public',
-        default: false,
+        default: true,
       }),
 
       // Optional. Instagram Business/Creator token for the home reels (build-time fetch).
