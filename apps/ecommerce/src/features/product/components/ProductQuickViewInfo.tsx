@@ -1,38 +1,21 @@
 import * as React from 'react'
-import { Truck, Tag } from 'lucide-react'
+import { Award, MessageCircle, ShieldCheck, Truck } from 'lucide-react'
 
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
-import { QuantitySelector } from '@/components/share/QuantitySelector'
 import { formatCurrency } from '@/utils/formatters/currency'
+import { buildWhatsAppUrl } from '@/features/cart/utils/checkout-utils'
 
 import { useProductCard } from '@/features/product/context'
-import {
-  ProductCartButton,
-  ProductCardPrice,
-  ProductLikeButton,
-  ProductShareButton,
-} from '@/features/product/components'
-import { computeFinalPrice } from '@/features/product/domain'
-import type { AccordionSection, Product, ProductMeasurement } from '@/features/product/domain'
-
-const METAL_COLOR_LABEL: Record<string, string> = {
-  yellow: 'amarillo',
-  white: 'blanco',
-  rose: 'rosado',
-}
-
-const GEMSTONE_TYPE_LABEL: Record<string, string> = {
-  natural: 'natural',
-  synthetic: 'sintética',
-  'lab-grown': 'lab-grown',
-}
+import { useProductActions } from '@/features/product/hooks'
+import type { Product, ProductMeasurement } from '@/features/product/domain'
+import { formatGold, formatProductMeta, whatsAppProductMessage, withVariant } from './product-meta'
 
 function formatMeasurement(m: ProductMeasurement): string {
   switch (m.type) {
@@ -47,191 +30,181 @@ function formatMeasurement(m: ProductMeasurement): string {
   }
 }
 
-function buildProductSections(product: Product): AccordionSection[] {
-  const sections: AccordionSection[] = [
-    { value: 'description', label: 'Descripción', content: product.description },
-  ]
-
-  if (product.metal) {
-    const { color, karat, weightGrams } = product.metal
-    const label = `Oro ${METAL_COLOR_LABEL[color]} ${karat}K${weightGrams ? ` · ${weightGrams}g` : ''}`
-    sections.push({ value: 'material', label: 'Material', content: label })
-  }
-
-  if (product.gemstone) {
-    const { name, type, cut, color, carat, count } = product.gemstone
-    const parts = [name]
-    if (type) parts.push(GEMSTONE_TYPE_LABEL[type] ?? type)
-    if (cut) parts.push(cut)
-    if (color) parts.push(color)
-    if (carat) parts.push(`${carat}ct`)
-    if (count && count > 1) parts.push(`×${count}`)
-    sections.push({ value: 'gemstone', label: 'Piedra', content: parts.join(' · ') })
-  }
-
-  if (product.trust) {
-    const { warrantyMonths, returnDays, certificate } = product.trust
-    const parts: string[] = []
-    if (warrantyMonths) parts.push(`Garantía ${warrantyMonths} meses`)
-    if (returnDays) parts.push(`Devolución ${returnDays} días`)
-    if (certificate) parts.push(certificate)
-    if (parts.length > 0) {
-      sections.push({ value: 'guarantee', label: 'Garantías', content: parts.join(' · ') })
-    }
-  }
-
-  sections.push({
-    value: 'shipping',
-    label: 'Envío',
-    content: 'Envío nacional gratuito en 3–5 días hábiles con guante blanco.',
-  })
-
-  return sections
+const VARIANT_LABEL: Partial<Record<ProductMeasurement['type'], string>> = {
+  length: 'Largo',
+  'ring-size': 'Talla',
 }
 
-function ProductSpecs({ product }: { product: Product }) {
-  const specs: { label: string; value: string }[] = []
-
-  if (product.metal) {
-    specs.push({
-      label: 'Metal',
-      value: `Oro ${METAL_COLOR_LABEL[product.metal.color]} ${product.metal.karat}K`,
-    })
-  }
-
-  if (product.metal?.weightGrams) {
-    specs.push({ label: 'Peso', value: `${product.metal.weightGrams}g` })
-  }
-
-  if (product.measurement) {
-    specs.push({ label: 'Medida', value: formatMeasurement(product.measurement) })
-  }
-
-  if (specs.length === 0) return null
+function Specs({ product }: { product: Product }) {
+  const rows = [
+    ['Material', formatGold(product)],
+    [
+      'Peso',
+      product.metal?.weightGrams && `${product.metal.weightGrams.toLocaleString('es-CO')} g`,
+    ],
+    ['Medida', product.measurement && formatMeasurement(product.measurement)],
+    ['Piedra', product.gemstone?.name],
+    ['Referencia', product.commercial?.sku],
+  ].filter((row): row is [string, string] => Boolean(row[1]))
 
   return (
-    <div className="flex flex-wrap gap-x-6 gap-y-3">
-      {specs.map(({ label, value }) => (
-        <div key={label} className="flex flex-col gap-0.5">
-          <span className="text-muted-foreground text-xs tracking-wide uppercase">{label}</span>
-          <span className="text-sm font-medium">{value}</span>
-        </div>
+    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+      {rows.map(([label, value]) => (
+        <React.Fragment key={label}>
+          <dt className="text-muted-foreground">{label}</dt>
+          <dd className="tabular-nums">{value}</dd>
+        </React.Fragment>
       ))}
-    </div>
+    </dl>
   )
 }
 
-function StockBadge({ text }: { text: string }) {
-  return (
-    <div className="flex items-center gap-2.5">
-      <div className="size-2.5 shrink-0 rounded-full bg-green-500" />
-      <p className="flex-1 text-sm leading-normal">{text}</p>
-    </div>
-  )
+interface Props {
+  /** `page` renders the h1, the accordion and the mobile sticky bar; `dialog` stays compact. */
+  mode?: 'page' | 'dialog'
 }
 
-function DeliveryItem({ icon: Icon, text }: { icon: React.ElementType; text: string }) {
-  return (
-    <li className="flex items-center gap-2.5">
-      <Icon className="text-muted-foreground size-4 shrink-0" />
-      <p className="flex-1 text-sm leading-normal">{text}</p>
-    </li>
+export function ProductQuickViewInfo({ mode = 'dialog' }: Props) {
+  const { product } = useProductCard()
+  const isPage = mode === 'page'
+
+  const variants = product.variants?.filter((v) => v.active !== false) ?? []
+  // Preselect the base variant (no price override) so the shown price matches the listing.
+  const [variantId, setVariantId] = React.useState(
+    () => (variants.find((v) => !v.price) ?? variants[0])?.id
   )
-}
+  const selected = withVariant(
+    product,
+    variants.find((v) => v.id === variantId)
+  )
+  const { onAddToCart, finalPrice } = useProductActions(selected)
 
-export function ProductQuickViewInfo() {
-  const { product, sections, onAddToCart, onBuyNow } = useProductCard()
+  const soldOut = !!product.commercial?.soldOut
+  const price = formatCurrency(finalPrice)
+  const variantLabel = (product.measurement && VARIANT_LABEL[product.measurement.type]) ?? 'Opción'
+  const { certificate, warrantyMonths } = product.trust ?? {}
 
-  const [quantity, setQuantity] = React.useState(1)
-  const finalPrice = computeFinalPrice(product)
-  const total = formatCurrency(finalPrice * quantity)
+  const askOnWhatsApp = () => {
+    const url = new URL(`/products/${product.slug}`, window.location.origin).href
+    window.open(
+      buildWhatsAppUrl(whatsAppProductMessage(selected, url)),
+      '_blank',
+      'noopener,noreferrer'
+    )
+  }
 
-  const stockText = product.commercial?.stockText ?? 'Disponible para envío inmediato'
-  const deliveryText = product.commercial?.deliveryText ?? 'Entrega con guante blanco incluida'
-  const upgradeText = product.commercial?.upgradeText ?? 'Garantía de autenticidad incluida'
+  const addButton = (className?: string) => (
+    <Button
+      type="button"
+      size="lg"
+      className={cn('w-full', className)}
+      disabled={soldOut}
+      onClick={() => onAddToCart(1)}
+    >
+      {soldOut ? 'Agotado' : 'Añadir al carrito'}
+    </Button>
+  )
 
-  const resolvedSections = sections.length > 0 ? sections : buildProductSections(product)
+  const Title = isPage ? 'h1' : 'h2'
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-light tracking-tight">{product.title}</h2>
-          <ProductCardPrice />
-        </div>
-        <ProductLikeButton />
-      </div>
-
-      <Separator />
-
-      <ProductSpecs product={product} />
-
       <div className="space-y-2">
-        <StockBadge text={stockText} />
-        <ul className="space-y-2">
-          <DeliveryItem icon={Truck} text={deliveryText} />
-          <DeliveryItem icon={Tag} text={upgradeText} />
-        </ul>
+        <Title className="font-heading text-[26px] leading-tight font-normal md:text-[32px]">
+          {product.title}
+        </Title>
+        <p className="text-muted-foreground text-[13px]">{formatProductMeta(product)}</p>
+        <p className="pt-1 text-[22px] font-semibold tabular-nums md:text-2xl">{price}</p>
       </div>
+
+      {variants.length > 0 && (
+        <fieldset>
+          <legend className="mb-3 text-sm font-medium">{variantLabel}</legend>
+          <div className="flex flex-wrap gap-2">
+            {variants.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                aria-pressed={v.id === variantId}
+                onClick={() => setVariantId(v.id)}
+                className={cn(
+                  'border-border bg-surface focus-visible:ring-ring/50 h-10 rounded-full border px-4 text-sm tabular-nums transition-colors outline-none focus-visible:ring-3 motion-reduce:transition-none',
+                  v.id === variantId
+                    ? 'border-foreground ring-foreground ring-1'
+                    : 'hover:border-foreground/40'
+                )}
+              >
+                {v.name}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
 
       <div className="space-y-3">
-        {!product.commercial?.soldOut ? (
-          <>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <div className="shrink-0">
-                <QuantitySelector value={quantity} onChange={setQuantity} />
-              </div>
-
-              <div className="flex min-w-0 flex-1 gap-2">
-                <ProductCartButton
-                  soldOutContent="Agotado"
-                  className="min-w-0 flex-1"
-                  size="lg"
-                  onClick={() => onAddToCart?.(quantity)}
-                >
-                  <span className="truncate">Agregar al carrito</span>
-                </ProductCartButton>
-
-                <div className="flex shrink-0 items-center rounded-md border px-4 text-sm font-semibold whitespace-nowrap">
-                  {total}
-                </div>
-              </div>
-            </div>
-
-            <Button
-              variant="outline"
-              className="w-full"
-              size="lg"
-              onClick={() => {
-                onBuyNow?.(quantity)
-              }}
-            >
-              Comprar ahora
-            </Button>
-          </>
-        ) : (
-          <ProductCartButton soldOutContent="Agotado" className="min-w-0 flex-1" size="lg">
-            <span className="truncate">Agotado</span>
-          </ProductCartButton>
-        )}
+        {addButton()}
+        <Button type="button" variant="link" className="mx-auto flex" onClick={askOnWhatsApp}>
+          <MessageCircle className="text-gold" aria-hidden="true" />
+          Preguntar por WhatsApp
+        </Button>
       </div>
 
-      <Accordion type="single" collapsible className="border-y">
-        {resolvedSections.map((section) => (
-          <AccordionItem key={section.value} value={section.value}>
-            <AccordionTrigger className="text-sm font-normal uppercase">
-              {section.label}
-            </AccordionTrigger>
-            <AccordionContent className="text-muted-foreground text-sm leading-relaxed">
-              {section.content}
+      <ul className="border-border space-y-3 border-t pt-6 text-sm">
+        {certificate && (
+          <li className="flex items-center gap-3">
+            <ShieldCheck className="text-gold size-5 shrink-0" aria-hidden="true" />
+            {certificate}
+          </li>
+        )}
+        {warrantyMonths && (
+          <li className="flex items-center gap-3">
+            <Award className="text-gold size-5 shrink-0" aria-hidden="true" />
+            Garantía de {warrantyMonths} meses
+          </li>
+        )}
+        <li className="flex items-center gap-3">
+          <Truck className="text-gold size-5 shrink-0" aria-hidden="true" />
+          Envío nacional e internacional
+        </li>
+      </ul>
+
+      {isPage ? (
+        <Accordion type="multiple" className="border-border border-y">
+          <AccordionItem value="specs">
+            <AccordionTrigger className="py-4 text-[15px]">Especificaciones</AccordionTrigger>
+            <AccordionContent className="pb-4">
+              <Specs product={product} />
             </AccordionContent>
           </AccordionItem>
-        ))}
-      </Accordion>
+          <AccordionItem value="care">
+            <AccordionTrigger className="py-4 text-[15px]">Cuidados</AccordionTrigger>
+            <AccordionContent className="text-muted-foreground pb-4 leading-relaxed">
+              Guarda la pieza por separado en su estuche para evitar rayones. Retírala antes de
+              nadar, hacer ejercicio o usar perfumes y productos de limpieza. Límpiala con un paño
+              suave y seco.
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="shipping">
+            <AccordionTrigger className="py-4 text-[15px]">Envíos y garantía</AccordionTrigger>
+            <AccordionContent className="text-muted-foreground pb-4 leading-relaxed">
+              Enviamos a todo Colombia y al exterior, con número de guía para seguir el pedido.
+              {warrantyMonths && ` Cada pieza tiene garantía escrita de ${warrantyMonths} meses.`}
+              {certificate && ` Incluye ${certificate.toLowerCase()}.`}
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+      ) : (
+        <Button asChild variant="link" className="px-0">
+          <a href={`/products/${product.slug}`}>Ver ficha completa</a>
+        </Button>
+      )}
 
-      <div className="space-y-2">
-        <ProductShareButton />
-      </div>
+      {isPage && (
+        <div className="border-border bg-background fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
+          <p className="shrink-0 text-base font-semibold tabular-nums">{price}</p>
+          {addButton('flex-1')}
+        </div>
+      )}
     </div>
   )
 }

@@ -20,8 +20,9 @@ interface Props extends BadgeProps {
 export function ProductBadge({ children, position = 'top-left', className, ...rest }: Props) {
   return (
     <Badge
+      variant="outline"
       className={cn(
-        'pointer-events-none absolute z-20 select-none',
+        'bg-background pointer-events-none absolute z-20 rounded-full border px-2.5 text-xs font-medium select-none',
         POSITION_CLASSES[position],
         className
       )}

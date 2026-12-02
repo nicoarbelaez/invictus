@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '@/layouts/base-layout.astro'
-import { WishlistView } from '@/features/product/components'
+import { WishlistView } from '@/features/product/components/WishlistView'
 import { productRepository } from '@/features/product/repository'
 
 const products = await productRepository.getProducts()

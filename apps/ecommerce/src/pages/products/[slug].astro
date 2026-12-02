@@ -8,18 +8,24 @@ import {
   BreadcrumbSeparator,
   BreadcrumbPage,
 } from '@/components/ui/breadcrumb'
+import { ProductList } from '@/components/share/ProductList'
 import { ProductPageView } from '@/features/product/components/ProductPageView'
 import { productRepository } from '@/features/product/repository'
 
 export async function getStaticPaths() {
   const products = await productRepository.getProducts()
-  return products.map((product) => ({
-    params: { slug: product.slug },
-    props: { product },
-  }))
+  return products.map((product) => {
+    const others = products.filter((p) => p.id !== product.id)
+    // Same category first, then the rest of the catalog to always fill 4 slots.
+    const related = [
+      ...others.filter((p) => p.category === product.category),
+      ...others.filter((p) => p.category !== product.category),
+    ].slice(0, 4)
+    return { params: { slug: product.slug }, props: { product, related } }
+  })
 }
 
-const { product } = Astro.props
+const { product, related } = Astro.props
 const categoryLabel = product.categoryLabel ?? null
 const categoryHref = product.category ? `/category/${product.category}` : null
 ---
@@ -32,8 +38,8 @@ const categoryHref = product.category ? `/category/${product.category}` : null
   productName={product.title}
   category={categoryLabel ?? undefined}
 >
-  <div class="container mx-auto px-4 py-6 lg:py-10">
-    <Breadcrumb className="mb-8">
+  <div class="mx-auto max-w-7xl px-4 pt-6 pb-28 md:px-6 md:pt-8 md:pb-24">
+    <Breadcrumb className="mb-6 md:mb-8">
       <BreadcrumbList>
         <BreadcrumbItem>
           <BreadcrumbLink href="/">Inicio</BreadcrumbLink>
@@ -58,5 +64,16 @@ const categoryHref = product.category ? `/category/${product.category}` : null
     </Breadcrumb>
 
     <ProductPageView product={product} client:idle={{ timeout: 300 }} />
+
+    {
+      related.length > 0 && (
+        <section aria-labelledby="related-title" class="mt-14 md:mt-24">
+          <h2 id="related-title" class="font-heading mb-8 text-[28px] leading-tight md:text-4xl">
+            También te puede gustar
+          </h2>
+          <ProductList products={related} client:visible={{ rootMargin: '200px' }} />
+        </section>
+      )
+    }
   </div>
 </BaseLayout>

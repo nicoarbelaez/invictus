@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '@/layouts/base-layout.astro'
-import { ProductList } from '@/components/share/ProductList'
+import { CategoryCatalog } from '@/features/product/components/category-catalog'
 import {
   Breadcrumb,
   BreadcrumbList,
@@ -30,10 +30,10 @@ const { products, label } = Astro.props
 
 <BaseLayout
   title={`${label} | Invictus Joyas`}
-  description={`Explora nuestra colección de ${label.toLowerCase()} en oro.`}
+  description={`Explora nuestra colección de ${label.toLowerCase()} en oro 18K.`}
 >
-  <div class="py-6 lg:py-10">
-    <Breadcrumb className="mb-8">
+  <div class="mx-auto max-w-7xl px-4 pt-6 pb-14 md:px-6 md:pt-8 md:pb-24">
+    <Breadcrumb className="mb-8 md:mb-10">
       <BreadcrumbList>
         <BreadcrumbItem>
           <BreadcrumbLink href="/">Inicio</BreadcrumbLink>
@@ -45,14 +45,14 @@ const { products, label } = Astro.props
       </BreadcrumbList>
     </Breadcrumb>
 
-    <div class="mb-8">
-      <h1 class="text-3xl font-medium tracking-tight">{label}</h1>
-      <p class="text-muted-foreground mt-1 text-sm">
+    <header class="mb-8 flex items-baseline gap-4 md:mb-10">
+      <h1 class="font-heading text-[36px] leading-none md:text-[56px]">{label}</h1>
+      <p class="text-muted-foreground text-sm tabular-nums">
         {products.length}
-        {products.length === 1 ? 'producto' : 'productos'}
+        {products.length === 1 ? 'pieza' : 'piezas'}
       </p>
-    </div>
+    </header>
 
-    <ProductList products={products} client:visible={{ rootMargin: '100px' }} />
+    <CategoryCatalog products={products} client:visible={{ rootMargin: '200px' }} />
   </div>
 </BaseLayout>

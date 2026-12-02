@@ -1,26 +1,27 @@
-import { AspectRatio } from '@/components/ui/aspect-ratio'
 import { useProductCard } from '@/features/product/context'
 
+/** 4:5 studio photo on the surface; desktop hover reveals the in-use photo (DESIGN.md §5). */
 export function ProductCardImage() {
   const { product } = useProductCard()
-  const { src, alt } = product.images[0]
-  const href = `/products/${product.slug}`
-
-  const image = (
-    <div className="overflow-hidden">
-      <AspectRatio ratio={1}>
-        <img
-          src={src}
-          alt={alt}
-          className="h-full w-full transform-gpu object-cover object-center transition-transform duration-3000 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform group-hover/card:scale-[1.05]"
-        />
-      </AspectRatio>
-    </div>
-  )
+  const [main, inUse] = product.images
 
   return (
-    <a href={href} className="block">
-      {image}
-    </a>
+    <div className="bg-surface relative aspect-4/5 overflow-hidden">
+      <img
+        src={main.src}
+        alt={main.alt}
+        loading="lazy"
+        className="size-full object-cover object-center"
+      />
+      {inUse && (
+        <img
+          src={inUse.src}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          className="absolute inset-0 hidden size-full object-cover object-center opacity-0 transition-opacity duration-250 ease-out group-hover/card:opacity-100 motion-reduce:transition-none md:block"
+        />
+      )}
+    </div>
   )
 }

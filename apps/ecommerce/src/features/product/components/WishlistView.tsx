@@ -1,10 +1,10 @@
 'use client'
 
-import { Heart, Trash2 } from 'lucide-react'
+import { Heart } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
 import { ProductGrid } from '@/components/share/ProductGrid'
 import { useWishlistStore } from '@/features/product/store'
+import { useHydrated } from './use-hydrated'
 import type { Product } from '@/features/product/domain'
 
 interface WishlistViewProps {
@@ -12,45 +12,47 @@ interface WishlistViewProps {
 }
 
 export function WishlistView({ products }: WishlistViewProps) {
-  const { ids, clear } = useWishlistStore()
+  const ids = useWishlistStore((state) => state.ids)
+  const clear = useWishlistStore((state) => state.clear)
 
-  const wishlistProducts = products.filter((p) => ids.includes(p.id))
+  // localStorage is client-only: wait for mount so the server markup hydrates cleanly.
+  const hydrated = useHydrated()
+
+  const wishlistProducts = hydrated ? products.filter((p) => ids.includes(p.id)) : []
   const count = wishlistProducts.length
 
-  if (count === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center gap-4 py-28 text-center">
-        <Heart className="text-muted-foreground size-16" strokeWidth={1.5} />
-        <h2 className="text-xl font-semibold">Tu lista de favoritos está vacía</h2>
-        <p className="text-muted-foreground max-w-xs text-sm">
-          Guarda las piezas que más te gusten para encontrarlas fácilmente después.
-        </p>
-        <Button asChild>
-          <a href="/">Explorar colección</a>
-        </Button>
-      </div>
-    )
-  }
-
   return (
-    <div className="py-6 lg:py-10">
-      <div className="mb-8 flex items-center justify-between">
+    <div className="mx-auto max-w-7xl px-4 py-10 md:px-6 md:py-16">
+      <div className="mb-8 flex items-end justify-between gap-4 md:mb-12">
         <div>
-          <h1 className="text-3xl font-medium tracking-tight">Favoritos</h1>
-          <p className="text-muted-foreground mt-1 text-sm">
-            {count} {count === 1 ? 'producto' : 'productos'}
-          </p>
+          <h1 className="font-heading text-[28px] leading-tight md:text-4xl">Favoritos</h1>
+          {count > 0 && (
+            <p className="text-muted-foreground mt-2 text-sm tabular-nums">
+              {count} {count === 1 ? 'pieza' : 'piezas'}
+            </p>
+          )}
         </div>
-
-        <Button variant="ghost" size="sm" className="text-muted-foreground gap-2" onClick={clear}>
-          <Trash2 className="size-4" />
-          Vaciar lista
-        </Button>
+        {count > 0 && (
+          <Button variant="link" className="px-0" onClick={clear}>
+            Vaciar lista
+          </Button>
+        )}
       </div>
 
-      <Separator className="mb-8" />
-
-      <ProductGrid products={wishlistProducts} getLiked={() => true} />
+      {count > 0 ? (
+        <ProductGrid products={wishlistProducts} />
+      ) : (
+        <div className="border-border flex flex-col items-center gap-4 border-y py-20 text-center">
+          <Heart className="text-gold size-8" strokeWidth={1.5} aria-hidden="true" />
+          <h2 className="font-heading text-2xl">Aún no tienes favoritos</h2>
+          <p className="text-muted-foreground max-w-sm text-[15px] leading-relaxed">
+            Toca el corazón en cualquier pieza para guardarla aquí y encontrarla después.
+          </p>
+          <Button asChild size="lg" className="mt-2">
+            <a href="/">Ver colección</a>
+          </Button>
+        </div>
+      )}
     </div>
   )
 }

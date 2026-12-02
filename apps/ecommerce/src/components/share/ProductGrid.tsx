@@ -9,12 +9,13 @@ interface ProductGridProps {
   getLiked?: (productId: string) => boolean
 }
 
+/** 2 / 3 / 4 columns, gap 16 / 24 px (DESIGN.md §5). */
 export function ProductGrid({ products, getLiked }: ProductGridProps) {
   const { toggle, isLiked } = useWishlistStore()
   const resolvedLiked = getLiked ?? isLiked
 
   return (
-    <div className="grid grid-cols-2 justify-items-center gap-6 lg:grid-cols-3">
+    <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 md:gap-y-10 lg:grid-cols-4">
       {products.map((product) => (
         <ProductCard
           key={product.id}

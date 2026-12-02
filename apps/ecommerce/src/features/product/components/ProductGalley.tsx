@@ -9,7 +9,6 @@ import {
 } from '@/components/ui/carousel'
 import { cn } from '@/lib/utils'
 
-import { ProductBadge } from '@/features/product/components'
 import { useProductCard } from '@/features/product/context'
 import type { ProductImage } from '@/features/product/domain'
 
@@ -19,62 +18,18 @@ export type ProductGalleryProps = {
   className?: string
 }
 
-function MainImage({ src, alt, priority }: ProductImage & { priority: boolean }) {
-  return (
-    <img
-      src={src}
-      alt={alt}
-      loading={priority ? 'eager' : 'lazy'}
-      className="block size-full object-cover object-center"
-    />
-  )
-}
-
-type ThumbnailProps = ProductImage & {
-  index: number
-  isActive: boolean
-  onClick: () => void
-}
-
-function Thumbnail({ src, alt, index, isActive, onClick }: ThumbnailProps) {
-  return (
-    <button
-      type="button"
-      aria-label={`Ver imagen ${index + 1}`}
-      aria-pressed={isActive}
-      onClick={onClick}
-      className={cn(
-        'border-border size-16 shrink-0 overflow-hidden rounded-md border transition-all duration-200',
-        isActive ? 'ring-ring ring-2 ring-offset-2' : 'opacity-50 hover:opacity-100'
-      )}
-    >
-      <img
-        src={src}
-        alt={alt}
-        loading="lazy"
-        className="block size-full object-cover object-center"
-      />
-    </button>
-  )
-}
-
+/** 4:5 photos on the surface with thumbnails below (DESIGN.md §5, ficha). */
 export function ProductGallery({ className }: ProductGalleryProps) {
   const [api, setApi] = React.useState<CarouselApi>()
   const [current, setCurrent] = React.useState(0)
-
-  const { product } = useProductCard()
-  const { images } = product
-  const badgeText = product.commercial?.badgeText
+  const { images } = useProductCard().product
 
   React.useEffect(() => {
     if (!api) return
-
     const onSelect = () => setCurrent(api.selectedScrollSnap())
     onSelect()
-
     api.on('select', onSelect)
     api.on('reInit', onSelect)
-
     return () => {
       api.off('select', onSelect)
       api.off('reInit', onSelect)
@@ -82,52 +37,47 @@ export function ProductGallery({ className }: ProductGalleryProps) {
   }, [api])
 
   return (
-    <div className={cn('flex h-full flex-col gap-3', className)}>
-      <div className="group relative min-h-0 flex-1 overflow-hidden">
-        <Carousel
-          setApi={setApi}
-          opts={{ align: 'start', loop: true }}
-          className="h-full **:data-[slot=carousel-content]:h-full"
-        >
-          <CarouselContent className="ml-0 h-full">
-            {images.map((image, index) => (
-              <CarouselItem key={image.src} className="h-full pl-0">
-                <MainImage {...image} priority={index === 0} />
-              </CarouselItem>
-            ))}
-          </CarouselContent>
+    <div className={cn('flex flex-col gap-3', className)}>
+      <Carousel setApi={setApi} opts={{ loop: true }} className="group bg-surface">
+        <CarouselContent className="ml-0">
+          {images.map((image, index) => (
+            <CarouselItem key={image.src} className="aspect-4/5 pl-0">
+              <img
+                src={image.src}
+                alt={image.alt}
+                loading={index === 0 ? 'eager' : 'lazy'}
+                className="block size-full object-cover object-center"
+              />
+            </CarouselItem>
+          ))}
+        </CarouselContent>
 
-          <CarouselPrevious
-            className="left-3 opacity-0 transition-all group-hover:opacity-100"
-            onMouseDown={(e) => e.preventDefault()}
-          />
-          <CarouselNext
-            className="right-3 opacity-0 transition-all group-hover:opacity-100"
-            onMouseDown={(e) => e.preventDefault()}
-          />
-        </Carousel>
-
-        {badgeText && (
-          <ProductBadge className="rounded-full px-2 py-0.5 text-xs">{badgeText}</ProductBadge>
+        {images.length > 1 && (
+          <>
+            <CarouselPrevious className="left-3 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none" />
+            <CarouselNext className="right-3 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none" />
+          </>
         )}
-
-        {product.commercial?.soldOut && (
-          <ProductBadge position="bottom-left" className="opacity-50">
-            Agotado
-          </ProductBadge>
-        )}
-      </div>
+      </Carousel>
 
       {images.length > 1 && (
-        <div className="flex shrink-0 justify-center gap-2 overflow-x-auto py-2 [&::-webkit-scrollbar]:hidden">
+        <div className="flex gap-2 overflow-x-auto [&::-webkit-scrollbar]:hidden">
           {images.map((image, index) => (
-            <Thumbnail
+            <button
               key={image.src}
-              {...image}
-              index={index}
-              isActive={current === index}
+              type="button"
+              aria-label={`Ver imagen ${index + 1} de ${images.length}`}
+              aria-pressed={current === index}
               onClick={() => api?.scrollTo(index)}
-            />
+              className={cn(
+                'bg-surface focus-visible:ring-ring/50 aspect-4/5 w-16 shrink-0 overflow-hidden border outline-none focus-visible:ring-3',
+                current === index
+                  ? 'border-foreground'
+                  : 'border-transparent opacity-70 hover:opacity-100'
+              )}
+            >
+              <img src={image.src} alt="" loading="lazy" className="block size-full object-cover" />
+            </button>
           ))}
         </div>
       )}

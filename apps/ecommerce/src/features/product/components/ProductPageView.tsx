@@ -1,9 +1,7 @@
 'use client'
 
-import { Separator } from '@/components/ui/separator'
 import type { Product } from '@/features/product/domain'
 import { useProductActions, useShare } from '@/features/product/hooks'
-import { useWishlistStore } from '@/features/product/store'
 import { ProductCardProvider } from '@/features/product/context'
 import { ProductGallery, ProductQuickViewInfo } from '@/features/product/components'
 
@@ -12,15 +10,11 @@ interface ProductPageViewProps {
 }
 
 export function ProductPageView({ product }: ProductPageViewProps) {
-  const { toggle, isLiked } = useWishlistStore()
-  const liked = isLiked(product.id)
-
   const { handleShare, shareFeedback } = useShare({
     title: product.title,
     description: product.shortDescription ?? product.description,
-    shareUrl: typeof window !== 'undefined' ? window.location.href : `/products/${product.slug}`,
+    shareUrl: `/products/${product.slug}`,
   })
-
   const { onAddToCart, onBuyNow } = useProductActions(product)
 
   return (
@@ -28,24 +22,17 @@ export function ProductPageView({ product }: ProductPageViewProps) {
       value={{
         product,
         sections: [],
-        liked,
-        handleLike: () => toggle(product.id),
+        liked: false,
         handleShare,
         shareFeedback,
         onAddToCart,
         onBuyNow,
       }}
     >
-      <div className="flex flex-col gap-6 lg:flex-row lg:gap-10">
-        <div className="w-full shrink-0 lg:w-1/2">
-          <ProductGallery className="overflow-hidden rounded-xl" />
-        </div>
-
-        <Separator orientation="vertical" className="hidden lg:block" />
-        <Separator orientation="horizontal" className="lg:hidden" />
-
-        <div className="flex flex-1 flex-col">
-          <ProductQuickViewInfo />
+      <div className="grid gap-8 md:grid-cols-12 md:gap-10 lg:gap-16">
+        <ProductGallery className="md:col-span-7" />
+        <div className="md:sticky md:top-24 md:col-span-5 md:self-start">
+          <ProductQuickViewInfo mode="page" />
         </div>
       </div>
     </ProductCardProvider>

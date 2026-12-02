@@ -1,55 +1,42 @@
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
-import { Separator } from '@/components/ui/separator'
+import { useState } from 'react'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
-import { Eye } from 'lucide-react'
-import { cn } from '@/lib/utils'
 
 import { useProductCard } from '@/features/product/context'
 import { ProductGallery, ProductQuickViewInfo } from '@/features/product/components'
 
-type ProductQuickViewProps = {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  ariaLabel?: string
-}
-
-export function ProductQuickViewDialog({ open, onOpenChange, ariaLabel }: ProductQuickViewProps) {
+/** Desktop-only text trigger on the card image; touch users open the product page instead. */
+export function ProductQuickViewDialog() {
+  const [open, setOpen] = useState(false)
   const { product } = useProductCard()
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button type="button" variant="secondary" size="icon-lg" aria-label={ariaLabel}>
-          <Eye className="size-4" />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          aria-label={`Vista rápida de ${product.title}`}
+          className="bg-background/95 pointer-events-auto absolute inset-x-3 bottom-3 z-20 hidden opacity-0 transition-opacity group-hover/card:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none md:inline-flex"
+        >
+          Vista rápida
         </Button>
       </DialogTrigger>
 
-      <DialogContent
-        className={cn(
-          'scrollbar-hidden',
-          'w-[calc(100dvw-2rem)]',
-          'lg:w-[calc(100dvw-6rem)]',
-          'h-[calc(100dvh-2rem)]',
-          'lg:h-[min(calc(100dvh-4rem),900px)]',
-          'max-w-none sm:max-w-none',
-          'overflow-y-auto',
-          'lg:overflow-hidden'
-        )}
-      >
+      <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100dvw-2rem)] max-w-4xl overflow-y-auto rounded-none p-0 sm:max-w-4xl">
         <DialogTitle className="sr-only">{product.title}</DialogTitle>
-
-        <div className="flex flex-col gap-4 lg:h-full lg:min-h-0 lg:flex-row">
-          <div className="aspect-square w-full shrink-0 lg:aspect-auto lg:h-full lg:w-1/2">
-            <ProductGallery className="h-full w-full overflow-hidden rounded-t-md lg:rounded-l-md" />
-          </div>
-
-          <Separator orientation="vertical" className="hidden lg:block" />
-          <Separator orientation="horizontal" className="lg:hidden" />
-
-          <div className="scrollbar-hidden flex flex-1 flex-col lg:min-h-0 lg:overflow-y-auto">
-            <div className="p-6 lg:p-10">
-              <ProductQuickViewInfo />
-            </div>
+        <DialogDescription className="sr-only">Vista rápida del producto</DialogDescription>
+        <div className="grid md:grid-cols-2">
+          <ProductGallery className="p-4 md:p-6" />
+          <div className="p-6 md:py-10 md:pr-10">
+            <ProductQuickViewInfo mode="dialog" />
           </div>
         </div>
       </DialogContent>
