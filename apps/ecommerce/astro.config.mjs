@@ -29,6 +29,13 @@ export default defineConfig({
         access: 'public',
         default: false,
       }),
+
+      // Optional. Instagram Business/Creator token for the home reels (build-time fetch).
+      INSTAGRAM_ACCESS_TOKEN: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
     },
 
     // Fail fast at `astro dev` / `astro build` if CMS_URL or CMS_TOKEN are missing.

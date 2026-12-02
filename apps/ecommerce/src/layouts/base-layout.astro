@@ -1,6 +1,7 @@
 ---
 import BaseHead from '@/components/base-head.astro'
 import AnnouncementBar from '@/components/global/announcement-bar.astro'
+import WhatsappBubble from '@/components/global/whatsapp-bubble.astro'
 import Footer from '@/components/global/footer.astro'
 import { NavBar } from '@/components/global/nav-bar'
 import { Toaster } from '@/components/ui/sonner'
@@ -72,6 +73,7 @@ const navCategories = categories.map((c) => ({
       currentPath={Astro.url.pathname.replace(/\/$/, '') || '/'}
       client:idle={{ timeout: 200 }}
     />
+    <WhatsappBubble />
     <Toaster position="bottom-right" richColors client:idle />
 
     <div class="flex min-h-dvh flex-col">

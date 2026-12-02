@@ -1,40 +1,90 @@
 ---
 import SectionHeading from '@/components/landing/section-heading.astro'
+import { Rating } from '@/components/reui/rating'
+import { productRepository } from '@/features/product/repository'
 
 // MOCK reviews: placeholders until real customer reviews and their source are confirmed (DESIGN.md §9).
+// `productSlug` is optional and must match a catalog slug.
 const MOCK_REVIEWS = [
   {
     quote:
       'La cadena llegó a Bogotá en dos días, con su certificado y el peso exacto que me indicaron.',
     name: 'Laura M.',
     source: 'Google',
+    rating: 5,
+    productSlug: 'cadena-rolo-rosa',
   },
   {
     quote:
       'Me respondieron por WhatsApp todas las dudas sobre la talla del anillo antes de comprar.',
     name: 'Andrés R.',
-    source: 'Instagram',
+    source: 'Google',
+    rating: 5,
+    productSlug: 'anillo-solitario-clasico',
   },
   {
-    quote: 'Compré unos aretes para regalar. El acabado es muy fino y el empaque llegó impecable.',
+    quote: 'Compré un regalo. El acabado es muy fino y el empaque llegó impecable.',
     name: 'Carolina G.',
     source: 'Google',
+    rating: 5,
+    productSlug: undefined,
   },
 ]
+
+const products = await productRepository.getProducts()
+const reviews = MOCK_REVIEWS.map((review) => ({
+  ...review,
+  product: products.find((p) => p.slug === review.productSlug),
+}))
 ---
 
 <section aria-labelledby="resenas" class="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-24">
   <SectionHeading id="resenas" title="Lo que dicen nuestros clientes" />
   <ul class="grid gap-6 md:grid-cols-3">
     {
-      MOCK_REVIEWS.map((review) => (
+      reviews.map((review) => (
         <li>
-          <figure class="border-border bg-surface flex h-full flex-col border p-6 md:p-8">
+          <figure class="border-border bg-surface flex h-full flex-col gap-5 border p-6 md:p-8">
+            <div class="flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                class="bg-muted text-foreground flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-medium"
+              >
+                {review.name.charAt(0)}
+              </span>
+              <figcaption class="min-w-0 text-sm">
+                <span class="text-foreground block font-medium">{review.name}</span>
+                <span class="text-muted-foreground block">Reseña en {review.source}</span>
+              </figcaption>
+            </div>
+            {/* Presentational: rendered at build time, no hydration. Gold instead of the default yellow. */}
+            <Rating
+              rating={review.rating}
+              size="sm"
+              aria-label={`${review.rating} de 5 estrellas`}
+              role="img"
+              className="[&_[data-slot=rating-star-filled]]:fill-gold [&_[data-slot=rating-star-filled]]:text-gold"
+            />
             <blockquote class="grow text-base leading-relaxed">“{review.quote}”</blockquote>
-            <figcaption class="text-muted-foreground mt-6 text-sm">
-              <span class="text-foreground font-medium">{review.name}</span> · Reseña en{' '}
-              {review.source}
-            </figcaption>
+            {review.product && (
+              <a
+                href={`/products/${review.product.slug}`}
+                class="border-border hover:border-gold focus-visible:ring-ring flex items-center gap-3 border p-2 pr-3 outline-none focus-visible:ring-2"
+              >
+                <img
+                  src={review.product.images[0].src}
+                  alt=""
+                  width="48"
+                  height="48"
+                  loading="lazy"
+                  class="bg-background size-12 shrink-0 object-cover"
+                />
+                <span class="min-w-0 text-sm">
+                  <span class="text-muted-foreground block text-xs">Producto comprado</span>
+                  <span class="block truncate font-medium">{review.product.title}</span>
+                </span>
+              </a>
+            )}
           </figure>
         </li>
       ))

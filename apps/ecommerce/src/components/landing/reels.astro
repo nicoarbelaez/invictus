@@ -1,0 +1,55 @@
+---
+import { CMS_MOCK, INSTAGRAM_ACCESS_TOKEN } from 'astro:env/server'
+import SectionHeading from '@/components/landing/section-heading.astro'
+import { getInstagramReels, INSTAGRAM_HANDLE, INSTAGRAM_PROFILE_URL } from '@/lib/instagram'
+
+const reels = await getInstagramReels({ mock: CMS_MOCK, token: INSTAGRAM_ACCESS_TOKEN })
+---
+
+{
+  reels.length > 0 && (
+    <section aria-labelledby="reels-title" class="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-24">
+      <SectionHeading id="reels-title" title="Desde nuestro Instagram">
+        <a
+          href={INSTAGRAM_PROFILE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-foreground decoration-gold/60 hover:decoration-gold shrink-0 text-sm font-medium underline underline-offset-4"
+        >
+          @{INSTAGRAM_HANDLE}
+        </a>
+      </SectionHeading>
+      <ul class="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">
+        {reels.map((reel) => (
+          <li class="w-[44vw] max-w-56 shrink-0 snap-start md:w-56">
+            <a
+              href={reel.permalink}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Ver reel en Instagram: ${reel.caption || 'sin descripción'}`}
+              class="group focus-visible:ring-ring relative block aspect-[9/16] overflow-hidden outline-none focus-visible:ring-2"
+            >
+              <img
+                src={reel.posterUrl}
+                alt=""
+                loading="lazy"
+                class="bg-surface size-full object-cover"
+              />
+              <span
+                aria-hidden="true"
+                class="bg-foreground/60 text-primary-foreground absolute top-3 right-3 flex size-9 items-center justify-center rounded-full"
+              >
+                <svg viewBox="0 0 24 24" class="size-4 fill-current" aria-hidden="true">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </span>
+              <span class="from-foreground/70 text-primary-foreground absolute inset-x-0 bottom-0 bg-gradient-to-t to-transparent p-3 pt-10 text-sm leading-snug">
+                <span class="line-clamp-2">{reel.caption}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
