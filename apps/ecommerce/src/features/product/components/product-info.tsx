@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { createPortal } from 'react-dom'
-import { Award, MessageCircle, Minus, Plus, ShieldCheck, Truck } from 'lucide-react'
+import { Award, ChevronUp, MessageCircle, Minus, Plus, ShieldCheck, Truck } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -17,6 +17,8 @@ import { useProductCard } from '@/features/product/context'
 import { ProductCardPrice } from './ProductCardPrice'
 import { ProductLikeButton } from './ProductLikeButton'
 import { useHydrated } from './use-hydrated'
+import { SizeGuideDialog } from './size-guide-dialog'
+import { getSizeGuide } from '@/features/product/size-guides'
 import { useProductActions } from '@/features/product/hooks'
 import type { Product, ProductMeasurement } from '@/features/product/domain'
 import { formatGold, formatProductMeta, whatsAppProductMessage, withVariant } from './product-meta'
@@ -60,6 +62,22 @@ function Specs({ product }: { product: Product }) {
         </React.Fragment>
       ))}
     </dl>
+  )
+}
+
+/** Animated expand/collapse (grid-rows 0fr -> 1fr) so the content height needs no measuring. */
+function Expandable({ open, children }: { open: boolean; children: React.ReactNode }) {
+  return (
+    <div
+      className={cn(
+        'grid transition-[grid-template-rows,opacity] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+        open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+      )}
+    >
+      <div className="overflow-hidden" inert={!open}>
+        {children}
+      </div>
+    </div>
   )
 }
 
@@ -157,14 +175,30 @@ export function ProductInfo() {
     </div>
   )
 
+  const hasOptions = variants.length > 0 || !!getSizeGuide(product.category)
+  const [mobileOpen, setMobileOpen] = React.useState(false)
+
+  // Shared by the desktop card and the mobile bottom panel.
+  const optionsPanel = (
+    <div className="space-y-3">
+      {variants.length > 0 && (
+        <div>
+          <p className="mb-2 text-sm font-medium">{variantLabel}</p>
+          {variantPills}
+        </div>
+      )}
+      <SizeGuideDialog category={product.category} />
+    </div>
+  )
+
   // Portaled to <body>: the sticky column makes a stacking context that sits under the related grid.
   const stickyCard = (
     <div
       aria-hidden={blockVisible}
       inert={blockVisible}
       className={cn(
-        'border-border bg-surface fixed top-24 right-6 z-30 hidden w-80 border p-3 shadow-md transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:block',
-        blockVisible ? 'pointer-events-none -translate-y-2 opacity-0' : 'translate-y-0 opacity-100'
+        'border-border bg-surface fixed top-22 right-6 z-30 hidden w-80 border p-3 shadow-md transition-[opacity,translate,top] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:block [html[data-nav-hidden]_&]:top-4',
+        blockVisible ? 'pointer-events-none -translate-y-3 opacity-0' : 'translate-y-0 opacity-100'
       )}
     >
       <div className="flex items-center gap-3">
@@ -192,20 +226,15 @@ export function ProductInfo() {
           {stickyOpen ? <Minus aria-hidden="true" /> : <Plus aria-hidden="true" />}
         </Button>
       </div>
-      {stickyOpen && (
+      <Expandable open={stickyOpen}>
         <div className="mt-3 space-y-3">
-          {variants.length > 0 && (
-            <div>
-              <p className="mb-2 text-sm font-medium">{variantLabel}</p>
-              {variantPills}
-            </div>
-          )}
+          {optionsPanel}
           <div className="flex items-center gap-2">
             {addButton('flex-1')}
             <ProductLikeButton className="border-border border" />
           </div>
         </div>
-      )}
+      </Expandable>
     </div>
   )
 
@@ -230,6 +259,7 @@ export function ProductInfo() {
             {variantPills}
           </fieldset>
         )}
+        <SizeGuideDialog category={product.category} />
 
         <div className="space-y-3">
           {addButton()}
@@ -284,10 +314,36 @@ export function ProductInfo() {
         </AccordionItem>
       </Accordion>
 
-      {/* Mobile: fixed bottom bar */}
-      <div className="border-border bg-background fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
-        <p className="shrink-0 text-base font-semibold tabular-nums">{price}</p>
-        {addButton('flex-1')}
+      {/* Mobile: fixed bottom bar; with options it expands upward into a panel */}
+      <div className="border-border bg-background fixed inset-x-0 bottom-0 z-40 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
+        {hasOptions && (
+          <Expandable open={mobileOpen}>
+            <div className="pb-3">{optionsPanel}</div>
+          </Expandable>
+        )}
+        <div className="flex items-center gap-4">
+          {hasOptions ? (
+            <button
+              type="button"
+              aria-expanded={mobileOpen}
+              onClick={() => setMobileOpen((o) => !o)}
+              className="focus-visible:ring-ring/50 flex shrink-0 items-center gap-2 rounded-sm text-left outline-none focus-visible:ring-3"
+            >
+              <span className="text-base font-semibold tabular-nums">{price}</span>
+              <span className="text-muted-foreground text-sm">Opciones</span>
+              <ChevronUp
+                className={cn(
+                  'text-muted-foreground size-4 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+                  !mobileOpen && 'rotate-180'
+                )}
+                aria-hidden="true"
+              />
+            </button>
+          ) : (
+            <p className="shrink-0 text-base font-semibold tabular-nums">{price}</p>
+          )}
+          {addButton('flex-1')}
+        </div>
       </div>
 
       {hydrated && createPortal(stickyCard, document.body)}

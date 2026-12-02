@@ -1,5 +1,6 @@
 'use client'
 
+import * as React from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { useNavScroll } from '@/components/global/nav'
@@ -21,6 +22,11 @@ interface NavbarMotionProps {
 export function NavbarMotion({ children, className }: NavbarMotionProps) {
   const isVisible = useNavScroll()
   const shouldReduceMotion = useReducedMotion()
+
+  // Shared signal so sticky UI (e.g. the product buy card) can follow the header.
+  React.useEffect(() => {
+    document.documentElement.toggleAttribute('data-nav-hidden', !isVisible)
+  }, [isVisible])
 
   return (
     <motion.header
