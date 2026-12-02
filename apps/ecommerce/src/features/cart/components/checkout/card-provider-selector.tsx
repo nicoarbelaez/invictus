@@ -10,26 +10,28 @@ interface CardProviderSelectorProps {
 }
 
 export function CardProviderSelector({ value, onValueChange, uid }: CardProviderSelectorProps) {
+  const labelId = `${uid}-card-label`
   return (
-    <div className="ml-4 flex flex-col gap-3 border-l pl-4">
-      <p className="text-sm font-medium">Selecciona la pasarela</p>
+    <div className="border-gold/40 flex flex-col gap-3 border-l pl-4">
+      <p id={labelId} className="text-[13px] font-medium">
+        Pasarela preferida
+      </p>
       <RadioGroup
         value={value}
         onValueChange={(v) => onValueChange(v as CardProvider)}
-        className="gap-2"
+        aria-labelledby={labelId}
+        className="flex flex-wrap gap-2"
       >
         {CARD_PROVIDERS.map((provider) => {
           const id = `${uid}-card-${provider.value}`
           return (
-            <Label key={provider.value} htmlFor={id} className="group block cursor-pointer">
-              <div className="border-input has-data-[state=checked]:border-primary/50 has-data-[state=checked]:bg-primary/5 relative flex w-full items-center gap-3 rounded-lg border px-4 py-3 transition-all">
-                <RadioGroupItem
-                  value={provider.value}
-                  id={id}
-                  className="peer size-4 shrink-0 after:absolute after:inset-0 [&_svg]:size-3"
-                />
-                <span className="text-sm font-medium">{provider.label}</span>
-              </div>
+            <Label
+              key={provider.value}
+              htmlFor={id}
+              className="bg-surface border-input has-data-[state=checked]:border-foreground has-focus-visible:ring-ring/50 flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-normal transition-colors has-focus-visible:ring-3"
+            >
+              <RadioGroupItem value={provider.value} id={id} />
+              {provider.label}
             </Label>
           )
         })}

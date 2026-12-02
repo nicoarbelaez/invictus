@@ -19,7 +19,7 @@ export const PAYMENT_METHODS: { value: PaymentMethod; label: string; description
   {
     value: 'card',
     label: 'Tarjeta de crédito/débito',
-    description: 'Pago seguro con pasarela de pago.',
+    description: 'Te enviamos por WhatsApp un enlace de pago seguro.',
   },
 ]
 

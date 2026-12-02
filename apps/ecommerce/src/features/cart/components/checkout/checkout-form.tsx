@@ -1,68 +1,34 @@
 'use client'
 
 import React from 'react'
+import { MessageCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Separator } from '@/components/ui/separator'
 import { RadioGroup } from '@/components/ui/radio-group'
 import { useCartStore } from '@/features/cart/store'
 import { useCheckoutForm } from '@/features/cart/hooks/use-checkout-form'
 import { FORM_SECTIONS, PAYMENT_METHODS } from '@/features/cart/config/checkout.config'
-import { PaymentMethodCard } from './PaymentMethodCard'
-import { CardProviderSelector } from './CardProviderSelector'
-import type { FieldBinder } from '@/features/cart/hooks/use-checkout-form'
+import { PaymentMethodCard } from './payment-method-card'
+import { CardProviderSelector } from './card-provider-selector'
 import type { FieldConfig, PaymentMethod } from '@/features/cart/types/checkout.types'
-import { MessageCircleMore } from 'lucide-react'
 
-function FormField({
+function FormSection({
+  title,
   id,
-  label,
   children,
 }: {
+  title: string
   id: string
-  label: string
   children: React.ReactNode
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      {children}
-    </div>
-  )
-}
-
-function FormSection({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="flex flex-col gap-4">
-      <h2 className="text-muted-foreground text-sm font-medium tracking-wide uppercase">{title}</h2>
+    <section aria-labelledby={id} className="flex flex-col gap-5">
+      <h2 id={id} className="font-heading text-xl md:text-2xl">
+        {title}
+      </h2>
       {children}
     </section>
-  )
-}
-
-function FieldRow({ row, field, uid }: { row: FieldConfig[]; field: FieldBinder; uid: string }) {
-  const inputs = row.map((f) => (
-    <FormField key={f.key} id={`${uid}-${f.key}`} label={f.label}>
-      <Input type={f.type} placeholder={f.placeholder} required={f.required} {...field(f.key)} />
-    </FormField>
-  ))
-
-  if (row.length === 1) return <>{inputs}</>
-  return <div className="grid grid-cols-2 gap-3">{inputs}</div>
-}
-
-function WhatsAppNotice() {
-  return (
-    <div className="text-muted-foreground flex items-start justify-center gap-2 text-center text-xs leading-relaxed">
-      <MessageCircleMore className="mt-0.5 size-4 shrink-0" />
-
-      <p>
-        Por ahora gestionamos los pedidos por WhatsApp.
-        <br />
-        Recibirás atención personalizada y confirmación en minutos.
-      </p>
-    </div>
   )
 }
 
@@ -70,35 +36,62 @@ export function CheckoutForm({ siteName }: { siteName: string }) {
   const items = useCartStore((state) => state.items)
   const {
     field,
+    errors,
+    errorId,
     uid,
     paymentMethod,
     setPaymentMethod,
     cardProvider,
     setCardProvider,
-    submitLabel,
     handleSubmit,
-    isWhatsApp,
   } = useCheckoutForm(items, siteName)
 
-  return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Finalizar compra</h1>
+  const renderField = (f: FieldConfig) => {
+    const binding = field(f.key)
+    return (
+      <div key={f.key} className="flex flex-col gap-2">
+        <Label htmlFor={binding.id} className="text-sm font-medium">
+          {f.label}
+          {f.required && <span className="sr-only"> (obligatorio)</span>}
+        </Label>
+        <Input
+          type={f.type}
+          placeholder={f.placeholder}
+          required={f.required}
+          autoComplete={AUTOCOMPLETE[f.key]}
+          className="bg-surface h-12 px-3.5 text-base md:text-[15px]"
+          {...binding}
+        />
+        {errors[f.key] && (
+          <p id={errorId(f.key)} className="text-destructive text-[13px]">
+            {errors[f.key]}
+          </p>
+        )}
+      </div>
+    )
+  }
 
-      {FORM_SECTIONS.map((section) => (
-        <React.Fragment key={section.title}>
-          <FormSection title={section.title}>
-            {section.rows.map((row, i) => (
-              <FieldRow key={i} row={row} field={field} uid={uid} />
-            ))}
-          </FormSection>
-          <Separator />
-        </React.Fragment>
+  return (
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-10">
+      {FORM_SECTIONS.map((section, s) => (
+        <FormSection key={section.title} title={section.title} id={`${uid}-section-${s}`}>
+          {section.rows.map((row, i) =>
+            row.length === 1 ? (
+              renderField(row[0])
+            ) : (
+              <div key={i} className="grid gap-5 sm:grid-cols-2">
+                {row.map(renderField)}
+              </div>
+            )
+          )}
+        </FormSection>
       ))}
 
-      <FormSection title="Método de pago">
+      <FormSection title="Método de pago" id={`${uid}-section-payment`}>
         <RadioGroup
           value={paymentMethod}
           onValueChange={(v) => setPaymentMethod(v as PaymentMethod)}
+          aria-labelledby={`${uid}-section-payment`}
           className="gap-3"
         >
           {PAYMENT_METHODS.map((method) => (
@@ -117,15 +110,25 @@ export function CheckoutForm({ siteName }: { siteName: string }) {
         )}
       </FormSection>
 
-      <Button type="submit" size="lg" className="w-full">
-        {submitLabel}
-      </Button>
-
-      {isWhatsApp && <WhatsAppNotice />}
-
-      <p className="text-muted-foreground text-center text-xs">
-        Al confirmar aceptas nuestros términos y condiciones. Tus datos están protegidos.
-      </p>
+      <div className="border-border flex flex-col gap-4 border-t pt-8">
+        <Button type="submit" size="lg" className="w-full">
+          <MessageCircle aria-hidden="true" />
+          Finalizar pedido por WhatsApp
+        </Button>
+        <p className="text-muted-foreground text-center text-[13px] leading-relaxed">
+          Se abrirá WhatsApp con tu pedido listo para enviar. Confirmamos disponibilidad, envío y
+          pago antes de cobrar.
+        </p>
+      </div>
     </form>
   )
+}
+
+const AUTOCOMPLETE: Partial<Record<FieldConfig['key'], string>> = {
+  email: 'email',
+  fullName: 'name',
+  phone: 'tel',
+  address: 'street-address',
+  city: 'address-level2',
+  department: 'address-level1',
 }

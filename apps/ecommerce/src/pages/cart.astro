@@ -10,5 +10,7 @@ const site = await getSiteSettings()
   title={`Carrito | ${site.siteName}`}
   description="Revisa y finaliza tu pedido de joyas en oro."
 >
-  <CartCheckoutView siteName={site.siteName} client:load />
+  <div class="mx-auto w-full max-w-7xl px-4 md:px-6">
+    <CartCheckoutView siteName={site.siteName} client:load />
+  </div>
 </BaseLayout>

@@ -1,0 +1,72 @@
+'use client'
+
+import { X } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { QuantitySelector } from '@/components/share/QuantitySelector'
+import { formatCurrency } from '@/utils/formatters/currency'
+import { type CartLine, formatLineMeta } from '@/features/cart/utils/checkout-utils'
+
+interface CartItemRowProps {
+  item: CartLine
+  onRemove: () => void
+  onQuantityChange: (quantity: number) => void
+}
+
+export function CartItemRow({ item, onRemove, onQuantityChange }: CartItemRowProps) {
+  const meta = formatLineMeta(item)
+  const href = item.slug ? `/products/${item.slug}` : undefined
+
+  return (
+    <div className="flex gap-4 py-5">
+      <a
+        href={href}
+        tabIndex={-1}
+        aria-hidden="true"
+        className="bg-surface border-border aspect-4/5 w-20 shrink-0 overflow-hidden border"
+      >
+        {item.image && <img src={item.image} alt="" className="size-full object-cover" />}
+      </a>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            {href ? (
+              <a
+                href={href}
+                className="decoration-gold line-clamp-2 text-[15px] font-medium underline-offset-4 hover:underline"
+              >
+                {item.title}
+              </a>
+            ) : (
+              <p className="line-clamp-2 text-[15px] font-medium">{item.title}</p>
+            )}
+            {item.variant && (
+              <p className="text-muted-foreground mt-0.5 text-[13px]">{item.variant}</p>
+            )}
+            {meta && <p className="text-muted-foreground mt-0.5 text-[13px]">{meta}</p>}
+            <p className="text-muted-foreground mt-0.5 text-[13px] tabular-nums">
+              {formatCurrency(item.price)} c/u
+            </p>
+          </div>
+
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            className="text-muted-foreground hover:text-foreground -mt-1 -mr-1"
+            onClick={onRemove}
+            aria-label={`Eliminar ${item.title} del carrito`}
+          >
+            <X />
+          </Button>
+        </div>
+
+        <div className="mt-auto flex items-center justify-between gap-3 pt-3">
+          <QuantitySelector value={item.quantity} onChange={onQuantityChange} className="w-28" />
+          <span className="text-[15px] font-semibold tabular-nums">
+            {formatCurrency(item.price * item.quantity)}
+          </span>
+        </div>
+      </div>
+    </div>
+  )
+}

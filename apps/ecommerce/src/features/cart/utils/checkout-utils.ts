@@ -1,4 +1,4 @@
-import { WHATSAPP_NUMBER } from '@/config/site'
+import { SITE_URL, WHATSAPP_NUMBER } from '@/config/site'
 
 import { formatCurrency } from '@/utils/formatters/currency'
 
@@ -7,6 +7,25 @@ import { CARD_PROVIDERS, PAYMENT_METHODS } from '@/features/cart/config/checkout
 import type { CardProvider, FormState, PaymentMethod } from '@/features/cart/types/checkout.types'
 
 import type { CartItem } from '@/features/cart/store'
+
+/**
+ * Cart item plus the optional details a line can carry. The store's CartItem does not
+ * persist them yet; when it does, they show up in the cart rows and the WhatsApp message.
+ */
+export type CartLine = CartItem & {
+  variant?: string
+  weightGrams?: number
+  karat?: number
+}
+
+/** "3,2 g · Oro 18K", or undefined when the line carries neither field. */
+export function formatLineMeta(line: CartLine): string | undefined {
+  const parts = [
+    line.weightGrams ? `${line.weightGrams.toLocaleString('es-CO')} g` : undefined,
+    line.karat ? `Oro ${line.karat}K` : undefined,
+  ].filter(Boolean)
+  return parts.length ? parts.join(' · ') : undefined
+}
 
 function getCurrentPageUrl() {
   if (typeof window === 'undefined') {
@@ -18,7 +37,7 @@ function getCurrentPageUrl() {
 
 export function buildOrderMessage(
   form: FormState,
-  items: CartItem[],
+  items: CartLine[],
   paymentMethod: PaymentMethod,
   cardProvider: CardProvider,
   siteName: string,
@@ -31,43 +50,35 @@ export function buildOrderMessage(
 
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
 
-  const itemLines = items
-    .map(
-      (item) => `- ${item.quantity}x ${item.title} — ${formatCurrency(item.price * item.quantity)}`
-    )
-    .join('\n')
+  const itemBlocks = items.map((item, index) =>
+    [
+      `${index + 1}. ${item.title}`,
+      ...(item.variant ? [`   Variante: ${item.variant}`] : []),
+      `   ${item.quantity} x ${formatCurrency(item.price)} = ${formatCurrency(item.price * item.quantity)}`,
+      ...(item.slug ? [`   ${SITE_URL}/products/${item.slug}`] : []),
+    ].join('\n')
+  )
 
   return [
-    `Hola ${siteName}, quiero realizar el siguiente pedido 🛍️`,
-
+    `Hola ${siteName}, quiero realizar el siguiente pedido:`,
     '',
-
-    `👤 *Mis datos*`,
+    '*Mis datos*',
     `- Nombre: ${form.fullName}`,
     `- Correo: ${form.email}`,
     `- Teléfono: ${form.phone}`,
-
     '',
-
-    `📦 *Productos*`,
-    itemLines,
-
+    '*Productos*',
+    itemBlocks.join('\n\n'),
     '',
-
-    `💰 *Total estimado: ${formatCurrency(subtotal)}*`,
-    `_(El costo de envío se calcula aparte)_`,
-
+    `*Total estimado: ${formatCurrency(subtotal)}*`,
+    '_(El costo de envío se calcula aparte)_',
     '',
-
-    `🚚 *Dirección de entrega*`,
+    '*Dirección de entrega*',
     `- ${form.address}`,
     `- ${form.city}, ${form.department}`,
-
     '',
-
-    `💳 *Método de pago:* ${paymentLabel}`,
-
-    ...(sourceUrl ? ['', `🔗 *Página de origen:*`, sourceUrl] : []),
+    `*Método de pago:* ${paymentLabel}`,
+    ...(sourceUrl ? ['', '*Página de origen:*', sourceUrl] : []),
   ].join('\n')
 }
 
