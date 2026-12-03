@@ -21,9 +21,9 @@ for _ in $(seq 1 120); do
   status="$(api "${DOKPLOY_URL}/api/${kind}.one?${kind}Id=${id}" |
     jq -r --arg t "$title" '[.deployments[] | select(.title == $t)][0].status // "queued"')" || continue
   echo "${kind} ${id}: ${status}"
-  [[ "$status" == done || "$status" == error ]] && break
+  [[ "$status" == "done" || "$status" == error ]] && break
 done
-[[ "$status" == done ]] || { echo "::error::${kind} deploy ended as '${status}'"; exit 1; }
+[[ "$status" == "done" ]] || { echo "::error::${kind} deploy ended as '${status}'"; exit 1; }
 
 curl -sS --fail --retry 30 --retry-delay 10 --retry-all-errors --max-time 20 -o /dev/null "$health"
 echo "healthy: $health"
