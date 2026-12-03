@@ -1,25 +1,27 @@
 #!/usr/bin/env bash
 # Triggers a Dokploy deploy, waits for it to finish, then checks the public URL.
 # Usage: dokploy-deploy.sh <application|compose> <id> <health-url>
-# Env: DOKPLOY_URL, DOKPLOY_API_KEY, GITHUB_SHA
+# Env: DOKPLOY_URL, DOKPLOY_API_KEY
 set -euo pipefail
 kind="$1" id="$2" health="$3"
-title="ci ${GITHUB_SHA:0:7} ${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}"
 
 api() {
   curl -sS --fail-with-body --max-time 60 -H "x-api-key: ${DOKPLOY_API_KEY}" \
     -H "Content-Type: application/json" "$@"
 }
+service() { api "${DOKPLOY_URL}/api/${kind}.one?${kind}Id=${id}"; }
+
+# Dokploy overwrites custom titles, so the new deployment is the one whose id did not exist before.
+before="$(service | jq -c '[.deployments[].deploymentId]')"
 
 api -X POST "${DOKPLOY_URL}/api/${kind}.deploy" \
-  -d "$(jq -cn --arg k "${kind}Id" --arg id "$id" --arg t "$title" '{($k): $id, title: $t}')" -o /dev/stderr
+  -d "$(jq -cn --arg k "${kind}Id" --arg id "$id" '{($k): $id}')" -o /dev/stderr
 
-# Follow the deployment created by this run (matched by title), not the service's previous status.
 status=""
-for _ in $(seq 1 120); do
+for _ in $(seq 1 150); do
   sleep 10
-  status="$(api "${DOKPLOY_URL}/api/${kind}.one?${kind}Id=${id}" |
-    jq -r --arg t "$title" '[.deployments[] | select(.title == $t)][0].status // "queued"')" || continue
+  status="$(service | jq -r --argjson b "$before" \
+    '[.deployments[] | select(.deploymentId as $d | $b | index($d) | not)][0].status // "queued"')" || continue
   echo "${kind} ${id}: ${status}"
   [[ "$status" =~ ^(done|error|cancelled)$ ]] && break
 done
