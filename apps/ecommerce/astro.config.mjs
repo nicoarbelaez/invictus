@@ -58,6 +58,7 @@ export default defineConfig({
     prefetchAll: true,
     defaultStrategy: 'hover',
   },
+  // Keep HTML-aware whitespace: Astro 7's default ('jsx') drops spaces between inline elements.
   compressHTML: true,
   build: {
     inlineStylesheets: 'auto',

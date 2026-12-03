@@ -2,6 +2,9 @@
   "name": "ecommerce",
   "version": "0.0.1",
   "private": true,
+  "engines": {
+    "node": "^22.23.4 || ^24.0.0"
+  },
   "scripts": {
     "dev": "astro dev --port 4321 --host",
     "start": "astro dev --port 4321 --host",
@@ -16,7 +19,7 @@
     "test:watch": "vitest"
   },
   "devDependencies": {
-    "@astrojs/sitemap": "^3.7.3",
+    "@astrojs/sitemap": "^3.7.7",
     "@eslint/js": "^9.39.4",
     "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "^4.3.0",
@@ -26,7 +29,7 @@
     "@types/qs": "^6.15.1",
     "@typescript-eslint/eslint-plugin": "^8.60.1",
     "@typescript-eslint/parser": "^8.60.1",
-    "astro": "^6.4.3",
+    "astro": "^7.4.14",
     "eslint": "^9.39.4",
     "eslint-plugin-astro": "^1.7.0",
     "eslint-plugin-react": "^7.37.5",
@@ -36,11 +39,11 @@
     "prettier-plugin-astro": "^0.14.1",
     "prettier-plugin-tailwindcss": "^0.8.0",
     "tailwindcss": "^4.3.0",
-    "vitest": "^3.2.7"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@astrojs/mdx": "^5.0.6",
-    "@astrojs/react": "^5.0.7",
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/react": "^7.1.9",
     "@fontsource-variable/geist": "^5.2.9",
     "@fontsource-variable/newsreader": "^5.3.0",
     "@iconify/react": "^6.0.2",
