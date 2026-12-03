@@ -128,3 +128,6 @@ agent-transcripts/
 
 # Design reference captures (large, regenerable by design-researcher)
 design/references/**/*.png
+
+# --- Local agent tooling ---
+.atl/

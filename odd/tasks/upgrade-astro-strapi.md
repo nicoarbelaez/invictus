@@ -10,7 +10,7 @@ Branch: chore/upgrade-astro-7-strapi-5-65 (base 1fd2e1e) · Delivery: ask-on-ris
 - T1 (S1) delegated writer: Astro — done (21/21 tests, check ok, 23 pages)
 - T2 (S2) delegated writer: Strapi — done (official tool; build, Docker build, empty-db boot ok)
 - T3 (S1,S2) independent verification — done, no blockers (follow-up: ecommerce lacks typescript devDependency, pre-existing)
-- T4 (S3) production deploy and health check — blocked: merged (PR #1, 715d357) but not live-verified
+- T4 (S3) production deploy and health check — done on Dokploy (see dokploy-cicd.md)
 
 ## Log
 - L1 (2026-12-03): "Necesito que acutlices las versiones de mi proyecto de astro y de strapi en local y en produccion https://github.com/strapi/strapi/releases/tag/v5.65.0
