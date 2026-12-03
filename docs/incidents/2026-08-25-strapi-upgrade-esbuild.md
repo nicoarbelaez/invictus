@@ -3,11 +3,11 @@
 | Campo         | Valor                               |
 | ------------- | ----------------------------------- |
 | **ID**        | `2026-08-25-strapi-upgrade-esbuild` |
-| **Estado**    | `open`                              |
+| **Estado**    | `fixed`                             |
 | **Área**      | `cms`                               |
 | **Severidad** | `medium`                            |
 | **Abierto**   | 2026-08-25                          |
-| **Cerrado**   | —                                   |
+| **Cerrado**   | 2026-12-03                          |
 
 ## Problema
 
@@ -24,4 +24,18 @@ Workaround usado: pin manual de `@strapi/*` a `5.52.1` + `pnpm install`.
 
 ## Cómo se arregló
 
-— (pendiente; upgrade a 5.52.1 se hizo por pin manual, no por arreglar el CLI)
+Observado el 2026-12-03 al subir de `5.52.1` a `5.65.0`:
+
+- `npx @strapi/upgrade@5.65.0 to 5.65.0 --dry` seguía fallando con `Error: Cannot find module 'esbuild'`, también con `npx -p esbuild -p @strapi/upgrade@5.65.0`.
+- Funciona instalando la herramienta junto a `esbuild` en un directorio temporal fuera del repo y ejecutándola desde `apps/cms`:
+
+```bash
+dir=$(mktemp -d)
+npm i --prefix "$dir" @strapi/upgrade@5.65.0 esbuild
+cd apps/cms
+node "$dir/node_modules/@strapi/upgrade/bin/upgrade.js" to 5.65.0
+```
+
+La herramienta actualizó `apps/cms/package.json` e instaló con pnpm; no hizo falta pin manual. Pide confirmación si el árbol git no está limpio (aquí por `.atl/` sin seguimiento; se usó `-y`).
+
+El workaround queda documentado; los scripts `upgrade` / `upgrade:dry` de `apps/cms` siguen usando `npx` y no se cambiaron.

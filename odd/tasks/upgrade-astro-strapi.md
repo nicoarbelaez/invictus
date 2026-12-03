@@ -8,7 +8,7 @@ Branch: chore/upgrade-astro-7-strapi-5-65 (base 1fd2e1e) · Delivery: ask-on-ris
 
 ## Tasks
 - T1 (S1) delegated writer: Astro — done (21/21 tests, check ok, 23 pages)
-- T2 (S2) delegated writer: Strapi — pending
+- T2 (S2) delegated writer: Strapi — done (official tool; build, Docker build, empty-db boot ok)
 - T3 (S1,S2) independent verification — pending
 - T4 (S3) production deploy and health check — pending
 
