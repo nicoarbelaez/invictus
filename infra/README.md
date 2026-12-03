@@ -254,16 +254,16 @@ taskkill /PID <PID> /F
 ## Dokploy
 
 Compose path: `./infra/docker-compose.prod.yml`  
-CMS público (live): `https://cmsinvictusjoyas.arbelaeznicolas.dev` (zona Cloudflare `arbelaeznicolas.dev`)
+CMS público (live): `https://cmsinvictus.arbelaeznicolas.dev` (zona Cloudflare `arbelaeznicolas.dev`)
 
-Storefront (live): `https://invictusjoyas.vercel.app`
+Storefront (live): `https://invictus.arbelaeznicolas.dev`
 
 Draft (sin zona DNS aún): `invictusjoyas.com` / `www` / `cms.invictusjoyas.com`
 
 CORS por defecto en compose (solo hosts que resuelven):
 
 ```bash
-CORS_ORIGIN=https://invictusjoyas.vercel.app,http://localhost:4321,http://127.0.0.1:4321
+CORS_ORIGIN=https://invictus.arbelaeznicolas.dev,http://localhost:4321,http://127.0.0.1:4321
 # Cuando existan: ,https://invictusjoyas.com,https://www.invictusjoyas.com
 ```
 

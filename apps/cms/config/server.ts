@@ -4,7 +4,7 @@ import type { Core } from '@strapi/strapi'
  * PUBLIC_URL = absolute URL of this Strapi instance (scheme + host, no trailing slash).
  * Required behind Traefik/Dokploy so admin assets and absolute links resolve correctly.
  *
- * Live:  https://cmsinvictusjoyas.arbelaeznicolas.dev (Cloudflare zone arbelaeznicolas.dev)
+ * Live:  https://cmsinvictus.arbelaeznicolas.dev (Cloudflare zone arbelaeznicolas.dev)
  * Draft: https://cms.invictusjoyas.com (zone/DNS not created yet)
  */
 const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Server => ({

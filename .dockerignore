@@ -1,0 +1,17 @@
+**/node_modules
+**/dist
+**/.astro
+**/.turbo
+**/.cache
+**/.tmp
+**/.env
+**/.env.*
+!**/.env.example
+.git
+.github
+.agents
+.claude
+.atl
+design
+docs
+odd

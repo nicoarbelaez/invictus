@@ -196,8 +196,6 @@ const REDEPLOY_TRIGGER_MODELS: string[] = [
 
 // ── Deploy providers
 
-type DeployProvider = 'dokploy' | 'vercel'
-
 async function triggerDokployRedeploy(strapi: Core.Strapi): Promise<void> {
   const url = process.env.DOKPLOY_REDEPLOY_URL
   const composeId = process.env.DOKPLOY_COMPOSE_ID
@@ -240,77 +238,13 @@ async function triggerDokployRedeploy(strapi: Core.Strapi): Promise<void> {
   }
 }
 
-async function triggerVercelRedeploy(strapi: Core.Strapi): Promise<void> {
-  const token = process.env.VERCEL_TOKEN
-  const projectId = process.env.VERCEL_PROJECT_ID
-
-  const missing = [!token && 'VERCEL_TOKEN', !projectId && 'VERCEL_PROJECT_ID'].filter(Boolean)
-
-  if (missing.length > 0) {
-    strapi.log.error(`[vercel] Missing required env vars: ${missing.join(', ')}`)
-    return
-  }
-
-  try {
-    // Step 1: fetch latest production deployment
-    const listRes = await fetch(
-      `https://api.vercel.com/v6/deployments?projectId=${projectId}&target=production&limit=1`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          accept: 'application/json',
-        },
-      }
-    )
-
-    if (!listRes.ok) {
-      const body = await listRes.text()
-      strapi.log.error(
-        `[vercel] Failed to fetch latest deployment — HTTP ${listRes.status}: ${body}`
-      )
-      return
-    }
-
-    const listData = (await listRes.json()) as {
-      deployments?: { uid: string; name: string }[]
-    }
-    const latest = listData.deployments?.[0]
-    const deploymentId = latest?.uid
-    const projectName = latest?.name
-
-    if (!deploymentId || !projectName) {
-      strapi.log.error('[vercel] No production deployments found for the project')
-      return
-    }
-
-    // Step 2: redeploy using that deployment ID
-    const redeployRes = await fetch('https://api.vercel.com/v13/deployments', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-        accept: 'application/json',
-      },
-      body: JSON.stringify({ deploymentId, name: projectName, target: 'production' }),
-    })
-
-    if (!redeployRes.ok) {
-      const body = await redeployRes.text()
-      strapi.log.error(`[vercel] Redeploy failed — HTTP ${redeployRes.status}: ${body}`)
-    } else {
-      strapi.log.info(`[vercel] Redeploy triggered (deploymentId: ${deploymentId})`)
-    }
-  } catch (err) {
-    strapi.log.error(
-      `[vercel] Redeploy request threw: ${err instanceof Error ? err.message : String(err)}`
-    )
-  }
-}
-
 // ── Cooldown — in-memory, resets on server restart
 let lastRedeployAt = 0
 
 async function triggerRedeploy(strapi: Core.Strapi): Promise<void> {
+  // Off unless explicitly enabled: publishing does not rebuild the storefront yet.
+  if (process.env.DEPLOY_PROVIDER !== 'dokploy') return
+
   const cooldownMs = parseInt(process.env.DEPLOY_COOLDOWN_MS ?? '60000', 10)
   const now = Date.now()
   const elapsed = now - lastRedeployAt
@@ -322,19 +256,7 @@ async function triggerRedeploy(strapi: Core.Strapi): Promise<void> {
   }
 
   lastRedeployAt = now
-
-  const provider = (process.env.DEPLOY_PROVIDER ?? 'dokploy') as DeployProvider
-
-  switch (provider) {
-    case 'dokploy':
-      return triggerDokployRedeploy(strapi)
-    case 'vercel':
-      return triggerVercelRedeploy(strapi)
-    default:
-      strapi.log.error(
-        `[deploy] Unknown DEPLOY_PROVIDER value: "${provider}". Valid values: dokploy, vercel`
-      )
-  }
+  return triggerDokployRedeploy(strapi)
 }
 
 // ── Strapi lifecycle hook
