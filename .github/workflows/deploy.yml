@@ -1,0 +1,95 @@
+name: CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Cancel superseded PR runs, never a deploy in progress.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CMS_URL: http://localhost:1337
+      CMS_TOKEN: ci
+    outputs:
+      web: ${{ steps.changed.outputs.web }}
+      cms: ${{ steps.changed.outputs.cms }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Compared with the last successful deploy, so a failed run does not lose changes.
+      - name: Detect changed apps
+        id: changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [[ "$EVENT" == pull_request ]]; then
+            base="$PR_BASE"
+          else
+            base="$(gh run list -R "$GITHUB_REPOSITORY" --workflow deploy.yml --branch main \
+              --status success --limit 20 --json headSha,event \
+              --jq '[.[] | select(.event != "pull_request")][0].headSha // ""')"
+          fi
+          web=true cms=true
+          if [[ "$EVENT" != workflow_dispatch && -n "$base" ]] && files="$(git diff --name-only "$base" HEAD)"; then
+            shared='^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.npmrc)$'
+            grep -qE "^apps/ecommerce/|^\.dockerignore$|$shared" <<<"$files" || web=false
+            grep -qE "^apps/cms/|^infra/docker-compose\.prod\.yml$" <<<"$files" || cms=false
+          fi
+          echo "web=$web" >> "$GITHUB_OUTPUT"
+          echo "cms=$cms" >> "$GITHUB_OUTPUT"
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Storefront
+        if: steps.changed.outputs.web == 'true'
+        run: |
+          pnpm --filter ecommerce check
+          pnpm --filter ecommerce test
+          pnpm --filter ecommerce build
+
+      - name: CMS
+        if: steps.changed.outputs.cms == 'true'
+        run: pnpm --filter cms build
+
+  deploy:
+    name: Deploy
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DOKPLOY_URL: ${{ secrets.DOKPLOY_URL }}
+      DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: CMS
+        if: needs.verify.outputs.cms == 'true'
+        run: bash .github/scripts/dokploy-deploy.sh compose NCZJsjFUMk41mb5_htx2a https://cmsinvictus.arbelaeznicolas.dev/_health
+
+      - name: Storefront
+        if: needs.verify.outputs.web == 'true'
+        run: bash .github/scripts/dokploy-deploy.sh application b8zG5TPFd0IB-hf1Bqck5 https://invictus.arbelaeznicolas.dev/

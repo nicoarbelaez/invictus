@@ -72,7 +72,7 @@ export default defineConfig({
       },
     ],
   },
-  // Live host. Draft later: https://invictusjoyas.com
-  site: 'https://invictusjoyas.vercel.app',
+  // Test host (Dokploy). Draft later: https://invictusjoyas.com
+  site: 'https://invictus.arbelaeznicolas.dev',
   integrations: [sitemap(), react(), mdx()],
 })

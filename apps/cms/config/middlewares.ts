@@ -2,13 +2,13 @@ import type { Core } from '@strapi/strapi'
 
 /**
  * Browser origins allowed to call the Strapi API.
- * SSG on Vercel fetches CMS server-side (no CORS), but admin plugins,
+ * The static storefront fetches CMS server-side (no CORS), but admin plugins,
  * previews, and future client calls need these origins.
  *
  * Override with CORS_ORIGIN (comma-separated) in Dokploy / .env.
  *
  * Live (DNS OK):
- * - Storefront: https://invictusjoyas.vercel.app
+ * - Storefront: https://invictus.arbelaeznicolas.dev
  * - Local: localhost:4321
  *
  * Draft (no zone / NXDOMAIN yet — add via CORS_ORIGIN when ready):
@@ -18,7 +18,7 @@ import type { Core } from '@strapi/strapi'
 const defaultCorsOrigins = [
   'http://localhost:4321',
   'http://127.0.0.1:4321',
-  'https://invictusjoyas.vercel.app',
+  'https://invictus.arbelaeznicolas.dev',
 ]
 
 const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Middlewares => [
