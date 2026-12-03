@@ -2,15 +2,15 @@ name: CI/CD
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
   push:
-    branches: [main]
+    branches: [main, develop]
   workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # Cancel superseded PR runs, never a deploy in progress.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # develop is the working branch (verify only); main is production. Never cancel a deploy.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
