@@ -66,6 +66,7 @@ jobs:
       - name: Storefront
         if: steps.changed.outputs.web == 'true'
         run: |
+          pnpm --filter ecommerce exec astro sync
           pnpm --filter ecommerce check
           pnpm --filter ecommerce test
           pnpm --filter ecommerce build

@@ -12,7 +12,7 @@ api() {
 }
 
 api -X POST "${DOKPLOY_URL}/api/${kind}.deploy" \
-  -d "$(jq -cn --arg k "${kind}Id" --arg id "$id" --arg t "$title" '{($k): $id, title: $t}')" >/dev/null
+  -d "$(jq -cn --arg k "${kind}Id" --arg id "$id" --arg t "$title" '{($k): $id, title: $t}')" -o /dev/stderr
 
 # Follow the deployment created by this run (matched by title), not the service's previous status.
 status=""
@@ -21,7 +21,7 @@ for _ in $(seq 1 120); do
   status="$(api "${DOKPLOY_URL}/api/${kind}.one?${kind}Id=${id}" |
     jq -r --arg t "$title" '[.deployments[] | select(.title == $t)][0].status // "queued"')" || continue
   echo "${kind} ${id}: ${status}"
-  [[ "$status" == "done" || "$status" == error ]] && break
+  [[ "$status" =~ ^(done|error|cancelled)$ ]] && break
 done
 [[ "$status" == "done" ]] || { echo "::error::${kind} deploy ended as '${status}'"; exit 1; }
 
