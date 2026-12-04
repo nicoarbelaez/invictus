@@ -13,6 +13,7 @@
     "typecheck": "turbo run typecheck --filter=ecommerce",
     "check": "turbo run check --filter=ecommerce",
     "format": "prettier --write \"**/*.{ts,tsx,astro,js,mjs,json,md,css}\"",
+    "cms:seed": "pnpm --filter cms seed",
     "cms:types": "pnpm --filter cms strapi ts:generate-types && node scripts/generate-cms-types.js",
     "prepare": "husky",
     "db:up": "docker-compose -f infra/docker-compose.yml up -d",

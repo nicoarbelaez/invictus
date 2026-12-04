@@ -58,8 +58,9 @@ async function strapiRequest<T>(path: string, params?: QueryParams): Promise<T> 
   clearTimeout(timer)
 
   const contentType = response.headers.get('content-type') ?? ''
+  // Local uploads (development) come as relative URLs; Cloudinary ones are already absolute.
   const body = contentType.includes('application/json')
-    ? await response.json()
+    ? JSON.parse((await response.text()).replaceAll('"/uploads/', `"${baseUrl}/uploads/`))
     : await response.text()
 
   if (!response.ok) {

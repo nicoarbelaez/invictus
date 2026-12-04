@@ -27,3 +27,6 @@ Design: docs/plans/2026-12-03-catalogo-strapi.md
 - T8 live smoke on disposable Postgres: found B1 (variant price <= 0 published) and B2 (Editor/Author lose product fields on upgrade). Both fixed and checked live; admin UI and storefront build not re-run against the CMS after the fix.
 - Unchecked: real Cloudinary upload, real Dokploy redeploy, ColorMetal condition in browser. Not pushed.
 - Known: unchecking `Tipo` for Editor/Author on purpose is restored on restart.
+- L2 (2026-12-03): "quiero que quites el mock de los productos, lo elimines por completo, que no haya nada más, solamente el sub, y que agregues productos de prueba con imágenes reales de prueba. No quiero que crees más ramas, hazlo en la rama actual."
+- S7 (assumption: "sub" = stub/seed): product mocks removed; CMS_MOCK=true is an empty stub; `pnpm cms:seed` loads 12 test products with public domain photos into a local Strapi. Done: seed run, storefront built against it (26 pages), 93 tests, tsc, eslint, empty build pass.
+- With CMS_MOCK=true (Dockerfile default) a deployed storefront has no products.

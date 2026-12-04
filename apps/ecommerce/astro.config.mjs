@@ -22,10 +22,9 @@ export default defineConfig({
         min: 1,
       }),
 
-      // true = in-memory mock catalog and default site settings; no Strapi calls.
-      // Defaults to true while Strapi is on standby (product schemas undefined, prod CMS returns
-      // 400 "Invalid key Portada"). Set CMS_MOCK=false once the CMS schema is deployed.
-      // CMS_URL / CMS_TOKEN are still validated: use placeholders locally.
+      // true = no Strapi calls: empty product catalog and default site settings (CI, image
+      // builds without a CMS). Set CMS_MOCK=false to show the real catalog.
+      // CMS_URL / CMS_TOKEN are still validated: use placeholders.
       CMS_MOCK: envField.boolean({
         context: 'server',
         access: 'public',

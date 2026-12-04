@@ -9,6 +9,7 @@
     "deploy": "strapi deploy",
     "dev": "strapi develop",
     "develop": "strapi develop",
+    "seed": "node scripts/seed.js",
     "start": "strapi start",
     "strapi": "strapi",
     "test": "node --test src/variant-ids.test.ts",
