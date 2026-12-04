@@ -59,7 +59,7 @@ const STONE: Labels = {
 const VARIANT: Labels = {
   Nombre: ['Nombre', 'Opcional: si lo dejas vacío se usa la medida'],
   Referencia: ['Referencia', 'Opcional. No puede repetirse en el mismo producto'],
-  Precio: ['Precio final', 'Opcional: vacío usa el precio del producto'],
+  Precio: ['Precio de esta opción', 'Antes del descuento. Vacío usa el precio del producto'],
   Stock: ['Unidades disponibles', 'Déjalo vacío si no controlas inventario'],
   Activa: ['Activa'],
   PesoGramos: ['Peso (g)'],
