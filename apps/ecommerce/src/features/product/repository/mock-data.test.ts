@@ -34,7 +34,7 @@ describe('mock catalog', () => {
     const selected = chain.variants!.map((v) => withVariant(chain, v))
     expect(selected.map((p) => p.measures?.lengthCm)).toEqual([45, 50, 60])
     for (const values of <unknown[][]>[
-      selected.map((p) => p.metal?.weightGrams),
+      selected.map((p) => specRows(p).find(([label]) => label === 'Peso')?.[1]),
       selected.map((p) => p.commercial?.sku),
       selected.map((p) => p.price),
     ]) {
