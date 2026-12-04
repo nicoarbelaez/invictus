@@ -11,6 +11,7 @@
     "develop": "strapi develop",
     "start": "strapi start",
     "strapi": "strapi",
+    "test": "node --test src/variant-ids.test.ts",
     "upgrade": "npx @strapi/upgrade latest",
     "upgrade:dry": "npx @strapi/upgrade latest --dry"
   },
@@ -21,6 +22,7 @@
     "@strapi/plugin-users-permissions": "5.65.0",
     "@strapi/provider-upload-cloudinary": "5.65.0",
     "@strapi/strapi": "5.65.0",
+    "@strapi/utils": "5.65.0",
     "pg": "8.20.0",
     "react": "^18.0.0",
     "react-dom": "^18.0.0",

@@ -1,4 +1,8 @@
 import type { Core } from '@strapi/strapi'
+import { errors } from '@strapi/utils'
+
+import { applyEditorLabels } from './editor-labels'
+import { findRepeatedVariantId } from './variant-ids'
 
 /** Default content locale for Invictus (storefront + admin Content Manager). */
 const DEFAULT_CONTENT_LOCALE = {
@@ -11,12 +15,6 @@ const ENGLISH_LOCALE = {
   code: 'en',
   name: 'English (en)',
 } as const
-
-const LOCALIZED_CONTENT_UIDS = [
-  'api::producto.producto',
-  'api::categoria.categoria',
-  'api::global.global',
-] as const
 
 /**
  * Ensure content locales: Spanish default + English available.
@@ -52,163 +50,35 @@ async function ensureContentLocales(strapi: Core.Strapi): Promise<void> {
 }
 
 /**
- * Move entries created under `en` (old default) to `es` when no Spanish row exists yet.
- * Safe to re-run: skips documentIds that already have an `es` locale.
+ * Move `global` entries created under `en` (old default) to `es` when no Spanish row exists yet.
+ * Existing `es` and `en` content is never overwritten. Safe to re-run.
  */
-async function migrateEntriesFromEnToEs(strapi: Core.Strapi): Promise<void> {
-  for (const uid of LOCALIZED_CONTENT_UIDS) {
-    const enRows = await strapi.db.query(uid).findMany({
-      where: { locale: ENGLISH_LOCALE.code },
-      select: ['id', 'documentId'],
-    })
+async function migrateGlobalFromEnToEs(strapi: Core.Strapi): Promise<void> {
+  const query = strapi.db.query('api::global.global')
 
-    if (enRows.length === 0) continue
+  // Read before moving: draft and published rows share a documentId and must move together.
+  const spanish = await query.findMany({
+    where: { locale: DEFAULT_CONTENT_LOCALE.code },
+    select: ['documentId'],
+  })
+  const translated = new Set(spanish.map((row) => row.documentId))
+  const english = await query.findMany({
+    where: { locale: ENGLISH_LOCALE.code },
+    select: ['id', 'documentId'],
+  })
+  const pending = english.filter((row) => !translated.has(row.documentId))
 
-    let moved = 0
-    for (const row of enRows) {
-      const hasEs = await strapi.db.query(uid).findOne({
-        where: {
-          documentId: row.documentId,
-          locale: DEFAULT_CONTENT_LOCALE.code,
-        },
-        select: ['id'],
-      })
-      if (hasEs) continue
+  for (const row of pending) {
+    await query.update({ where: { id: row.id }, data: { locale: DEFAULT_CONTENT_LOCALE.code } })
+  }
 
-      await strapi.db.query(uid).update({
-        where: { id: row.id },
-        data: { locale: DEFAULT_CONTENT_LOCALE.code },
-      })
-      moved += 1
-    }
-
-    if (moved > 0) {
-      strapi.log.info(`[i18n] Migrated ${moved} ${uid} row(s) from en → es`)
-    }
+  if (pending.length > 0) {
+    strapi.log.info(`[i18n] Migrated ${pending.length} global row(s) from en → es`)
   }
 }
 
-/**
- * After migrating to `es`, create the missing `en` localizations with the Spanish
- * localized fields (placeholder until real EN translations are written).
- * Safe to re-run.
- * @see https://docs.strapi.io/cms/api/document-service/locale
- */
-async function syncSpanishContentToEsAndEn(strapi: Core.Strapi): Promise<void> {
-  await migrateEntriesFromEnToEs(strapi)
-
-  const asString = (value: unknown): string | undefined =>
-    typeof value === 'string' ? value : undefined
-
-  // Separate loops keep Document Service `data` typed per UID (union breaks TS).
-  {
-    const uid = 'api::categoria.categoria' as const
-    const drafts = await strapi.documents(uid).findMany({
-      locale: DEFAULT_CONTENT_LOCALE.code,
-      status: 'draft',
-      limit: 500,
-    })
-
-    let synced = 0
-    for (const doc of drafts) {
-      const Label = asString(doc.Label)
-      const Slug = asString(doc.Slug)
-      if (!Label || !Slug) continue
-
-      // Never overwrite an existing `en` version: it may hold real translations.
-      const english = await strapi.documents(uid).findOne({
-        documentId: doc.documentId,
-        locale: ENGLISH_LOCALE.code,
-        status: 'draft',
-      })
-      if (english) continue
-
-      // Cast: Document Service Input<> can omit localized attrs when types/ is stale or missing in Docker builds
-      await strapi.documents(uid).update({
-        documentId: doc.documentId,
-        locale: ENGLISH_LOCALE.code,
-        data: { Label, Slug } as never,
-      })
-
-      const published = await strapi.documents(uid).findOne({
-        documentId: doc.documentId,
-        locale: DEFAULT_CONTENT_LOCALE.code,
-        status: 'published',
-      })
-      if (published) {
-        await strapi.documents(uid).publish({
-          documentId: doc.documentId,
-          locale: ENGLISH_LOCALE.code,
-        })
-      }
-      synced += 1
-    }
-
-    if (synced > 0) {
-      strapi.log.info(`[i18n] Synced Spanish text to en for ${synced} ${uid} document(s)`)
-    }
-  }
-
-  {
-    const uid = 'api::producto.producto' as const
-    const drafts = await strapi.documents(uid).findMany({
-      locale: DEFAULT_CONTENT_LOCALE.code,
-      status: 'draft',
-      limit: 500,
-    })
-
-    let synced = 0
-    for (const doc of drafts) {
-      const Titulo = asString(doc.Titulo)
-      const Slug = asString(doc.Slug)
-      const Descripcion = asString(doc.Descripcion)
-      if (!Titulo || !Slug || !Descripcion) continue
-
-      // Never overwrite an existing `en` version: it may hold real translations.
-      const english = await strapi.documents(uid).findOne({
-        documentId: doc.documentId,
-        locale: ENGLISH_LOCALE.code,
-        status: 'draft',
-      })
-      if (english) continue
-
-      await strapi.documents(uid).update({
-        documentId: doc.documentId,
-        locale: ENGLISH_LOCALE.code,
-        data: {
-          Titulo,
-          Slug,
-          Descripcion,
-          DescripcionCorta: asString(doc.DescripcionCorta),
-        } as never,
-      })
-
-      const published = await strapi.documents(uid).findOne({
-        documentId: doc.documentId,
-        locale: DEFAULT_CONTENT_LOCALE.code,
-        status: 'published',
-      })
-      if (published) {
-        await strapi.documents(uid).publish({
-          documentId: doc.documentId,
-          locale: ENGLISH_LOCALE.code,
-        })
-      }
-      synced += 1
-    }
-
-    if (synced > 0) {
-      strapi.log.info(`[i18n] Synced Spanish text to en for ${synced} ${uid} document(s)`)
-    }
-  }
-}
-
-// Adjust these UIDs to add/remove which content types trigger a redeploy on publish
-const REDEPLOY_TRIGGER_MODELS: string[] = [
-  'api::producto.producto',
-  'api::categoria.categoria',
-  'api::global.global',
-]
+// Publishing, unpublishing or deleting one of these triggers a redeploy
+const REDEPLOY_TRIGGER_MODELS: string[] = ['api::producto.producto', 'api::global.global']
 
 // ── Deploy providers
 
@@ -275,58 +145,66 @@ async function triggerRedeploy(strapi: Core.Strapi): Promise<void> {
   return triggerDokployRedeploy(strapi)
 }
 
-// ── Strapi lifecycle hook
+// ── Document Service middleware
+
+/** Rejects a product whose current variant list repeats an id. */
+async function assertUniqueVariantIds(
+  strapi: Core.Strapi,
+  params: { documentId?: string; data?: Record<string, unknown> }
+): Promise<void> {
+  const { documentId, data } = params
+  if (!data) return
+
+  let tipo = data.Tipo as string | undefined
+  // Partial updates (API) may omit Tipo: read the stored one.
+  if (!tipo && documentId) {
+    const draft = await strapi
+      .documents('api::producto.producto')
+      .findOne({ documentId, status: 'draft' })
+    tipo = draft?.Tipo
+  }
+
+  const repeated = findRepeatedVariantId(tipo, data)
+  if (repeated) {
+    throw new errors.ValidationError(
+      `Hay variantes repetidas: "${repeated}". Cambia la medida, el nombre o la referencia de una de ellas.`
+    )
+  }
+}
+
+// ── Strapi app
 
 export default {
-  register({ strapi }: { strapi: Core.Strapi }) {},
+  register({ strapi }: { strapi: Core.Strapi }) {
+    strapi.documents.use(async (context, next) => {
+      const { uid, action } = context
+      const params = context.params as {
+        documentId?: string
+        data?: Record<string, unknown>
+        status?: string
+      }
 
-  bootstrap({ strapi }: { strapi: Core.Strapi }) {
-    void (async () => {
-      await ensureContentLocales(strapi)
-      await syncSpanishContentToEsAndEn(strapi)
-    })()
+      if (uid === 'api::producto.producto' && (action === 'create' || action === 'update')) {
+        await assertUniqueVariantIds(strapi, params)
+      }
 
-    strapi.db.lifecycles.subscribe({
-      models: REDEPLOY_TRIGGER_MODELS,
+      const result = await next()
 
-      async beforeUpdate(event) {
-        const { params } = event
-        // Only fetch previous state when publishedAt is being changed by this operation
-        if (params.data?.publishedAt === undefined) return
+      // create/update with status "published" publishes without a separate publish action.
+      const changesStorefront =
+        ['publish', 'unpublish', 'delete'].includes(action) ||
+        ((action === 'create' || action === 'update') && params.status === 'published')
 
-        try {
-          const existing = await strapi.db.query(event.model.uid).findOne({
-            where: params.where,
-            select: ['publishedAt'],
-          })
-          event.state.previousPublishedAt = existing?.publishedAt ?? null
-        } catch (err) {
-          strapi.log.error(
-            `[deploy] beforeUpdate state capture failed: ${err instanceof Error ? err.message : String(err)}`
-          )
-        }
-      },
+      // Not awaited: a slow deploy provider must not hold the editor's request.
+      if (changesStorefront && REDEPLOY_TRIGGER_MODELS.includes(uid)) void triggerRedeploy(strapi)
 
-      async afterUpdate(event) {
-        const { result, state } = event
-
-        // publishedAt was not part of this update
-        if (state.previousPublishedAt === undefined) return
-        // Was already published — not a null → value transition
-        if (state.previousPublishedAt !== null) return
-        // Still not published after update
-        if (!(result as { publishedAt?: string | null })?.publishedAt) return
-
-        await triggerRedeploy(strapi)
-      },
-
-      // Handles create-and-publish in a single action (Strapi v5 first-publish path)
-      async afterCreate(event) {
-        const { result } = event
-        if (!(result as { publishedAt?: string | null })?.publishedAt) return
-
-        await triggerRedeploy(strapi)
-      },
+      return result
     })
+  },
+
+  async bootstrap({ strapi }: { strapi: Core.Strapi }) {
+    await ensureContentLocales(strapi)
+    await migrateGlobalFromEnToEs(strapi)
+    await applyEditorLabels(strapi)
   },
 }

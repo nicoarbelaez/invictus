@@ -1,0 +1,49 @@
+{
+  "collectionName": "components_catalogo_piedras",
+  "info": {
+    "displayName": "Piedra",
+    "icon": "crown"
+  },
+  "options": {},
+  "attributes": {
+    "Piedra": {
+      "type": "enumeration",
+      "enum": [
+        "Diamante natural",
+        "Diamante de laboratorio",
+        "Esmeralda",
+        "Zafiro",
+        "Rubí",
+        "Circonia",
+        "Perla",
+        "Moissanita"
+      ],
+      "required": true
+    },
+    "Corte": {
+      "type": "enumeration",
+      "enum": [
+        "Brillante redondo",
+        "Esmeralda",
+        "Princesa",
+        "Oval",
+        "Gota",
+        "Marquesa",
+        "Baguette",
+        "Cushion"
+      ]
+    },
+    "Color": {
+      "type": "string",
+      "maxLength": 30
+    },
+    "Quilates": {
+      "type": "decimal",
+      "min": 0
+    },
+    "Cantidad": {
+      "type": "integer",
+      "min": 1
+    }
+  }
+}

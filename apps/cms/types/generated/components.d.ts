@@ -1,5 +1,330 @@
 import type { Schema, Struct } from '@strapi/strapi'
 
+export interface CatalogoPiedra extends Struct.ComponentSchema {
+  collectionName: 'components_catalogo_piedras'
+  info: {
+    displayName: 'Piedra'
+    icon: 'crown'
+  }
+  attributes: {
+    Cantidad: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 1
+        },
+        number
+      >
+    Color: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 30
+      }>
+    Corte: Schema.Attribute.Enumeration<
+      [
+        'Brillante redondo',
+        'Esmeralda',
+        'Princesa',
+        'Oval',
+        'Gota',
+        'Marquesa',
+        'Baguette',
+        'Cushion',
+      ]
+    >
+    Piedra: Schema.Attribute.Enumeration<
+      [
+        'Diamante natural',
+        'Diamante de laboratorio',
+        'Esmeralda',
+        'Zafiro',
+        'Rub\u00ED',
+        'Circonia',
+        'Perla',
+        'Moissanita',
+      ]
+    > &
+      Schema.Attribute.Required
+    Quilates: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+  }
+}
+
+export interface CatalogoVarianteAlto extends Struct.ComponentSchema {
+  collectionName: 'components_catalogo_variante_altos'
+  info: {
+    displayName: 'Variante por alto'
+    icon: 'shoppingCart'
+  }
+  attributes: {
+    Activa: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>
+    AltoMm: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    AnchoMm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    ColorMetal: Schema.Attribute.Enumeration<['Amarillo', 'Blanco', 'Rosa']>
+    Imagenes: Schema.Attribute.Media<'images' | 'videos', true>
+    Nombre: Schema.Attribute.String
+    PesoGramos: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    Precio: Schema.Attribute.BigInteger &
+      Schema.Attribute.SetMinMax<
+        {
+          min: '1'
+        },
+        string
+      >
+    Referencia: Schema.Attribute.String
+    Stock: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+  }
+}
+
+export interface CatalogoVarianteDiametro extends Struct.ComponentSchema {
+  collectionName: 'components_catalogo_variante_diametros'
+  info: {
+    displayName: 'Variante por di\u00E1metro'
+    icon: 'shoppingCart'
+  }
+  attributes: {
+    Activa: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>
+    ColorMetal: Schema.Attribute.Enumeration<['Amarillo', 'Blanco', 'Rosa']>
+    DiametroMm: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    Imagenes: Schema.Attribute.Media<'images' | 'videos', true>
+    Nombre: Schema.Attribute.String
+    PesoGramos: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    Precio: Schema.Attribute.BigInteger &
+      Schema.Attribute.SetMinMax<
+        {
+          min: '1'
+        },
+        string
+      >
+    Referencia: Schema.Attribute.String
+    Stock: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+  }
+}
+
+export interface CatalogoVarianteLargo extends Struct.ComponentSchema {
+  collectionName: 'components_catalogo_variante_largos'
+  info: {
+    displayName: 'Variante por largo'
+    icon: 'shoppingCart'
+  }
+  attributes: {
+    Activa: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>
+    ColorMetal: Schema.Attribute.Enumeration<['Amarillo', 'Blanco', 'Rosa']>
+    Imagenes: Schema.Attribute.Media<'images' | 'videos', true>
+    LargoCm: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    Nombre: Schema.Attribute.String
+    PesoGramos: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    Precio: Schema.Attribute.BigInteger &
+      Schema.Attribute.SetMinMax<
+        {
+          min: '1'
+        },
+        string
+      >
+    Referencia: Schema.Attribute.String
+    Stock: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+  }
+}
+
+export interface CatalogoVarianteManilla extends Struct.ComponentSchema {
+  collectionName: 'components_catalogo_variante_manillas'
+  info: {
+    displayName: 'Variante de manilla'
+    icon: 'shoppingCart'
+  }
+  attributes: {
+    Activa: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>
+    ColorHilo: Schema.Attribute.String
+    ColorMetal: Schema.Attribute.Enumeration<['Amarillo', 'Blanco', 'Rosa']>
+    Imagenes: Schema.Attribute.Media<'images' | 'videos', true>
+    LargoCm: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    Nombre: Schema.Attribute.String
+    PesoGramos: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    Precio: Schema.Attribute.BigInteger &
+      Schema.Attribute.SetMinMax<
+        {
+          min: '1'
+        },
+        string
+      >
+    Referencia: Schema.Attribute.String
+    Stock: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+  }
+}
+
+export interface CatalogoVarianteOpcion extends Struct.ComponentSchema {
+  collectionName: 'components_catalogo_variante_opcions'
+  info: {
+    displayName: 'Opci\u00F3n'
+    icon: 'shoppingCart'
+  }
+  attributes: {
+    Activa: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>
+    ColorMetal: Schema.Attribute.Enumeration<['Amarillo', 'Blanco', 'Rosa']>
+    Imagenes: Schema.Attribute.Media<'images' | 'videos', true>
+    Nombre: Schema.Attribute.String & Schema.Attribute.Required
+    PesoGramos: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    Precio: Schema.Attribute.BigInteger &
+      Schema.Attribute.SetMinMax<
+        {
+          min: '1'
+        },
+        string
+      >
+    Referencia: Schema.Attribute.String
+    Stock: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+  }
+}
+
+export interface CatalogoVarianteTalla extends Struct.ComponentSchema {
+  collectionName: 'components_catalogo_variante_tallas'
+  info: {
+    displayName: 'Variante por talla'
+    icon: 'shoppingCart'
+  }
+  attributes: {
+    Activa: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>
+    ColorMetal: Schema.Attribute.Enumeration<['Amarillo', 'Blanco', 'Rosa']>
+    DiametroInternoMm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    Imagenes: Schema.Attribute.Media<'images' | 'videos', true>
+    Nombre: Schema.Attribute.String
+    PesoGramos: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    Precio: Schema.Attribute.BigInteger &
+      Schema.Attribute.SetMinMax<
+        {
+          min: '1'
+        },
+        string
+      >
+    Referencia: Schema.Attribute.String
+    Stock: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    Talla: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 14
+          min: 3
+        },
+        number
+      >
+  }
+}
+
 export interface ComponentesCarruselDeBanner extends Struct.ComponentSchema {
   collectionName: 'components_componentes_carrusel_de_banners'
   info: {
@@ -425,6 +750,13 @@ export interface JoyeriaVariante extends Struct.ComponentSchema {
 declare module '@strapi/strapi' {
   export namespace Public {
     export interface ComponentSchemas {
+      'catalogo.piedra': CatalogoPiedra
+      'catalogo.variante-alto': CatalogoVarianteAlto
+      'catalogo.variante-diametro': CatalogoVarianteDiametro
+      'catalogo.variante-largo': CatalogoVarianteLargo
+      'catalogo.variante-manilla': CatalogoVarianteManilla
+      'catalogo.variante-opcion': CatalogoVarianteOpcion
+      'catalogo.variante-talla': CatalogoVarianteTalla
       'componentes.carrusel-de-banner': ComponentesCarruselDeBanner
       'componentes.enlace': ComponentesEnlace
       'componentes.marca': ComponentesMarca

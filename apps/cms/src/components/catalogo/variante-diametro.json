@@ -1,0 +1,53 @@
+{
+  "collectionName": "components_catalogo_variante_diametros",
+  "info": {
+    "displayName": "Variante por diámetro",
+    "icon": "shoppingCart"
+  },
+  "options": {},
+  "attributes": {
+    "DiametroMm": {
+      "type": "decimal",
+      "min": 0,
+      "required": true
+    },
+    "Nombre": {
+      "type": "string"
+    },
+    "Referencia": {
+      "type": "string"
+    },
+    "Precio": {
+      "type": "biginteger",
+      "min": "1"
+    },
+    "Stock": {
+      "type": "integer",
+      "min": 0
+    },
+    "Activa": {
+      "type": "boolean",
+      "default": true
+    },
+    "PesoGramos": {
+      "type": "decimal",
+      "min": 0
+    },
+    "ColorMetal": {
+      "type": "enumeration",
+      "enum": [
+        "Amarillo",
+        "Blanco",
+        "Rosa"
+      ]
+    },
+    "Imagenes": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": [
+        "images",
+        "videos"
+      ]
+    }
+  }
+}

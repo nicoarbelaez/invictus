@@ -10,242 +10,516 @@
   "options": {
     "draftAndPublish": true
   },
-  "pluginOptions": {
-    "i18n": {
-      "localized": true
-    }
-  },
   "attributes": {
-    "Titulo": {
+    "Tipo": {
+      "type": "enumeration",
+      "enum": [
+        "Anillo",
+        "Cadena",
+        "Pulsera",
+        "Tobillera",
+        "Manilla tejida",
+        "Topos",
+        "Candongas",
+        "Aretes",
+        "Dije",
+        "Broche",
+        "Set",
+        "Reloj",
+        "Otro"
+      ],
+      "required": true
+    },
+    "Nombre": {
       "type": "string",
-      "minLength": 3,
-      "maxLength": 140,
       "required": true,
-      "pluginOptions": {
-        "i18n": {
-          "localized": true
-        }
-      }
+      "minLength": 3,
+      "maxLength": 140
     },
     "Slug": {
       "type": "uid",
-      "targetField": "Titulo",
+      "targetField": "Nombre",
       "required": true,
       "minLength": 3,
-      "regex": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-      "pluginOptions": {
-        "i18n": {
-          "localized": true
-        }
-      }
+      "regex": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
     },
-    "ReferenciaSKU": {
+    "Descripcion": {
+      "type": "text",
+      "required": true
+    },
+    "DescripcionCorta": {
       "type": "string",
-      "required": false,
-      "maxLength": 60,
-      "pluginOptions": {
-        "i18n": {
-          "localized": false
-        }
-      }
+      "maxLength": 160
     },
-    "TipoJoya": {
-      "type": "enumeration",
-      "required": false,
-      "default": "otro",
-      "enum": [
-        "anillo",
-        "cadena",
-        "candonga_arete",
-        "pulsera_manilla",
-        "dije",
-        "set_juego",
-        "reloj",
-        "tobillera",
-        "manilla_tejida",
-        "topo",
-        "candonga",
-        "broche",
-        "otro"
+    "Imagenes": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": [
+        "images",
+        "videos"
       ],
-      "pluginOptions": {
-        "i18n": {
-          "localized": false
-        }
-      }
-    },
-    "Genero": {
-      "type": "enumeration",
-      "enum": [
-        "mujer",
-        "hombre",
-        "unisex",
-        "infantil",
-        "bebe"
-      ],
-      "default": "unisex",
-      "pluginOptions": {
-        "i18n": {
-          "localized": false
-        }
-      }
+      "required": true
     },
     "Precio": {
       "type": "biginteger",
       "required": true,
-      "min": "0",
-      "pluginOptions": {
-        "i18n": {
-          "localized": false
-        }
-      }
-    },
-    "PrecioComparacion": {
-      "type": "biginteger",
-      "min": "0",
-      "pluginOptions": {
-        "i18n": {
-          "localized": false
-        }
-      }
+      "min": "1"
     },
     "Descuento": {
-      "type": "decimal",
+      "type": "integer",
       "min": 0,
-      "max": 1,
-      "pluginOptions": {
-        "i18n": {
-          "localized": false
-        }
-      }
+      "max": 90
     },
     "Stock": {
       "type": "integer",
-      "default": 0,
+      "min": 0
+    },
+    "Referencia": {
+      "type": "string"
+    },
+    "Material": {
+      "type": "enumeration",
+      "enum": [
+        "Oro 18K",
+        "Oro 14K",
+        "Oro 10K",
+        "Oro 24K",
+        "Oro laminado",
+        "Plata",
+        "Platino",
+        "Acero"
+      ]
+    },
+    "ColorMetal": {
+      "type": "enumeration",
+      "enum": [
+        "Amarillo",
+        "Blanco",
+        "Rosa"
+      ],
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "Material"
+            },
+            [
+              "Oro 18K",
+              "Oro 14K",
+              "Oro 10K",
+              "Oro 24K",
+              "Oro laminado"
+            ]
+          ]
+        }
+      }
+    },
+    "PesoGramos": {
+      "type": "decimal",
+      "min": 0
+    },
+    "Piedra": {
+      "type": "component",
+      "repeatable": false,
+      "component": "catalogo.piedra"
+    },
+    "TallaAnillo": {
+      "type": "decimal",
+      "min": 3,
+      "max": 14,
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "Tipo"
+            },
+            [
+              "Anillo"
+            ]
+          ]
+        }
+      }
+    },
+    "DiametroInternoMm": {
+      "type": "decimal",
       "min": 0,
-      "pluginOptions": {
-        "i18n": {
-          "localized": false
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "Tipo"
+            },
+            [
+              "Anillo"
+            ]
+          ]
         }
       }
     },
-    "Portada": {
-      "type": "component",
-      "repeatable": false,
-      "component": "joyeria.portada-producto",
-      "pluginOptions": {
-        "i18n": {
-          "localized": false
+    "LargoCm": {
+      "type": "decimal",
+      "min": 0,
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "Tipo"
+            },
+            [
+              "Cadena",
+              "Pulsera",
+              "Tobillera",
+              "Manilla tejida"
+            ]
+          ]
         }
       }
     },
-    "Galeria": {
-      "type": "component",
-      "repeatable": true,
-      "component": "joyeria.foto-producto",
-      "pluginOptions": {
-        "i18n": {
-          "localized": false
+    "DiametroMm": {
+      "type": "decimal",
+      "min": 0,
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "Tipo"
+            },
+            [
+              "Topos",
+              "Candongas",
+              "Aretes"
+            ]
+          ]
         }
       }
     },
-    "Categorias": {
-      "type": "relation",
-      "relation": "manyToMany",
-      "target": "api::categoria.categoria",
-      "inversedBy": "Productos",
-      "pluginOptions": {
-        "i18n": {
-          "localized": false
+    "AnchoMm": {
+      "type": "decimal",
+      "min": 0,
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "Tipo"
+            },
+            [
+              "Anillo",
+              "Cadena",
+              "Pulsera",
+              "Tobillera",
+              "Manilla tejida",
+              "Aretes",
+              "Dije",
+              "Broche"
+            ]
+          ]
         }
       }
     },
-    "Metales": {
-      "type": "component",
-      "repeatable": true,
-      "component": "joyeria.metal",
-      "pluginOptions": {
-        "i18n": {
-          "localized": false
+    "AltoMm": {
+      "type": "decimal",
+      "min": 0,
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "Tipo"
+            },
+            [
+              "Aretes",
+              "Dije",
+              "Broche"
+            ]
+          ]
         }
       }
     },
-    "Gemas": {
-      "type": "component",
-      "repeatable": true,
-      "component": "joyeria.gema",
-      "pluginOptions": {
-        "i18n": {
-          "localized": false
+    "GrosorMm": {
+      "type": "decimal",
+      "min": 0,
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "Tipo"
+            },
+            [
+              "Anillo",
+              "Cadena",
+              "Pulsera",
+              "Tobillera",
+              "Candongas"
+            ]
+          ]
         }
       }
     },
-    "Dimensiones": {
-      "type": "component",
-      "repeatable": false,
-      "component": "joyeria.dimensiones",
-      "pluginOptions": {
-        "i18n": {
-          "localized": false
+    "ArgollaMm": {
+      "type": "decimal",
+      "min": 0,
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "Tipo"
+            },
+            [
+              "Dije"
+            ]
+          ]
         }
       }
     },
-    "Variantes": {
-      "type": "component",
-      "repeatable": true,
-      "component": "joyeria.variante",
-      "pluginOptions": {
-        "i18n": {
-          "localized": false
+    "Tejido": {
+      "type": "enumeration",
+      "enum": [
+        "Cordón",
+        "Figaro",
+        "Cartier",
+        "Veneciana",
+        "Lomo de corvina",
+        "Forzada",
+        "Singapur",
+        "Rolo",
+        "Gucci",
+        "Otro"
+      ],
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "Tipo"
+            },
+            [
+              "Cadena",
+              "Pulsera",
+              "Tobillera"
+            ]
+          ]
         }
       }
     },
-    "Descripcion": {
-      "type": "text",
-      "required": true,
-      "pluginOptions": {
-        "i18n": {
-          "localized": true
+    "Broche": {
+      "type": "enumeration",
+      "enum": [
+        "Reasa",
+        "Mosquetón",
+        "Pico de loro",
+        "Caja de seguridad",
+        "Rosca",
+        "Mariposa",
+        "Clip de candonga",
+        "Candado",
+        "Sin broche"
+      ],
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "Tipo"
+            },
+            [
+              "Cadena",
+              "Pulsera",
+              "Tobillera",
+              "Broche"
+            ]
+          ]
         }
       }
     },
-    "DescripcionCorta": {
+    "Cierre": {
+      "type": "enumeration",
+      "enum": [
+        "Presión",
+        "Rosca",
+        "Mariposa",
+        "Clip",
+        "Gancho"
+      ],
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "Tipo"
+            },
+            [
+              "Topos",
+              "Candongas",
+              "Aretes"
+            ]
+          ]
+        }
+      }
+    },
+    "MaterialHilo": {
       "type": "string",
-      "maxLength": 160,
-      "pluginOptions": {
-        "i18n": {
-          "localized": true
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "Tipo"
+            },
+            [
+              "Manilla tejida"
+            ]
+          ]
         }
       }
     },
-    "Metadatos": {
-      "type": "component",
-      "repeatable": false,
-      "component": "componentes.metadatos",
-      "pluginOptions": {
-        "i18n": {
-          "localized": true
+    "ColorHilo": {
+      "type": "string",
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "Tipo"
+            },
+            [
+              "Manilla tejida"
+            ]
+          ]
         }
       }
+    },
+    "Ajustable": {
+      "type": "boolean",
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "Tipo"
+            },
+            [
+              "Manilla tejida"
+            ]
+          ]
+        }
+      }
+    },
+    "VariantesTalla": {
+      "type": "component",
+      "repeatable": true,
+      "component": "catalogo.variante-talla",
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "Tipo"
+            },
+            [
+              "Anillo"
+            ]
+          ]
+        }
+      }
+    },
+    "VariantesLargo": {
+      "type": "component",
+      "repeatable": true,
+      "component": "catalogo.variante-largo",
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "Tipo"
+            },
+            [
+              "Cadena",
+              "Pulsera",
+              "Tobillera"
+            ]
+          ]
+        }
+      }
+    },
+    "VariantesManilla": {
+      "type": "component",
+      "repeatable": true,
+      "component": "catalogo.variante-manilla",
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "Tipo"
+            },
+            [
+              "Manilla tejida"
+            ]
+          ]
+        }
+      }
+    },
+    "VariantesDiametro": {
+      "type": "component",
+      "repeatable": true,
+      "component": "catalogo.variante-diametro",
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "Tipo"
+            },
+            [
+              "Topos",
+              "Candongas",
+              "Aretes"
+            ]
+          ]
+        }
+      }
+    },
+    "VariantesAlto": {
+      "type": "component",
+      "repeatable": true,
+      "component": "catalogo.variante-alto",
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "Tipo"
+            },
+            [
+              "Dije",
+              "Broche"
+            ]
+          ]
+        }
+      }
+    },
+    "Opciones": {
+      "type": "component",
+      "repeatable": true,
+      "component": "catalogo.variante-opcion",
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "Tipo"
+            },
+            [
+              "Set",
+              "Reloj",
+              "Otro"
+            ]
+          ]
+        }
+      }
+    },
+    "Certificado": {
+      "type": "string"
+    },
+    "GarantiaMeses": {
+      "type": "integer",
+      "min": 1
     },
     "Destacado": {
       "type": "boolean",
-      "default": false,
-      "pluginOptions": {
-        "i18n": {
-          "localized": false
-        }
-      }
+      "default": false
     },
-    "Activo": {
+    "Nuevo": {
       "type": "boolean",
-      "required": true,
-      "default": true,
-      "pluginOptions": {
-        "i18n": {
-          "localized": false
-        }
-      }
+      "default": false
     }
   }
 }

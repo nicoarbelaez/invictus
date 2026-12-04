@@ -559,209 +559,190 @@ export interface ApiProductoProducto extends Struct.CollectionTypeSchema {
   options: {
     draftAndPublish: true
   }
-  pluginOptions: {
-    i18n: {
-      localized: true
-    }
-  }
   attributes: {
-    Activo: Schema.Attribute.Boolean &
-      Schema.Attribute.Required &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }> &
-      Schema.Attribute.DefaultTo<true>
-    Categorias: Schema.Attribute.Relation<'manyToMany', 'api::categoria.categoria'> &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }>
+    Ajustable: Schema.Attribute.Boolean
+    AltoMm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    AnchoMm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    ArgollaMm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    Broche: Schema.Attribute.Enumeration<
+      [
+        'Reasa',
+        'Mosquet\u00F3n',
+        'Pico de loro',
+        'Caja de seguridad',
+        'Rosca',
+        'Mariposa',
+        'Clip de candonga',
+        'Candado',
+        'Sin broche',
+      ]
+    >
+    Certificado: Schema.Attribute.String
+    Cierre: Schema.Attribute.Enumeration<['Presi\u00F3n', 'Rosca', 'Mariposa', 'Clip', 'Gancho']>
+    ColorHilo: Schema.Attribute.String
+    ColorMetal: Schema.Attribute.Enumeration<['Amarillo', 'Blanco', 'Rosa']>
     createdAt: Schema.Attribute.DateTime
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> & Schema.Attribute.Private
-    Descripcion: Schema.Attribute.Text &
-      Schema.Attribute.Required &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true
-        }
-      }>
+    Descripcion: Schema.Attribute.Text & Schema.Attribute.Required
     DescripcionCorta: Schema.Attribute.String &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true
-        }
-      }> &
       Schema.Attribute.SetMinMaxLength<{
         maxLength: 160
       }>
-    Descuento: Schema.Attribute.Decimal &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }> &
+    Descuento: Schema.Attribute.Integer &
       Schema.Attribute.SetMinMax<
         {
-          max: 1
+          max: 90
           min: 0
         },
         number
       >
-    Destacado: Schema.Attribute.Boolean &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }> &
-      Schema.Attribute.DefaultTo<false>
-    Dimensiones: Schema.Attribute.Component<'joyeria.dimensiones', false> &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }>
-    Galeria: Schema.Attribute.Component<'joyeria.foto-producto', true> &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }>
-    Gemas: Schema.Attribute.Component<'joyeria.gema', true> &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }>
-    Genero: Schema.Attribute.Enumeration<['mujer', 'hombre', 'unisex', 'infantil', 'bebe']> &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }> &
-      Schema.Attribute.DefaultTo<'unisex'>
-    locale: Schema.Attribute.String
-    localizations: Schema.Attribute.Relation<'oneToMany', 'api::producto.producto'>
-    Metadatos: Schema.Attribute.Component<'componentes.metadatos', false> &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true
-        }
-      }>
-    Metales: Schema.Attribute.Component<'joyeria.metal', true> &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }>
-    Portada: Schema.Attribute.Component<'joyeria.portada-producto', false> &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }>
-    Precio: Schema.Attribute.BigInteger &
-      Schema.Attribute.Required &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }> &
-      Schema.Attribute.SetMinMax<
-        {
-          min: '0'
-        },
-        string
-      >
-    PrecioComparacion: Schema.Attribute.BigInteger &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }> &
-      Schema.Attribute.SetMinMax<
-        {
-          min: '0'
-        },
-        string
-      >
-    publishedAt: Schema.Attribute.DateTime
-    ReferenciaSKU: Schema.Attribute.String &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }> &
-      Schema.Attribute.SetMinMaxLength<{
-        maxLength: 60
-      }>
-    Slug: Schema.Attribute.UID<'Titulo'> &
-      Schema.Attribute.Required &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true
-        }
-      }> &
-      Schema.Attribute.SetMinMaxLength<{
-        minLength: 3
-      }>
-    Stock: Schema.Attribute.Integer &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }> &
+    Destacado: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>
+    DiametroInternoMm: Schema.Attribute.Decimal &
       Schema.Attribute.SetMinMax<
         {
           min: 0
         },
         number
-      > &
-      Schema.Attribute.DefaultTo<0>
-    TipoJoya: Schema.Attribute.Enumeration<
-      [
-        'anillo',
-        'cadena',
-        'candonga_arete',
-        'pulsera_manilla',
-        'dije',
-        'set_juego',
-        'reloj',
-        'tobillera',
-        'manilla_tejida',
-        'topo',
-        'candonga',
-        'broche',
-        'otro',
-      ]
-    > &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }> &
-      Schema.Attribute.DefaultTo<'otro'>
-    Titulo: Schema.Attribute.String &
+      >
+    DiametroMm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    GarantiaMeses: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 1
+        },
+        number
+      >
+    GrosorMm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    Imagenes: Schema.Attribute.Media<'images' | 'videos', true> & Schema.Attribute.Required
+    LargoCm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    locale: Schema.Attribute.String & Schema.Attribute.Private
+    localizations: Schema.Attribute.Relation<'oneToMany', 'api::producto.producto'> &
+      Schema.Attribute.Private
+    Material: Schema.Attribute.Enumeration<
+      ['Oro 18K', 'Oro 14K', 'Oro 10K', 'Oro 24K', 'Oro laminado', 'Plata', 'Platino', 'Acero']
+    >
+    MaterialHilo: Schema.Attribute.String
+    Nombre: Schema.Attribute.String &
       Schema.Attribute.Required &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true
-        }
-      }> &
       Schema.Attribute.SetMinMaxLength<{
         maxLength: 140
         minLength: 3
       }>
+    Nuevo: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>
+    Opciones: Schema.Attribute.Component<'catalogo.variante-opcion', true>
+    PesoGramos: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    Piedra: Schema.Attribute.Component<'catalogo.piedra', false>
+    Precio: Schema.Attribute.BigInteger &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: '1'
+        },
+        string
+      >
+    publishedAt: Schema.Attribute.DateTime
+    Referencia: Schema.Attribute.String
+    Slug: Schema.Attribute.UID<'Nombre'> &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 3
+      }>
+    Stock: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    TallaAnillo: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 14
+          min: 3
+        },
+        number
+      >
+    Tejido: Schema.Attribute.Enumeration<
+      [
+        'Cord\u00F3n',
+        'Figaro',
+        'Cartier',
+        'Veneciana',
+        'Lomo de corvina',
+        'Forzada',
+        'Singapur',
+        'Rolo',
+        'Gucci',
+        'Otro',
+      ]
+    >
+    Tipo: Schema.Attribute.Enumeration<
+      [
+        'Anillo',
+        'Cadena',
+        'Pulsera',
+        'Tobillera',
+        'Manilla tejida',
+        'Topos',
+        'Candongas',
+        'Aretes',
+        'Dije',
+        'Broche',
+        'Set',
+        'Reloj',
+        'Otro',
+      ]
+    > &
+      Schema.Attribute.Required
     updatedAt: Schema.Attribute.DateTime
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> & Schema.Attribute.Private
-    Variantes: Schema.Attribute.Component<'joyeria.variante', true> &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }>
+    VariantesAlto: Schema.Attribute.Component<'catalogo.variante-alto', true>
+    VariantesDiametro: Schema.Attribute.Component<'catalogo.variante-diametro', true>
+    VariantesLargo: Schema.Attribute.Component<'catalogo.variante-largo', true>
+    VariantesManilla: Schema.Attribute.Component<'catalogo.variante-manilla', true>
+    VariantesTalla: Schema.Attribute.Component<'catalogo.variante-talla', true>
   }
 }
 

@@ -1,0 +1,56 @@
+{
+  "collectionName": "components_catalogo_variante_manillas",
+  "info": {
+    "displayName": "Variante de manilla",
+    "icon": "shoppingCart"
+  },
+  "options": {},
+  "attributes": {
+    "LargoCm": {
+      "type": "decimal",
+      "min": 0,
+      "required": true
+    },
+    "ColorHilo": {
+      "type": "string"
+    },
+    "Nombre": {
+      "type": "string"
+    },
+    "Referencia": {
+      "type": "string"
+    },
+    "Precio": {
+      "type": "biginteger",
+      "min": "1"
+    },
+    "Stock": {
+      "type": "integer",
+      "min": 0
+    },
+    "Activa": {
+      "type": "boolean",
+      "default": true
+    },
+    "PesoGramos": {
+      "type": "decimal",
+      "min": 0
+    },
+    "ColorMetal": {
+      "type": "enumeration",
+      "enum": [
+        "Amarillo",
+        "Blanco",
+        "Rosa"
+      ]
+    },
+    "Imagenes": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": [
+        "images",
+        "videos"
+      ]
+    }
+  }
+}
