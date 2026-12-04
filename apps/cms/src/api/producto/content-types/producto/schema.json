@@ -61,6 +61,11 @@
         "dije",
         "set_juego",
         "reloj",
+        "tobillera",
+        "manilla_tejida",
+        "topo",
+        "candonga",
+        "broche",
         "otro"
       ],
       "pluginOptions": {

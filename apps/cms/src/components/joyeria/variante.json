@@ -30,6 +30,53 @@
     "Disponible": {
       "type": "boolean",
       "default": true
+    },
+    "TallaAnillo": {
+      "type": "decimal",
+      "min": 0
+    },
+    "DiametroInternoMm": {
+      "type": "decimal",
+      "min": 0
+    },
+    "LargoCm": {
+      "type": "decimal",
+      "min": 0
+    },
+    "DiametroMm": {
+      "type": "decimal",
+      "min": 0
+    },
+    "AnchoMm": {
+      "type": "decimal",
+      "min": 0
+    },
+    "AltoMm": {
+      "type": "decimal",
+      "min": 0
+    },
+    "GrosorCalibreMm": {
+      "type": "decimal",
+      "min": 0
+    },
+    "ArgollaMm": {
+      "type": "decimal",
+      "min": 0
+    },
+    "PesoGramos": {
+      "type": "decimal",
+      "min": 0
+    },
+    "Color": {
+      "type": "enumeration",
+      "enum": [
+        "amarillo",
+        "blanco",
+        "rosa"
+      ]
+    },
+    "ColorHilo": {
+      "type": "string"
     }
   }
 }

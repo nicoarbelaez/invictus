@@ -77,6 +77,35 @@ export interface JoyeriaDimensiones extends Struct.ComponentSchema {
     icon: 'ruler'
   }
   attributes: {
+    Ajustable: Schema.Attribute.Boolean
+    AltoMm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    AnchoMm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    ArgollaMm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    DiametroInternoMm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
     DiametroMm: Schema.Attribute.Decimal &
       Schema.Attribute.SetMinMax<
         {
@@ -98,6 +127,7 @@ export interface JoyeriaDimensiones extends Struct.ComponentSchema {
         },
         number
       >
+    MaterialHilo: Schema.Attribute.String
     TallaAnillo: Schema.Attribute.Decimal &
       Schema.Attribute.SetMinMax<
         {
@@ -116,8 +146,10 @@ export interface JoyeriaDimensiones extends Struct.ComponentSchema {
         'mariposa',
         'clip_candonga',
         'sin_broche',
+        'candado',
       ]
     >
+    TipoCierre: Schema.Attribute.Enumeration<['presion', 'rosca', 'mariposa', 'clip', 'gancho']>
     TipoTejido: Schema.Attribute.Enumeration<
       [
         'cordon',
@@ -309,8 +341,66 @@ export interface JoyeriaVariante extends Struct.ComponentSchema {
     icon: 'shopping-cart'
   }
   attributes: {
+    AltoMm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    AnchoMm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    ArgollaMm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    Color: Schema.Attribute.Enumeration<['amarillo', 'blanco', 'rosa']>
+    ColorHilo: Schema.Attribute.String
+    DiametroInternoMm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    DiametroMm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
     Disponible: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>
+    GrosorCalibreMm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    LargoCm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
     NombreVariante: Schema.Attribute.String & Schema.Attribute.Required
+    PesoGramos: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
     PrecioAdicional: Schema.Attribute.BigInteger & Schema.Attribute.DefaultTo<'0'>
     SkuVariante: Schema.Attribute.String & Schema.Attribute.Required
     Stock: Schema.Attribute.Integer &
@@ -321,6 +411,13 @@ export interface JoyeriaVariante extends Struct.ComponentSchema {
         number
       > &
       Schema.Attribute.DefaultTo<0>
+    TallaAnillo: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
     TallaOLargo: Schema.Attribute.String & Schema.Attribute.Required
   }
 }

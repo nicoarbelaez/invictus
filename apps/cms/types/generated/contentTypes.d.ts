@@ -458,6 +458,13 @@ export interface ApiCategoriaCategoria extends Struct.CollectionTypeSchema {
       }>
     locale: Schema.Attribute.String
     localizations: Schema.Attribute.Relation<'oneToMany', 'api::categoria.categoria'>
+    Principal: Schema.Attribute.Boolean &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: false
+        }
+      }> &
+      Schema.Attribute.DefaultTo<true>
     Productos: Schema.Attribute.Relation<'manyToMany', 'api::producto.producto'> &
       Schema.Attribute.SetPluginOptions<{
         i18n: {
@@ -722,6 +729,11 @@ export interface ApiProductoProducto extends Struct.CollectionTypeSchema {
         'dije',
         'set_juego',
         'reloj',
+        'tobillera',
+        'manilla_tejida',
+        'topo',
+        'candonga',
+        'broche',
         'otro',
       ]
     > &

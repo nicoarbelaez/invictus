@@ -217,8 +217,15 @@ export interface JoyeriaDimensiones {
   LargoCm: string | null
   DiametroMm: string | null
   GrosorCalibreMm: string | null
-  TipoBroche: 'reasa' | 'mosqueton' | 'pico_loro' | 'caja_seguridad' | 'rosca_topo' | 'mariposa' | 'clip_candonga' | 'sin_broche' | null
+  TipoBroche: 'reasa' | 'mosqueton' | 'pico_loro' | 'caja_seguridad' | 'rosca_topo' | 'mariposa' | 'clip_candonga' | 'sin_broche' | 'candado' | null
   TipoTejido: 'cordon' | 'figaro' | 'cartier' | 'veneciana' | 'lomo_corvina' | 'forzada' | 'singapur' | 'rolo' | 'gucci' | 'otro' | null
+  DiametroInternoMm: string | null
+  AnchoMm: string | null
+  AltoMm: string | null
+  ArgollaMm: string | null
+  TipoCierre: 'presion' | 'rosca' | 'mariposa' | 'clip' | 'gancho' | null
+  MaterialHilo: string | null
+  Ajustable: boolean | null
 }
 
 export interface JoyeriaVariante {
@@ -229,6 +236,17 @@ export interface JoyeriaVariante {
   PrecioAdicional: string | null
   Stock: number
   Disponible: boolean
+  TallaAnillo: string | null
+  DiametroInternoMm: string | null
+  LargoCm: string | null
+  DiametroMm: string | null
+  AnchoMm: string | null
+  AltoMm: string | null
+  GrosorCalibreMm: string | null
+  ArgollaMm: string | null
+  PesoGramos: string | null
+  Color: 'amarillo' | 'blanco' | 'rosa' | null
+  ColorHilo: string | null
 }
 
 export interface JoyeriaOro {

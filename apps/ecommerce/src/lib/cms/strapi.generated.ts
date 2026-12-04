@@ -125,6 +125,7 @@ export interface JoyeriaDimensiones {
     | 'mariposa'
     | 'clip_candonga'
     | 'sin_broche'
+    | 'candado'
     | null
   TipoTejido:
     | 'cordon'
@@ -138,6 +139,13 @@ export interface JoyeriaDimensiones {
     | 'gucci'
     | 'otro'
     | null
+  DiametroInternoMm: string | null
+  AnchoMm: string | null
+  AltoMm: string | null
+  ArgollaMm: string | null
+  TipoCierre: 'presion' | 'rosca' | 'mariposa' | 'clip' | 'gancho' | null
+  MaterialHilo: string | null
+  Ajustable: boolean | null
 }
 
 export interface JoyeriaVariante {
@@ -148,6 +156,17 @@ export interface JoyeriaVariante {
   PrecioAdicional: string | null
   Stock: number
   Disponible: boolean
+  TallaAnillo: string | null
+  DiametroInternoMm: string | null
+  LargoCm: string | null
+  DiametroMm: string | null
+  AnchoMm: string | null
+  AltoMm: string | null
+  GrosorCalibreMm: string | null
+  ArgollaMm: string | null
+  PesoGramos: string | null
+  Color: 'amarillo' | 'blanco' | 'rosa' | null
+  ColorHilo: string | null
 }
 
 export interface JoyeriaOro {
@@ -216,6 +235,7 @@ export interface Categoria {
   id: number
   documentId: string
   Label: string | null
+  Principal: boolean | null
   Productos: Producto | null
   Slug: string | null
   createdAt: string

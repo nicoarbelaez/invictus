@@ -33,7 +33,8 @@
         "rosca_topo",
         "mariposa",
         "clip_candonga",
-        "sin_broche"
+        "sin_broche",
+        "candado"
       ]
     },
     "TipoTejido": {
@@ -50,6 +51,38 @@
         "gucci",
         "otro"
       ]
+    },
+    "DiametroInternoMm": {
+      "type": "decimal",
+      "min": 0
+    },
+    "AnchoMm": {
+      "type": "decimal",
+      "min": 0
+    },
+    "AltoMm": {
+      "type": "decimal",
+      "min": 0
+    },
+    "ArgollaMm": {
+      "type": "decimal",
+      "min": 0
+    },
+    "TipoCierre": {
+      "type": "enumeration",
+      "enum": [
+        "presion",
+        "rosca",
+        "mariposa",
+        "clip",
+        "gancho"
+      ]
+    },
+    "MaterialHilo": {
+      "type": "string"
+    },
+    "Ajustable": {
+      "type": "boolean"
     }
   }
 }
