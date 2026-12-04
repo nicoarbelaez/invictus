@@ -22,3 +22,4 @@ Design reference: docs/plans/2026-12-03-variantes-y-especificaciones.md
 - Uncommitted earlier work (CMS i18n fix, incident) travels on this branch and is not part of these commits.
 - Integrated: 59 tests, tsc, eslint, mock build (30 pages) pass. Commits on feature branch; T0+T1, T2, T3, T4 in that order.
 - Deploy order: CMS before storefront with CMS_MOCK=false (getCategories requests Principal).
+- Verifier blockers (repeated variant SKU, weight without metal) fixed with tests; 61 tests, tsc, eslint pass. Fix commit 15df2e8 plus a test commit. Native review declined by the user. Not pushed.
