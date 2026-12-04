@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { specRows, variantLabel, withVariant } from '../components/product-meta'
 import { ProductSchema, type Product } from './product.schema'
+import { CATEGORIES, PRODUCT_TYPES, PRODUCT_TYPE_IDS, categoryOf } from './product-types'
 
 const chain: Product = {
   id: 'c',
@@ -17,6 +18,20 @@ const chain: Product = {
 }
 
 describe('product types', () => {
+  it('puts every type in exactly one category', () => {
+    for (const type of PRODUCT_TYPE_IDS) {
+      const matches = CATEGORIES.filter((c) => c.slug === PRODUCT_TYPES[type].category)
+      expect(matches, type).toEqual([categoryOf(type)])
+    }
+    expect(new Set(CATEGORIES.map((c) => c.slug)).size).toBe(CATEGORIES.length)
+    expect(categoryOf(undefined).slug).toBe('otros')
+  })
+
+  it('keeps only broches and otros out of the main menu', () => {
+    const secondary = CATEGORIES.filter((c) => c.isMain === false).map((c) => c.slug)
+    expect(secondary).toEqual(['broches', 'otros'])
+  })
+
   it('shows the selected variant values and inherits the rest', () => {
     const selected = withVariant(chain, {
       id: '60',

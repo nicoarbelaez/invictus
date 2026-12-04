@@ -1,12 +1,17 @@
-import type { Product, ProductCategorySlug, ProductCategoryInfo } from '@/features/product/domain'
+import {
+  CATEGORIES,
+  type Product,
+  type ProductCategorySlug,
+  type ProductCategoryInfo,
+} from '@/features/product/domain'
 import type { ProductRepository } from './product.repository'
-import { MOCK_CATEGORIES, MOCK_PRODUCTS } from './mock.data'
+import { MOCK_PRODUCTS } from './mock.data'
 
 /** In-memory adapter used when CMS_MOCK=true. Same port as CmsProductRepository. */
 export class MockProductRepository implements ProductRepository {
   constructor(
     private readonly products: Product[] = MOCK_PRODUCTS,
-    private readonly categories: ProductCategoryInfo[] = MOCK_CATEGORIES
+    private readonly categories: ProductCategoryInfo[] = [...CATEGORIES]
   ) {}
 
   async getProducts() {

@@ -10,7 +10,7 @@ export interface SizeGuide {
  * PLACEHOLDER CONTENT: replace with CMS-managed guides later (image upload, table, notes).
  * Keyed by category slug; a category without an entry shows no guide.
  */
-const SIZE_GUIDES: Record<string, SizeGuide> = {
+export const SIZE_GUIDES: Record<string, SizeGuide> = {
   anillos: {
     title: 'Guía de tallas de anillos',
     description: 'Mide el diámetro interior de un anillo que ya te quede bien y busca tu talla.',

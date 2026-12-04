@@ -1,18 +1,7 @@
-import type { Product, ProductCategoryInfo } from '@/features/product/domain'
+import { categoryOf, type Product } from '@/features/product/domain'
 
 // Mock catalog for design work while the Strapi schema is being defined (CMS_MOCK=true).
 // Images are neutral placeholders in /public/mock; never use photos from reference sites.
-
-export const MOCK_CATEGORIES: ProductCategoryInfo[] = [
-  { slug: 'anillos', label: 'Anillos' },
-  { slug: 'cadenas', label: 'Cadenas' },
-  { slug: 'aretes', label: 'Aretes' },
-  { slug: 'pulseras', label: 'Pulseras' },
-  { slug: 'dijes', label: 'Dijes' },
-  { slug: 'tobilleras', label: 'Tobilleras' },
-  { slug: 'manillas', label: 'Manillas' },
-  { slug: 'broches', label: 'Broches', isMain: false },
-]
 
 const img = (n: number, alt: string) => ({ src: `/mock/piece-${n}.svg`, alt })
 
@@ -21,7 +10,6 @@ const trust = { certificate: 'Certificado de ley 18K', warrantyMonths: 12 }
 type Seed = [
   slug: string,
   title: string,
-  category: string,
   grams: number,
   price: number,
   color: 'yellow' | 'white' | 'rose',
@@ -32,7 +20,6 @@ const SEEDS: Seed[] = [
   [
     'anillo-solitario-clasico',
     'Anillo solitario clásico',
-    'anillos',
     2.4,
     1180000,
     'yellow',
@@ -59,7 +46,6 @@ const SEEDS: Seed[] = [
   [
     'argolla-media-cana',
     'Argolla media caña 4 mm',
-    'anillos',
     3.8,
     1690000,
     'yellow',
@@ -72,7 +58,6 @@ const SEEDS: Seed[] = [
   [
     'anillo-sello-oro-blanco',
     'Anillo sello oro blanco',
-    'anillos',
     5.1,
     2350000,
     'white',
@@ -81,7 +66,6 @@ const SEEDS: Seed[] = [
   [
     'cadena-gucci-50',
     'Cadena Gucci 50 cm',
-    'cadenas',
     3.2,
     1250000,
     'yellow',
@@ -121,7 +105,6 @@ const SEEDS: Seed[] = [
   [
     'cadena-cartier-45',
     'Cadena Cartier 45 cm',
-    'cadenas',
     4.6,
     2080000,
     'yellow',
@@ -137,7 +120,6 @@ const SEEDS: Seed[] = [
   [
     'cadena-rolo-rosa',
     'Cadena rolo oro rosa 50 cm',
-    'cadenas',
     2.9,
     1320000,
     'rose',
@@ -151,7 +133,6 @@ const SEEDS: Seed[] = [
   [
     'topos-esfera-5',
     'Topos esfera 5 mm',
-    'aretes',
     1.1,
     420000,
     'yellow',
@@ -179,7 +160,6 @@ const SEEDS: Seed[] = [
   [
     'argollas-lisas-20',
     'Argollas lisas 20 mm',
-    'aretes',
     2.2,
     960000,
     'yellow',
@@ -193,7 +173,6 @@ const SEEDS: Seed[] = [
   [
     'aretes-gota-oro-blanco',
     'Aretes gota oro blanco',
-    'aretes',
     1.8,
     890000,
     'white',
@@ -207,7 +186,6 @@ const SEEDS: Seed[] = [
   [
     'pulsera-tejido-lazo',
     'Pulsera tejido lazo 19 cm',
-    'pulseras',
     4.0,
     1780000,
     'yellow',
@@ -222,7 +200,6 @@ const SEEDS: Seed[] = [
   [
     'esclava-lisa',
     'Esclava lisa 3 mm',
-    'pulseras',
     6.3,
     2790000,
     'yellow',
@@ -231,7 +208,6 @@ const SEEDS: Seed[] = [
   [
     'dije-virgen-milagrosa',
     'Dije Virgen Milagrosa',
-    'dijes',
     1.4,
     640000,
     'yellow',
@@ -244,7 +220,6 @@ const SEEDS: Seed[] = [
   [
     'dije-corazon',
     'Dije corazón',
-    'dijes',
     0.9,
     410000,
     'rose',
@@ -256,7 +231,6 @@ const SEEDS: Seed[] = [
   [
     'tobillera-singapur',
     'Tobillera Singapur',
-    'tobilleras',
     2.1,
     920000,
     'yellow',
@@ -287,7 +261,6 @@ const SEEDS: Seed[] = [
   [
     'manilla-tejida-balines',
     'Manilla tejida con balines',
-    'manillas',
     0.8,
     390000,
     'yellow',
@@ -321,7 +294,6 @@ const SEEDS: Seed[] = [
   [
     'broche-candado',
     'Broche candado',
-    'broches',
     1.2,
     480000,
     'yellow',
@@ -330,7 +302,6 @@ const SEEDS: Seed[] = [
   [
     'broche-reasa',
     'Broche reasa',
-    'broches',
     0.5,
     210000,
     'yellow',
@@ -339,7 +310,7 @@ const SEEDS: Seed[] = [
 ]
 
 export const MOCK_PRODUCTS: Product[] = SEEDS.map(
-  ([slug, title, category, grams, price, color, extra], i) => ({
+  ([slug, title, grams, price, color, extra], i) => ({
     id: `mock-${i + 1}`,
     slug,
     title,
@@ -348,10 +319,10 @@ export const MOCK_PRODUCTS: Product[] = SEEDS.map(
     images: [img((i % 4) + 1, title), img(((i + 2) % 4) + 1, `${title} puesta`)],
     price,
     metal: { material: 'gold', color, karat: 18, weightGrams: grams },
-    category,
-    categoryLabel: MOCK_CATEGORIES.find((c) => c.slug === category)?.label,
     commercial: { sku: `INV-${String(i + 1).padStart(3, '0')}`, inStock: true },
     trust,
     ...extra,
+    category: categoryOf(extra?.type).slug,
+    categoryLabel: categoryOf(extra?.type).label,
   })
 )

@@ -1,3 +1,5 @@
+import type { ProductCategoryInfo } from './product.schema'
+
 /**
  * Type registry: each jewelry type is data. Spec rows, the variant selector label and
  * validation all derive from it, so adding a type is one entry here (plus the Strapi enum).
@@ -75,8 +77,25 @@ export const FIELDS: Record<FieldKey, FieldDefinition> = {
   adjustable: { label: 'Ajustable', format: (v) => (v ? 'Sí' : 'No') },
 }
 
+// Menu and URL categories. Fixed in code: adding one means writing it here.
+export const CATEGORIES = [
+  { slug: 'anillos', label: 'Anillos', isMain: true },
+  { slug: 'cadenas', label: 'Cadenas', isMain: true },
+  { slug: 'pulseras', label: 'Pulseras', isMain: true },
+  { slug: 'tobilleras', label: 'Tobilleras', isMain: true },
+  { slug: 'manillas', label: 'Manillas', isMain: true },
+  { slug: 'aretes', label: 'Aretes', isMain: true },
+  { slug: 'dijes', label: 'Dijes', isMain: true },
+  { slug: 'broches', label: 'Broches', isMain: false },
+  { slug: 'otros', label: 'Otros', isMain: false },
+] as const satisfies readonly ProductCategoryInfo[]
+
+export type CategorySlug = (typeof CATEGORIES)[number]['slug']
+
 export interface ProductTypeDefinition {
+  // Labels are stored CMS data (the Strapi `Tipo` values): renaming one needs a data migration.
   label: string
+  category: CategorySlug
   /** Spec rows for this type, in display order. */
   fields: readonly FieldKey[]
   /** Measure the customer picks between variants; names the selector. */
@@ -88,35 +107,70 @@ const CHAIN_FIELDS = ['lengthCm', 'widthMm', 'thicknessMm', 'weave', 'clasp'] as
 export const PRODUCT_TYPES = {
   anillo: {
     label: 'Anillo',
+    category: 'anillos',
     fields: ['ringSize', 'innerDiameterMm', 'widthMm', 'thicknessMm'],
     selector: 'ringSize',
   },
-  cadena: { label: 'Cadena', fields: CHAIN_FIELDS, selector: 'lengthCm' },
-  pulsera_manilla: { label: 'Pulsera', fields: CHAIN_FIELDS, selector: 'lengthCm' },
-  tobillera: { label: 'Tobillera', fields: CHAIN_FIELDS, selector: 'lengthCm' },
+  cadena: { label: 'Cadena', category: 'cadenas', fields: CHAIN_FIELDS, selector: 'lengthCm' },
+  pulsera_manilla: {
+    label: 'Pulsera',
+    category: 'pulseras',
+    fields: CHAIN_FIELDS,
+    selector: 'lengthCm',
+  },
+  tobillera: {
+    label: 'Tobillera',
+    category: 'tobilleras',
+    fields: CHAIN_FIELDS,
+    selector: 'lengthCm',
+  },
   manilla_tejida: {
     label: 'Manilla tejida',
+    category: 'manillas',
     fields: ['lengthCm', 'widthMm', 'threadMaterial', 'threadColor', 'adjustable'],
     selector: 'lengthCm',
   },
-  topo: { label: 'Topos', fields: ['diameterMm', 'closure'], selector: 'diameterMm' },
+  topo: {
+    label: 'Topos',
+    category: 'aretes',
+    fields: ['diameterMm', 'closure'],
+    selector: 'diameterMm',
+  },
   candonga: {
     label: 'Candongas',
+    category: 'aretes',
     fields: ['diameterMm', 'thicknessMm', 'closure'],
     selector: 'diameterMm',
   },
   candonga_arete: {
     label: 'Aretes',
+    category: 'aretes',
     fields: ['heightMm', 'diameterMm', 'widthMm', 'closure'],
     selector: 'diameterMm',
   },
-  dije: { label: 'Dije', fields: ['heightMm', 'widthMm', 'bailMm'], selector: 'heightMm' },
-  broche: { label: 'Broche', fields: ['clasp', 'heightMm', 'widthMm'], selector: 'heightMm' },
-  set_juego: { label: 'Set', fields: [] },
-  reloj: { label: 'Reloj', fields: [] },
-  otro: { label: 'Otro', fields: [] },
+  dije: {
+    label: 'Dije',
+    category: 'dijes',
+    fields: ['heightMm', 'widthMm', 'bailMm'],
+    selector: 'heightMm',
+  },
+  broche: {
+    label: 'Broche',
+    category: 'broches',
+    fields: ['clasp', 'heightMm', 'widthMm'],
+    selector: 'heightMm',
+  },
+  set_juego: { label: 'Set', category: 'otros', fields: [] },
+  reloj: { label: 'Reloj', category: 'otros', fields: [] },
+  otro: { label: 'Otro', category: 'otros', fields: [] },
 } satisfies Record<ProductType, ProductTypeDefinition>
 
 export function getProductType(type: ProductType | undefined): ProductTypeDefinition {
   return PRODUCT_TYPES[type ?? 'otro']
+}
+
+/** The one category of a type; products without a type fall in "otros". */
+export function categoryOf(type: ProductType | undefined) {
+  const slug = PRODUCT_TYPES[type ?? 'otro'].category
+  return CATEGORIES.find((c) => c.slug === slug)!
 }

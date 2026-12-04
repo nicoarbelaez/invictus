@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { specRows, withVariant } from '../components/product-meta'
-import { FIELDS, PRODUCT_TYPES, ProductSchema, getProductType } from '../domain'
-import { MOCK_CATEGORIES, MOCK_PRODUCTS } from './mock.data'
+import {
+  CATEGORIES,
+  FIELDS,
+  PRODUCT_TYPES,
+  ProductSchema,
+  categoryOf,
+  getProductType,
+} from '../domain'
+import { MOCK_PRODUCTS } from './mock.data'
+import { MockProductRepository } from './mock.repository'
 
 const bySlug = (slug: string) => MOCK_PRODUCTS.find((p) => p.slug === slug)!
 
@@ -10,7 +18,8 @@ describe('mock catalog', () => {
     const result = ProductSchema.safeParse(product)
     expect(result.error?.issues).toBeUndefined()
     expect(product.type).toBeDefined()
-    expect(MOCK_CATEGORIES.map((c) => c.slug)).toContain(product.category)
+    const { slug, label } = categoryOf(product.type)
+    expect(product).toMatchObject({ category: slug, categoryLabel: label })
 
     const { selector } = getProductType(product.type)
     for (const variant of [undefined, ...(product.variants ?? [])]) {
@@ -46,6 +55,10 @@ describe('mock catalog', () => {
     const clasps = MOCK_PRODUCTS.filter((p) => p.type === 'broche')
     expect(clasps.map((p) => p.clasp).sort()).toEqual(['candado', 'reasa'])
     expect(new Set(clasps.map((p) => p.category))).toEqual(new Set(['broches']))
-    expect(MOCK_CATEGORIES.find((c) => c.slug === 'broches')?.isMain).toBe(false)
+    expect(CATEGORIES.find((c) => c.slug === 'broches')?.isMain).toBe(false)
+  })
+
+  it('serves the hardcoded categories', async () => {
+    await expect(new MockProductRepository().getCategories()).resolves.toEqual(CATEGORIES)
   })
 })
