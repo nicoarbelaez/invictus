@@ -31,7 +31,11 @@ export function applyCatalogFilters(products: Product[], filters: CatalogFilters
   const range = PRICE_RANGES.find((r) => r.value === filters.price)
 
   const result = products.filter((p) => {
-    if (filters.colors.length && (!p.metal || !filters.colors.includes(p.metal.color))) return false
+    if (
+      filters.colors.length &&
+      (!p.metal || !p.metal.color || !filters.colors.includes(p.metal.color))
+    )
+      return false
     if (range) {
       const price = computeFinalPrice(p)
       if (price < range.min || price >= range.max) return false
