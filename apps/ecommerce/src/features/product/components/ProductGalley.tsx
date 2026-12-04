@@ -22,7 +22,9 @@ export type ProductGalleryProps = {
 export function ProductGallery({ className }: ProductGalleryProps) {
   const [api, setApi] = React.useState<CarouselApi>()
   const [current, setCurrent] = React.useState(0)
-  const { images } = useProductCard().product
+  const { images } = useProductCard().selected
+  // Remounting the carousel on a new image set puts it back on the first one.
+  const imagesKey = images.map((image) => image.src).join()
 
   React.useEffect(() => {
     if (!api) return
@@ -38,7 +40,7 @@ export function ProductGallery({ className }: ProductGalleryProps) {
 
   return (
     <div className={cn('flex flex-col gap-3', className)}>
-      <Carousel setApi={setApi} opts={{ loop: true }} className="group bg-surface">
+      <Carousel key={imagesKey} setApi={setApi} opts={{ loop: true }} className="group bg-surface">
         <CarouselContent className="ml-0">
           {images.map((image, index) => (
             <CarouselItem key={image.src} className="aspect-4/5 pl-0">

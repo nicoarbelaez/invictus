@@ -21,13 +21,7 @@ import { SizeGuideDialog } from './size-guide-dialog'
 import { getSizeGuide } from '@/features/product/size-guides'
 import { useProductActions } from '@/features/product/hooks'
 import type { Product } from '@/features/product/domain'
-import {
-  formatProductMeta,
-  specRows,
-  variantLabel,
-  whatsAppProductMessage,
-  withVariant,
-} from './product-meta'
+import { formatProductMeta, specRows, variantLabel, whatsAppProductMessage } from './product-meta'
 
 function Specs({ product }: { product: Product }) {
   const rows = specRows(product)
@@ -62,7 +56,7 @@ function Expandable({ open, children }: { open: boolean; children: React.ReactNo
 
 /** Product page purchase column: title, price, variants, CTA, specs, mobile bar and desktop sticky card. */
 export function ProductInfo() {
-  const { product } = useProductCard()
+  const { product, variants, variantId, setVariantId, selected } = useProductCard()
   const hydrated = useHydrated()
   const blockRef = React.useRef<HTMLDivElement>(null)
   const [blockVisible, setBlockVisible] = React.useState(true)
@@ -96,15 +90,6 @@ export function ProductInfo() {
     }
   }, [])
 
-  const variants = product.variants?.filter((v) => v.active !== false) ?? []
-  // Preselect the base variant (no price override) so the shown price matches the listing.
-  const [variantId, setVariantId] = React.useState(
-    () => (variants.find((v) => !v.price) ?? variants[0])?.id
-  )
-  const selected = withVariant(
-    product,
-    variants.find((v) => v.id === variantId)
-  )
   const { onAddToCart, finalPrice } = useProductActions(selected)
 
   const soldOut = !!selected.commercial?.soldOut
