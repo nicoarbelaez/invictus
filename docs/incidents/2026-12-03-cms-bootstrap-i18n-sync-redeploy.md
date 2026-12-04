@@ -3,11 +3,11 @@
 | Campo         | Valor                                         |
 | ------------- | --------------------------------------------- |
 | **ID**        | `2026-12-03-cms-bootstrap-i18n-sync-redeploy` |
-| **Estado**    | `open`                                        |
+| **Estado**    | `fixed`                                       |
 | **Área**      | `cms`                                         |
 | **Severidad** | `medium`                                      |
 | **Abierto**   | 2026-12-03                                    |
-| **Cerrado**   | —                                             |
+| **Cerrado**   | 2026-12-03                                    |
 
 ## Problema
 
@@ -21,3 +21,11 @@ Por lectura de `apps/cms/src/index.ts` (código anterior a la subida): `syncSpan
 ## Propuesta
 
 Convertir el sync en una operación de una sola vez, o crear `en` solo cuando no exista. Decidir antes de cargar traducciones al inglés.
+
+## Cómo se arregló
+
+- `syncSpanishContentToEsAndEn` solo crea `en` cuando el documento no tiene versión en ese idioma; una existente no se actualiza ni se publica.
+- Archivo: `apps/cms/src/index.ts` (rama `feat/product-variants`).
+- Verificar: publicar una categoría, reiniciar dos veces; el segundo arranque no debe registrar `[i18n] Synced` ni disparar el redeploy.
+- Limitación: lo sobrescrito en arranques anteriores no se recupera. `migrateEntriesFromEnToEs` sigue moviendo a `es` las entradas que existan solo en `en`.
+

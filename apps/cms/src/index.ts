@@ -89,7 +89,7 @@ async function migrateEntriesFromEnToEs(strapi: Core.Strapi): Promise<void> {
 }
 
 /**
- * After migrating to `es`, ensure an `en` localization exists with the same Spanish
+ * After migrating to `es`, create the missing `en` localizations with the Spanish
  * localized fields (placeholder until real EN translations are written).
  * Safe to re-run.
  * @see https://docs.strapi.io/cms/api/document-service/locale
@@ -114,6 +114,14 @@ async function syncSpanishContentToEsAndEn(strapi: Core.Strapi): Promise<void> {
       const Label = asString(doc.Label)
       const Slug = asString(doc.Slug)
       if (!Label || !Slug) continue
+
+      // Never overwrite an existing `en` version: it may hold real translations.
+      const english = await strapi.documents(uid).findOne({
+        documentId: doc.documentId,
+        locale: ENGLISH_LOCALE.code,
+        status: 'draft',
+      })
+      if (english) continue
 
       // Cast: Document Service Input<> can omit localized attrs when types/ is stale or missing in Docker builds
       await strapi.documents(uid).update({
@@ -155,6 +163,14 @@ async function syncSpanishContentToEsAndEn(strapi: Core.Strapi): Promise<void> {
       const Slug = asString(doc.Slug)
       const Descripcion = asString(doc.Descripcion)
       if (!Titulo || !Slug || !Descripcion) continue
+
+      // Never overwrite an existing `en` version: it may hold real translations.
+      const english = await strapi.documents(uid).findOne({
+        documentId: doc.documentId,
+        locale: ENGLISH_LOCALE.code,
+        status: 'draft',
+      })
+      if (english) continue
 
       await strapi.documents(uid).update({
         documentId: doc.documentId,
