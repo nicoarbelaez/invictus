@@ -13,13 +13,17 @@ Previous work: docs/plans/2026-12-03-variantes-y-especificaciones.md, odd/tasks/
 ## Tasks
 Design: docs/plans/2026-12-03-catalogo-strapi.md
 - T1 proposal, T2 challenge: done
-- T3 CMS schema, boot code, editor labels: S1-S4, S6, delegated, pending
-- T5 registry categories, mocks: S3, delegated, pending
-- T7 variant gallery: S4, delegated, pending
-- T6 generated types, mapper, drift test (after T3, T5): S1, delegated, pending
-- T8 smoke against disposable Postgres (after T6): all, delegated, pending
+- T3 CMS schema, boot code, editor labels: S1-S4, S6, delegated, done
+- T5 registry categories, mocks: S3, delegated, done
+- T7 variant gallery: S4, delegated, done
+- T6 generated types, mapper, drift test (after T3, T5): S1, delegated, done
+- T8 smoke against disposable Postgres (after T6): all, delegated, done
 
 ## Log
 - L1 (2026-12-03): "Realmente hay un esquema actual, pero puedes borrarlo y eliminarlo por completo. Entonces necesito que crees toda la información, Y puedes tomar la decisión que quieras con las skills. Y dame una propuesta final. Cuando la tengas, cuestiónala y dame el resultado de la mejora de cuestionamiento del plan. Y luego impleméntalo. Hazlo todo con subagentes."
 - Boundary: repository and local disposable databases only; no push, deploy or remote data changes.
 - Decision (agent, user delegated): set/reloj/otro go to a secondary category `otros`; products stop being localized.
+- Commits: 76500ce (T3), eae9f9f (T5), 0d86cc2 (T7), bbcc361 (T6), ee64495 (label).
+- T8 live smoke on disposable Postgres: found B1 (variant price <= 0 published) and B2 (Editor/Author lose product fields on upgrade). Both fixed and checked live; admin UI and storefront build not re-run against the CMS after the fix.
+- Unchecked: real Cloudinary upload, real Dokploy redeploy, ColorMetal condition in browser. Not pushed.
+- Known: unchecking `Tipo` for Editor/Author on purpose is restored on restart.

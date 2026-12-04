@@ -33,6 +33,23 @@ const slug = (value: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
 
+// Biginteger values may arrive as strings; empty means "not set".
+const belowOne = (price: unknown) => price != null && price !== '' && Number(price) < 1
+
+/** Message for the first price below 1: the product's, then the current Tipo's variants. */
+export function findPriceError(tipo: string, data: Row): string | undefined {
+  if (belowOne(data.Precio)) return 'El precio del producto debe ser mayor que 0.'
+
+  const [list] = VARIANT_LISTS[tipo] ?? []
+  const rows = data[list]
+  if (!Array.isArray(rows)) return
+
+  const index = (rows as Row[]).findIndex((row) => belowOne(row.Precio))
+  if (index >= 0) {
+    return `El precio de la variante ${index + 1} debe ser mayor que 0. Déjalo vacío para usar el precio del producto.`
+  }
+}
+
 /** First repeated variant id in the list of the current Tipo. Stale hidden lists are ignored. */
 export function findRepeatedVariantId(tipo: string, data: Row): string | undefined {
   const [list, measure] = VARIANT_LISTS[tipo] ?? []

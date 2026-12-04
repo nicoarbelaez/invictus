@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { findRepeatedVariantId } from './variant-ids.ts'
+import { findPriceError, findRepeatedVariantId } from './variant-ids.ts'
 
 const find = (Tipo: string, lists: Record<string, unknown>) =>
   findRepeatedVariantId(Tipo, lists)
@@ -32,4 +32,29 @@ test('lists of other types never block', () => {
 
 test('rows without data (component ids only) are skipped', () => {
   assert.equal(find('Anillo', { VariantesTalla: [{ id: 1 }, { id: 2 }] }), undefined)
+})
+
+test('product Precio below 1 is rejected, as number or string', () => {
+  for (const Precio of [0, -5, '0', '-5']) {
+    assert.match(findPriceError('Anillo', { Precio }) ?? '', /precio del producto/)
+  }
+})
+
+test('variant Precio below 1 is rejected', () => {
+  for (const Precio of [0, -5, '0']) {
+    assert.match(
+      findPriceError('Anillo', { Precio: 100, VariantesTalla: [{}, { Precio }] }) ?? '',
+      /variante 2/
+    )
+  }
+})
+
+test('valid and empty prices pass', () => {
+  const rows = [{ Precio: null }, { Precio: '' }, {}, { Precio: '1' }]
+  assert.equal(findPriceError('Anillo', { Precio: '1', VariantesTalla: rows }), undefined)
+  assert.equal(findPriceError('Anillo', {}), undefined)
+})
+
+test('prices in lists of other types never block', () => {
+  assert.equal(findPriceError('Anillo', { VariantesLargo: [{ Precio: 0 }] }), undefined)
 })

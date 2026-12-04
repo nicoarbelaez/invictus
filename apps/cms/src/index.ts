@@ -2,7 +2,7 @@ import type { Core } from '@strapi/strapi'
 import { errors } from '@strapi/utils'
 
 import { applyEditorLabels } from './editor-labels'
-import { findRepeatedVariantId } from './variant-ids'
+import { findPriceError, findRepeatedVariantId } from './variant-ids'
 
 /** Default content locale for Invictus (storefront + admin Content Manager). */
 const DEFAULT_CONTENT_LOCALE = {
@@ -77,6 +77,35 @@ async function migrateGlobalFromEnToEs(strapi: Core.Strapi): Promise<void> {
   }
 }
 
+/**
+ * Permissions stored before the catalog rebuild list fields that no longer exist, so Editor and
+ * Author cannot edit the new ones. Stale = a field-level product permission without `Tipo`: it gets
+ * every current field, as on a fresh install. Runs before Strapi's own permission cleanup.
+ */
+async function repairStaleProductPermissions(strapi: Core.Strapi): Promise<void> {
+  const uid = 'api::producto.producto'
+  const query = strapi.db.query('admin::permission')
+  const { actionProvider } = strapi.service('admin::permission')
+  const fields: string[] = strapi
+    .service('admin::content-type')
+    .getNestedFields(strapi.contentTypes[uid], { components: strapi.components })
+
+  // Role permissions only (not API tokens), never Super Admin: Strapi resets that one itself.
+  const permissions = await query.findMany({
+    where: { subject: uid, role: { code: { $ne: 'strapi-super-admin' } } },
+  })
+
+  let repaired = 0
+  for (const { id, action, properties } of permissions) {
+    if (!(await actionProvider.appliesToProperty('fields', action, uid))) continue
+    if (!Array.isArray(properties?.fields) || properties.fields.includes('Tipo')) continue
+    await query.update({ where: { id }, data: { properties: { ...properties, fields } } })
+    repaired++
+  }
+
+  if (repaired > 0) strapi.log.info(`[permissions] Repaired ${repaired} stale product permission(s)`)
+}
+
 // Publishing, unpublishing or deleting one of these triggers a redeploy
 const REDEPLOY_TRIGGER_MODELS: string[] = ['api::producto.producto', 'api::global.global']
 
@@ -147,8 +176,8 @@ async function triggerRedeploy(strapi: Core.Strapi): Promise<void> {
 
 // ── Document Service middleware
 
-/** Rejects a product whose current variant list repeats an id. */
-async function assertUniqueVariantIds(
+/** Rejects a product whose current variant list repeats an id, or a price below 1. */
+async function assertValidVariants(
   strapi: Core.Strapi,
   params: { documentId?: string; data?: Record<string, unknown> }
 ): Promise<void> {
@@ -163,6 +192,10 @@ async function assertUniqueVariantIds(
       .findOne({ documentId, status: 'draft' })
     tipo = draft?.Tipo
   }
+
+  // The schema `min` is not enforced on biginteger.
+  const priceError = findPriceError(tipo, data)
+  if (priceError) throw new errors.ValidationError(priceError)
 
   const repeated = findRepeatedVariantId(tipo, data)
   if (repeated) {
@@ -185,7 +218,7 @@ export default {
       }
 
       if (uid === 'api::producto.producto' && (action === 'create' || action === 'update')) {
-        await assertUniqueVariantIds(strapi, params)
+        await assertValidVariants(strapi, params)
       }
 
       const result = await next()
@@ -206,5 +239,6 @@ export default {
     await ensureContentLocales(strapi)
     await migrateGlobalFromEnToEs(strapi)
     await applyEditorLabels(strapi)
+    await repairStaleProductPermissions(strapi)
   },
 }
