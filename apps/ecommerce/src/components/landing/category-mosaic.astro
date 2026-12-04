@@ -2,7 +2,7 @@
 import SectionHeading from '@/components/landing/section-heading.astro'
 import { productRepository } from '@/features/product/repository'
 
-const categories = await productRepository.getCategories()
+const categories = (await productRepository.getCategories()).filter((c) => c.isMain !== false)
 ---
 
 <section

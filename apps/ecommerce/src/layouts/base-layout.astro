@@ -35,10 +35,13 @@ const {
 
 const [categories, site] = await Promise.all([productRepository.getCategories(), getSiteSettings()])
 
-const navCategories = categories.map((c) => ({
+const toNavCategory = (c: (typeof categories)[number]) => ({
   label: c.label == '' ? c.slug : c.label,
   href: `/category/${c.slug}`,
-}))
+})
+// The menu lists main categories only; the footer links every category.
+const navCategories = categories.filter((c) => c.isMain !== false).map(toNavCategory)
+const footerCategories = categories.map(toNavCategory)
 ---
 
 <html lang="es">
@@ -81,7 +84,7 @@ const navCategories = categories.map((c) => ({
         <slot />
       </main>
 
-      <Footer categories={navCategories} siteName={site.siteName} />
+      <Footer categories={footerCategories} siteName={site.siteName} />
     </div>
   </body>
 </html>
