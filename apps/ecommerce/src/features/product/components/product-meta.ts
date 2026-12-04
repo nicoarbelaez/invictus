@@ -33,9 +33,12 @@ export function formatGold(product: Pick<Product, 'metal'>): string | null {
 
 const formatGrams = (grams: number) => `${grams.toLocaleString('es-CO')} g`
 
+const weightOf = (product: Pick<Product, 'metal' | 'weightGrams'>) =>
+  product.weightGrams ?? product.metal?.weightGrams
+
 /** "3,2 g · Oro amarillo 18K" */
-export function formatProductMeta(product: Pick<Product, 'metal'>): string {
-  const grams = product.metal?.weightGrams
+export function formatProductMeta(product: Pick<Product, 'metal' | 'weightGrams'>): string {
+  const grams = weightOf(product)
   return [grams ? formatGrams(grams) : null, formatGold(product)].filter(Boolean).join(' · ')
 }
 
@@ -45,7 +48,7 @@ export function specRows(product: Product): [label: string, value: string][] {
     ...product.measures,
   }
   for (const key of ATTRIBUTE_KEYS) values[key] = product[key]
-  const grams = product.metal?.weightGrams
+  const grams = weightOf(product)
 
   const rows: [string, string | null | undefined][] = [
     ['Material', formatGold(product)],
@@ -88,10 +91,10 @@ export function withVariant(product: Product, variant?: ProductVariant): Product
     images: variant.images?.length ? variant.images : product.images,
     measures: { ...product.measures, ...variant.measures },
     threadColor: variant.threadColor ?? product.threadColor,
+    weightGrams: variant.weightGrams ?? product.weightGrams,
     metal: product.metal && {
       ...product.metal,
       color: variant.color ?? product.metal.color,
-      weightGrams: variant.weightGrams ?? product.metal.weightGrams,
     },
     commercial: {
       ...product.commercial,

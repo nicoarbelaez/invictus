@@ -125,6 +125,8 @@ const ProductObjectSchema = z.object({
   closure: z.string().optional(),
   threadMaterial: z.string().optional(),
   threadColor: z.string().optional(),
+  // Overrides metal.weightGrams; the only weight for pieces without metal.
+  weightGrams: z.number().positive().optional(),
   adjustable: z.boolean().optional(),
   commercial: ProductCommercialDataSchema.optional(),
   trust: ProductTrustDataSchema.optional(),
@@ -146,6 +148,16 @@ export const ProductSchema = ProductObjectSchema.superRefine((product, ctx) => {
       message: `"${key}" does not apply to type "${product.type ?? 'otro'}"`,
     })
   }
+  const ids = new Set<string>()
+  product.variants?.forEach((v, i) => {
+    if (ids.has(v.id))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['variants', i, 'id'],
+        message: `Repeated variant id (SKU) "${v.id}"`,
+      })
+    ids.add(v.id)
+  })
   for (const key of ATTRIBUTE_KEYS) check(key, product[key], [key])
   for (const key of MEASURE_KEYS) {
     check(key, product.measures?.[key], ['measures', key])

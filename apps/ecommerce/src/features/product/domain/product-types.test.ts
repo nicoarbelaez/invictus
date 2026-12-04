@@ -43,6 +43,20 @@ describe('product types', () => {
     expect(v.commercial).toMatchObject({ soldOut: true, inStock: false, sku: 'C-50' })
   })
 
+  it('rejects repeated variant ids, which would merge cart lines', () => {
+    const variants = [
+      { id: 'A', name: '45 cm' },
+      { id: 'A', name: '60 cm' },
+    ]
+    expect(ProductSchema.safeParse({ ...chain, variants }).success).toBe(false)
+  })
+
+  it('keeps the variant weight on a piece without metal', () => {
+    const woven: Product = { ...chain, type: 'manilla_tejida', metal: undefined, weave: undefined }
+    const selected = withVariant(woven, { id: 'v', name: 'v', weightGrams: 4 })
+    expect(specRows(selected)).toContainEqual(['Peso', '4 g'])
+  })
+
   it('names the selector after the type', () => {
     expect(variantLabel(chain)).toBe('Largo')
     expect(variantLabel({ type: 'anillo' })).toBe('Talla')
