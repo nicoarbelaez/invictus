@@ -287,8 +287,19 @@ export interface ComponentesMetadatos {
 export interface ComponentesCarruselDeBanner {
   id: number
   Imagen: StrapiMedia
-  Alt: string
+  ImagenMovil: StrapiMedia | null
+  Titulo: string | null
+  Texto: string | null
+  TextoBoton: string | null
   Enlace: ComponentesEnlace | null
+}
+
+export interface ComponentesRedSocial {
+  id: number
+  Red: 'Instagram' | 'TikTok'
+  Usuario: string
+  Nombre: string | null
+  Bio: string | null
 }
 
 // ─── Response wrappers 

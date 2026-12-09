@@ -484,6 +484,18 @@ export interface ApiGlobalGlobal extends Struct.SingleTypeSchema {
         }
       }>
     publishedAt: Schema.Attribute.DateTime
+    RedesSociales: Schema.Attribute.Component<'componentes.red-social', true> &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: false
+        }
+      }> &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 2
+        },
+        number
+      >
     updatedAt: Schema.Attribute.DateTime
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> & Schema.Attribute.Private
   }
@@ -684,6 +696,46 @@ export interface ApiProductoProducto extends Struct.CollectionTypeSchema {
     VariantesLargo: Schema.Attribute.Component<'catalogo.variante-largo', true>
     VariantesManilla: Schema.Attribute.Component<'catalogo.variante-manilla', true>
     VariantesTalla: Schema.Attribute.Component<'catalogo.variante-talla', true>
+    Video: Schema.Attribute.Media<'videos'>
+  }
+}
+
+export interface ApiReelReel extends Struct.CollectionTypeSchema {
+  collectionName: 'reels'
+  info: {
+    description: 'Videos cortos de redes sociales mostrados en la tienda'
+    displayName: 'Reel'
+    pluralName: 'reels'
+    singularName: 'reel'
+  }
+  options: {
+    draftAndPublish: true
+  }
+  attributes: {
+    createdAt: Schema.Attribute.DateTime
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> & Schema.Attribute.Private
+    locale: Schema.Attribute.String & Schema.Attribute.Private
+    localizations: Schema.Attribute.Relation<'oneToMany', 'api::reel.reel'> &
+      Schema.Attribute.Private
+    Orden: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      > &
+      Schema.Attribute.DefaultTo<0>
+    Portada: Schema.Attribute.Media<'images'> & Schema.Attribute.Required
+    Producto: Schema.Attribute.Relation<'manyToOne', 'api::producto.producto'>
+    publishedAt: Schema.Attribute.DateTime
+    Texto: Schema.Attribute.Text &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 2200
+      }>
+    updatedAt: Schema.Attribute.DateTime
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> & Schema.Attribute.Private
+    Url: Schema.Attribute.String
+    Video: Schema.Attribute.Media<'videos'> & Schema.Attribute.Required
   }
 }
 
@@ -1140,6 +1192,7 @@ declare module '@strapi/strapi' {
       'admin::user': AdminUser
       'api::global.global': ApiGlobalGlobal
       'api::producto.producto': ApiProductoProducto
+      'api::reel.reel': ApiReelReel
       'plugin::content-releases.release': PluginContentReleasesRelease
       'plugin::content-releases.release-action': PluginContentReleasesReleaseAction
       'plugin::i18n.locale': PluginI18NLocale

@@ -172,8 +172,19 @@ export interface ComponentesMetadatos {
 export interface ComponentesCarruselDeBanner {
   id: number
   Imagen: StrapiMedia
-  Alt: string
+  ImagenMovil: StrapiMedia | null
+  Titulo: string | null
+  Texto: string | null
+  TextoBoton: string | null
   Enlace: ComponentesEnlace | null
+}
+
+export interface ComponentesRedSocial {
+  id: number
+  Red: 'Instagram' | 'TikTok'
+  Usuario: string
+  Nombre: string | null
+  Bio: string | null
 }
 
 // ─── Response wrappers
@@ -204,6 +215,7 @@ export interface Global {
   CarruselBanner: ComponentesCarruselDeBanner[] | null
   Marca: ComponentesMarca | null
   Metadatos: ComponentesMetadatos | null
+  RedesSociales: ComponentesRedSocial[] | null
   createdAt: string
   updatedAt: string
   publishedAt: string | null
@@ -251,6 +263,22 @@ export interface Producto {
   VariantesLargo: CatalogoVarianteLargo[] | null
   VariantesManilla: CatalogoVarianteManilla[] | null
   VariantesTalla: CatalogoVarianteTalla[] | null
+  Video: StrapiMedia | null
+  createdAt: string
+  updatedAt: string
+  publishedAt: string | null
+}
+
+// api::reel.reel
+export interface Reel {
+  id: number
+  documentId: string
+  Orden: number | null
+  Portada: StrapiMedia | null
+  Producto: Producto | null
+  Texto: string | null
+  Url: string | null
+  Video: StrapiMedia | null
   createdAt: string
   updatedAt: string
   publishedAt: string | null

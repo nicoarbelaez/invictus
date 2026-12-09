@@ -56,6 +56,17 @@
       "component": "componentes.carrusel-de-banner",
       "repeatable": true,
       "max": 8
+    },
+    "RedesSociales": {
+      "type": "component",
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      },
+      "component": "componentes.red-social",
+      "repeatable": true,
+      "max": 2
     }
   }
 }

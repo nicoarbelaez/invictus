@@ -60,6 +60,13 @@
       ],
       "required": true
     },
+    "Video": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "videos"
+      ]
+    },
     "Precio": {
       "type": "biginteger",
       "required": true,

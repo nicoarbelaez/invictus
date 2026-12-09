@@ -1,0 +1,29 @@
+{
+  "collectionName": "components_componentes_red_socials",
+  "info": {
+    "displayName": "Red social",
+    "icon": "user",
+    "description": "Perfil social que se muestra en el sitio. Sin cifras de seguidores."
+  },
+  "options": {},
+  "attributes": {
+    "Red": {
+      "type": "enumeration",
+      "enum": ["Instagram", "TikTok"],
+      "required": true
+    },
+    "Usuario": {
+      "type": "string",
+      "required": true,
+      "regex": "^[A-Za-z0-9._]{1,30}$"
+    },
+    "Nombre": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "Bio": {
+      "type": "text",
+      "maxLength": 150
+    }
+  }
+}

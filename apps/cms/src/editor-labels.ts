@@ -9,6 +9,7 @@ const IMAGE_ORDER =
 
 const PRODUCT: Labels = {
   Tipo: ['Tipo de producto', 'Elígelo primero: define los campos que aparecen'],
+  Video: ['Video', 'Opcional. Se muestra en la galería del producto'],
   Nombre: ['Nombre'],
   Slug: ['Slug (enlace)', 'Se genera solo; cambiarlo rompe enlaces'],
   Descripcion: ['Descripción'],
@@ -56,6 +57,38 @@ const STONE: Labels = {
   Cantidad: ['Cantidad'],
 }
 
+const REEL: Labels = {
+  Video: ['Video', 'Archivo de video del reel'],
+  Portada: ['Portada', 'Imagen que se ve antes de reproducir el video'],
+  Texto: ['Texto', 'Opcional. Descripción o pie del reel'],
+  Url: ['Enlace', 'Opcional. Publicación original (https://…)'],
+  Orden: ['Orden', 'Los números menores aparecen primero'],
+  Producto: ['Producto', 'Opcional. Producto relacionado con el reel'],
+}
+
+const BANNER: Labels = {
+  Imagen: ['Imagen (escritorio)', 'Horizontal 16:9, mín. 1920 px de ancho. También acepta video (mp4, sin sonido, se reproduce solo)'],
+  ImagenMovil: [
+    'Imagen (móvil)',
+    'Opcional. Vertical 4:5, mín. 1080 px, o video mp4 (sin sonido, se reproduce solo). Si falta se recorta la de escritorio',
+  ],
+  Titulo: ['Título'],
+  Texto: ['Texto'],
+  TextoBoton: ['Texto del botón', "Vacío = 'Ver más'"],
+  Enlace: ['Enlace'],
+}
+
+const SOCIAL: Labels = {
+  Red: ['Red'],
+  Usuario: ['Usuario', 'Sin @. Ej: invictusjoyas'],
+  Nombre: ['Nombre del perfil'],
+  Bio: ['Biografía corta', 'Máx. 150 caracteres'],
+}
+
+const GLOBAL: Labels = {
+  RedesSociales: ['Redes sociales'],
+}
+
 const VARIANT: Labels = {
   Nombre: ['Nombre', 'Opcional: si lo dejas vacío se usa la medida'],
   Referencia: ['Referencia', 'Opcional. No puede repetirse en el mismo producto'],
@@ -88,6 +121,8 @@ const COMPONENTS: Record<string, { labels: Labels; mainField: string }> = {
   'catalogo.variante-diametro': { labels: VARIANT, mainField: 'DiametroMm' },
   'catalogo.variante-alto': { labels: VARIANT, mainField: 'AltoMm' },
   'catalogo.variante-opcion': { labels: OPTION, mainField: 'Nombre' },
+  'componentes.carrusel-de-banner': { labels: BANNER, mainField: 'Titulo' },
+  'componentes.red-social': { labels: SOCIAL, mainField: 'Usuario' },
 }
 
 /** Rewrites only the label/description of each known field, keeping the rest of the config. */
@@ -120,6 +155,8 @@ export async function applyEditorLabels(strapi: Core.Strapi): Promise<void> {
   const components = contentManager.service('components')
 
   await relabel(contentTypes, contentTypes.findContentType('api::producto.producto'), PRODUCT)
+  await relabel(contentTypes, contentTypes.findContentType('api::reel.reel'), REEL)
+  await relabel(contentTypes, contentTypes.findContentType('api::global.global'), GLOBAL)
 
   for (const [uid, { labels, mainField }] of Object.entries(COMPONENTS)) {
     await relabel(components, components.findComponent(uid), labels, mainField)

@@ -328,13 +328,26 @@ export interface CatalogoVarianteTalla extends Struct.ComponentSchema {
 export interface ComponentesCarruselDeBanner extends Struct.ComponentSchema {
   collectionName: 'components_componentes_carrusel_de_banners'
   info: {
-    description: 'Slide del banner. Alt viene de Imagen.alternativeText en Media Library. Orden = drag-and-drop.'
+    description: 'Slide del banner. El texto alternativo viene de Imagen.alternativeText en Media Library. Orden = drag-and-drop.'
     displayName: 'Carrusel de Banner'
     icon: 'slideshow'
   }
   attributes: {
     Enlace: Schema.Attribute.Component<'componentes.enlace', false>
-    Imagen: Schema.Attribute.Media<'images'> & Schema.Attribute.Required
+    Imagen: Schema.Attribute.Media<'images' | 'videos'> & Schema.Attribute.Required
+    ImagenMovil: Schema.Attribute.Media<'images' | 'videos'>
+    Texto: Schema.Attribute.Text &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 160
+      }>
+    TextoBoton: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 30
+      }>
+    Titulo: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 60
+      }>
   }
 }
 
@@ -395,6 +408,27 @@ export interface ComponentesMetadatos extends Struct.ComponentSchema {
   }
 }
 
+export interface ComponentesRedSocial extends Struct.ComponentSchema {
+  collectionName: 'components_componentes_red_socials'
+  info: {
+    description: 'Perfil social que se muestra en el sitio. Sin cifras de seguidores.'
+    displayName: 'Red social'
+    icon: 'user'
+  }
+  attributes: {
+    Bio: Schema.Attribute.Text &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 150
+      }>
+    Nombre: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 40
+      }>
+    Red: Schema.Attribute.Enumeration<['Instagram', 'TikTok']> & Schema.Attribute.Required
+    Usuario: Schema.Attribute.String & Schema.Attribute.Required
+  }
+}
+
 declare module '@strapi/strapi' {
   export namespace Public {
     export interface ComponentSchemas {
@@ -409,6 +443,7 @@ declare module '@strapi/strapi' {
       'componentes.enlace': ComponentesEnlace
       'componentes.marca': ComponentesMarca
       'componentes.metadatos': ComponentesMetadatos
+      'componentes.red-social': ComponentesRedSocial
     }
   }
 }

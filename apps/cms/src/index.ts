@@ -78,12 +78,15 @@ async function migrateGlobalFromEnToEs(strapi: Core.Strapi): Promise<void> {
 }
 
 /**
- * Permissions stored before the catalog rebuild list fields that no longer exist, so Editor and
- * Author cannot edit the new ones. Stale = a field-level product permission without `Tipo`: it gets
- * every current field, as on a fresh install. Runs before Strapi's own permission cleanup.
+ * Permissions stored before a schema change list fields that no longer exist, so Editor and Author
+ * cannot edit the new ones. Stale = a field-level permission on `uid` without the `marker` field: it
+ * gets every current field, as on a fresh install. Runs before Strapi's own permission cleanup.
  */
-async function repairStaleProductPermissions(strapi: Core.Strapi): Promise<void> {
-  const uid = 'api::producto.producto'
+async function repairStalePermissions(
+  strapi: Core.Strapi,
+  uid: 'api::producto.producto' | 'api::global.global',
+  marker: string
+): Promise<void> {
   const query = strapi.db.query('admin::permission')
   const { actionProvider } = strapi.service('admin::permission')
   const fields: string[] = strapi
@@ -98,16 +101,82 @@ async function repairStaleProductPermissions(strapi: Core.Strapi): Promise<void>
   let repaired = 0
   for (const { id, action, properties } of permissions) {
     if (!(await actionProvider.appliesToProperty('fields', action, uid))) continue
-    if (!Array.isArray(properties?.fields) || properties.fields.includes('Tipo')) continue
+    if (!Array.isArray(properties?.fields) || properties.fields.includes(marker)) continue
     await query.update({ where: { id }, data: { properties: { ...properties, fields } } })
     repaired++
   }
 
-  if (repaired > 0) strapi.log.info(`[permissions] Repaired ${repaired} stale product permission(s)`)
+  if (repaired > 0) strapi.log.info(`[permissions] Repaired ${repaired} stale ${uid} permission(s)`)
+}
+
+/** Editor gets read/update/publish on Global when it has none (Strapi grants nothing by default). */
+async function ensureEditorGlobalPermissions(strapi: Core.Strapi): Promise<void> {
+  const uid = 'api::global.global'
+  const query = strapi.db.query('admin::permission')
+  const { actionProvider } = strapi.service('admin::permission')
+  const fields: string[] = strapi
+    .service('admin::content-type')
+    .getNestedFields(strapi.contentTypes[uid], { components: strapi.components })
+  const role = await strapi.db.query('admin::role').findOne({ where: { code: 'strapi-editor' } })
+  if (!role) return
+
+  // Global is localized: Strapi purges permissions on localized types that lack `locales` at boot.
+  const locales: string[] = (await strapi.plugin('i18n').service('locales').find()).map(
+    (l: { code: string }) => l.code,
+  )
+
+  let created = 0
+  for (const verb of ['read', 'update', 'publish']) {
+    const action = `plugin::content-manager.explorer.${verb}`
+    if (await query.findOne({ where: { action, subject: uid, role: role.id } })) continue
+    const properties: Record<string, string[]> = {}
+    if (await actionProvider.appliesToProperty('fields', action, uid)) properties.fields = fields
+    if (await actionProvider.appliesToProperty('locales', action, uid)) properties.locales = locales
+    await query.create({ data: { action, subject: uid, properties, conditions: [], role: role.id } })
+    created++
+  }
+
+  if (created > 0) strapi.log.info(`[permissions] Granted ${created} global permission(s) to Editor`)
+}
+
+/**
+ * Strapi grants Editor and Author nothing on a new content type, so give them create/read/update/
+ * delete/publish on reels. Idempotent: only missing action+role pairs are created.
+ */
+async function ensureReelPermissions(strapi: Core.Strapi): Promise<void> {
+  const uid = 'api::reel.reel'
+  const query = strapi.db.query('admin::permission')
+  const { actionProvider } = strapi.service('admin::permission')
+  const fields: string[] = strapi
+    .service('admin::content-type')
+    .getNestedFields(strapi.contentTypes[uid], { components: strapi.components })
+  const roles = await strapi.db
+    .query('admin::role')
+    .findMany({ where: { code: { $in: ['strapi-editor', 'strapi-author'] } } })
+
+  let created = 0
+  for (const role of roles) {
+    for (const verb of ['create', 'read', 'update', 'delete', 'publish']) {
+      const action = `plugin::content-manager.explorer.${verb}`
+      const existing = await query.findOne({ where: { action, subject: uid, role: role.id } })
+      if (existing) continue
+      const properties = (await actionProvider.appliesToProperty('fields', action, uid)) ? { fields } : {}
+      // Mirrors Strapi's defaults: Author only touches entries it created.
+      const conditions = role.code === 'strapi-author' && verb !== 'create' ? ['admin::is-creator'] : []
+      await query.create({ data: { action, subject: uid, properties, conditions, role: role.id } })
+      created++
+    }
+  }
+
+  if (created > 0) strapi.log.info(`[permissions] Granted ${created} reel permission(s) to Editor/Author`)
 }
 
 // Publishing, unpublishing or deleting one of these triggers a redeploy
-const REDEPLOY_TRIGGER_MODELS: string[] = ['api::producto.producto', 'api::global.global']
+const REDEPLOY_TRIGGER_MODELS: string[] = [
+  'api::producto.producto',
+  'api::reel.reel',
+  'api::global.global',
+]
 
 // ── Deploy providers
 
@@ -239,6 +308,9 @@ export default {
     await ensureContentLocales(strapi)
     await migrateGlobalFromEnToEs(strapi)
     await applyEditorLabels(strapi)
-    await repairStaleProductPermissions(strapi)
+    await repairStalePermissions(strapi, 'api::producto.producto', 'Tipo')
+    await repairStalePermissions(strapi, 'api::global.global', 'RedesSociales.Usuario')
+    await ensureEditorGlobalPermissions(strapi)
+    await ensureReelPermissions(strapi)
   },
 }
