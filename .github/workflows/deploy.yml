@@ -22,8 +22,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
+      # Placeholders for `astro sync` and `astro check`: this job never reads a CMS.
       CMS_URL: http://localhost:1337
       CMS_TOKEN: ci
+      SITE_URL: https://ci.example.test
     outputs:
       web: ${{ steps.changed.outputs.web }}
       cms: ${{ steps.changed.outputs.cms }}
@@ -69,7 +71,8 @@ jobs:
           pnpm --filter ecommerce exec astro sync
           pnpm --filter ecommerce check
           pnpm --filter ecommerce test
-          pnpm --filter ecommerce build
+          # No `astro build` here: the storefront has no mock mode, so a build needs the live CMS.
+          # The real build runs in the Dokploy image build on deploy (a failed build keeps the old site).
 
       - name: CMS
         if: steps.changed.outputs.cms == 'true'
