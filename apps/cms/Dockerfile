@@ -25,6 +25,10 @@ RUN --mount=type=cache,target=/root/.npm \
   npm config set fetch-retry-maxtimeout 600000 -g \
   && if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
+# No lockfile here, so npm resolves the tree at build time: fail the build if it mixes Strapi versions.
+COPY scripts/check-strapi-versions.cjs ./scripts/check-strapi-versions.cjs
+RUN node scripts/check-strapi-versions.cjs node_modules
+
 COPY tsconfig.json ./
 COPY types ./types
 COPY src ./src
