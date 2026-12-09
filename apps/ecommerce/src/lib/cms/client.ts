@@ -1,7 +1,7 @@
 import qs from 'qs'
 import { CMS_URL, CMS_TOKEN } from 'astro:env/server'
 import { CMS_LOCALE } from '@/config/site'
-import type { StrapiListResponse, StrapiSingleResponse, Producto, Global } from '@/lib/cms'
+import type { StrapiListResponse, StrapiSingleResponse, Producto, Reel, Global } from '@/lib/cms'
 import { StrapiError, StrapiConnectionError, isStrapiError, isStrapiErrorOf } from './errors'
 
 export { StrapiError, StrapiConnectionError, isStrapiError, isStrapiErrorOf }
@@ -132,6 +132,7 @@ class SingleType<T> {
 
 export const cms = {
   productos: new Collection<Producto>('productos'),
+  reels: new Collection<Reel>('reels'),
   // Single types use singular API ID: GET /api/global (not /api/globals).
   // https://docs.strapi.io/cms/api/rest#endpoints
   global: new SingleType<Global>('global'),

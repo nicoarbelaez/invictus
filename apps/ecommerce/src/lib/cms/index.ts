@@ -14,4 +14,5 @@ export type {
   StrapiSingleResponse,
   Global,
   Producto,
+  Reel,
 } from './strapi.generated'
