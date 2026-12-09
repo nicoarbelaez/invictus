@@ -1,16 +1,10 @@
-import { CMS_MOCK } from 'astro:env/server'
 import { cms } from '@/lib/cms/client'
 import { isStrapiError } from '@/lib/cms/errors'
 import { oncePerBuild } from '@/lib/cms/once-per-build'
+import { mapAnnouncement } from '@/lib/cms/announcement'
+import { mapBannerSlides, type BannerSlide } from '@/lib/cms/banner-slides'
+import { mapSocialProfiles, type SocialProfile } from '@/lib/cms/social-profiles'
 import type { Global } from '@/lib/cms/strapi.generated'
-
-export type BannerSlide = {
-  src: string
-  /** From Media Library `alternativeText` (empty = decorative). */
-  alt: string
-  href: string | null
-  openInNewTab: boolean
-}
 
 export type SiteSettings = {
   /** TituloCorto — brand / og:site_name / schema name */
@@ -25,7 +19,28 @@ export type SiteSettings = {
   isotipoUrl: string | null
   /** Global.CarruselBanner slides with a resolvable image URL */
   bannerSlides: BannerSlide[]
+  /** Global.RedesSociales: Instagram then TikTok */
+  socialProfiles: SocialProfile[]
+  /** Global.AnnouncementBar; '' = intentionally empty, hide the bar */
+  announcement: string
 }
+
+const FALLBACK_PROFILES: SocialProfile[] = [
+  {
+    network: 'instagram',
+    username: 'invictusjoyas',
+    name: 'Invictus Joyería',
+    bio: 'Joyería y relojería. Oro nacional 18K y oro italiano ley 750, garantizados.',
+    url: 'https://www.instagram.com/invictusjoyas/',
+  },
+  {
+    network: 'tiktok',
+    username: 'invictusjoyas',
+    name: 'Invictus Joyas',
+    bio: 'Oro 18K. Cali, Colombia. Garantía para toda la vida.',
+    url: 'https://www.tiktok.com/@invictusjoyas',
+  },
+]
 
 const FALLBACK: SiteSettings = {
   siteName: 'Invictus Joyas',
@@ -35,6 +50,9 @@ const FALLBACK: SiteSettings = {
   logoUrl: 'https://res.cloudinary.com/dv8ipi5yp/image/upload/f_auto,q_auto/logo_xiedet.png',
   isotipoUrl: null,
   bannerSlides: [],
+  socialProfiles: FALLBACK_PROFILES,
+  // Only used when the CMS is unreachable; an empty CMS field hides the bar instead.
+  announcement: 'Envíos a todo Colombia y al exterior',
 }
 
 const GLOBAL_POPULATE = {
@@ -48,26 +66,12 @@ const GLOBAL_POPULATE = {
   CarruselBanner: {
     populate: {
       Imagen: { fields: ['url', 'alternativeText', 'width', 'height'] },
+      ImagenMovil: { fields: ['url'] },
       Enlace: true,
     },
   },
+  RedesSociales: true,
 } as const
-
-function mapBannerSlides(entity: Global): BannerSlide[] {
-  const slides = entity.CarruselBanner ?? []
-  return slides.flatMap((slide) => {
-    const src = slide.Imagen?.url?.trim()
-    if (!src) return []
-    return [
-      {
-        src,
-        alt: slide.Imagen.alternativeText?.trim() || '',
-        href: slide.Enlace?.Url?.trim() || null,
-        openInNewTab: slide.Enlace?.AbrirEnNuevaPestana ?? false,
-      },
-    ]
-  })
-}
 
 function mapGlobal(entity: Global): SiteSettings {
   const meta = entity.Metadatos
@@ -80,6 +84,8 @@ function mapGlobal(entity: Global): SiteSettings {
     logoUrl: marca?.Imagotipo?.url || FALLBACK.logoUrl,
     isotipoUrl: marca?.Isotipo?.url ?? null,
     bannerSlides: mapBannerSlides(entity),
+    socialProfiles: mapSocialProfiles(entity.RedesSociales),
+    announcement: mapAnnouncement(entity),
   }
 }
 
@@ -101,6 +107,8 @@ async function fetchSiteSettings(): Promise<SiteSettings> {
 
 /** Branding + SEO + banner from Global. Build-time only; see `oncePerBuild`. */
 export function getSiteSettings(): Promise<SiteSettings> {
-  if (CMS_MOCK) return Promise.resolve(FALLBACK)
   return oncePerBuild('site-settings', fetchSiteSettings)
 }
+
+export { mapBannerSlides }
+export type { BannerSlide }

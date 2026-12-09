@@ -1,0 +1,58 @@
+{
+  "collectionName": "components_catalogo_variante_tallas",
+  "info": {
+    "displayName": "Variante por talla",
+    "icon": "shoppingCart"
+  },
+  "options": {},
+  "attributes": {
+    "Talla": {
+      "type": "decimal",
+      "min": 3,
+      "required": true,
+      "max": 14
+    },
+    "DiametroInternoMm": {
+      "type": "decimal",
+      "min": 0
+    },
+    "Nombre": {
+      "type": "string"
+    },
+    "Referencia": {
+      "type": "string"
+    },
+    "Precio": {
+      "type": "biginteger",
+      "min": "1"
+    },
+    "Stock": {
+      "type": "integer",
+      "min": 0
+    },
+    "Activa": {
+      "type": "boolean",
+      "default": true
+    },
+    "PesoGramos": {
+      "type": "decimal",
+      "min": 0
+    },
+    "ColorMetal": {
+      "type": "enumeration",
+      "enum": [
+        "Amarillo",
+        "Blanco",
+        "Rosa"
+      ]
+    },
+    "Imagenes": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": [
+        "images",
+        "videos"
+      ]
+    }
+  }
+}

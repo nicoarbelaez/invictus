@@ -31,7 +31,11 @@ export function applyCatalogFilters(products: Product[], filters: CatalogFilters
   const range = PRICE_RANGES.find((r) => r.value === filters.price)
 
   const result = products.filter((p) => {
-    if (filters.colors.length && (!p.metal || !filters.colors.includes(p.metal.color))) return false
+    if (
+      filters.colors.length &&
+      (!p.metal || !p.metal.color || !filters.colors.includes(p.metal.color))
+    )
+      return false
     if (range) {
       const price = computeFinalPrice(p)
       if (price < range.min || price >= range.max) return false
@@ -48,4 +52,31 @@ export function applyCatalogFilters(products: Product[], filters: CatalogFilters
     result.sort((a, b) => Number(!!b.trust?.newArrival) - Number(!!a.trust?.newArrival))
 
   return result
+}
+
+/** "You might also like" for a category page: other categories only, featured first (stable). */
+export function suggestFromOtherCategories(
+  products: Product[],
+  category: string,
+  n = 4
+): Product[] {
+  const others = products.filter((p) => p.category !== category)
+  return [
+    ...others.filter((p) => p.trust?.featured),
+    ...others.filter((p) => !p.trust?.featured),
+  ].slice(0, n)
+}
+
+/** The pieces of one category, in the order they come (the repository sorts by name). */
+export function productsForCategory(products: Product[], category: string): Product[] {
+  return products.filter((p) => p.category === category)
+}
+
+/** "Related" on a product page: same category first, then the rest, so the slots always fill. */
+export function relatedProducts(products: Product[], product: Product, n = 4): Product[] {
+  const others = products.filter((p) => p.id !== product.id)
+  return [
+    ...others.filter((p) => p.category === product.category),
+    ...others.filter((p) => p.category !== product.category),
+  ].slice(0, n)
 }

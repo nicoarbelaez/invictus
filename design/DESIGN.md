@@ -1,6 +1,6 @@
 # DESIGN.md — Invictus
 
-Sistema de diseño del storefront (`apps/ecommerce`). Fuente de verdad para cualquier agente o persona que construya UI. Cada decisión cita la entrevista (E#) o una referencia de `design/references/SYNTHESIS.md` (N = Napoleone, EG = Essential Gold, VIP = VIP Joyería 18K).
+Sistema de diseño del storefront (`apps/ecommerce`). Fuente de verdad para cualquier agente o persona que construya UI. Cada decisión cita la entrevista (E#) o una referencia de `design/references/SYNTHESIS.md` (N = Napoleone, EG = Essential Gold, VIP = VIP Joyería 18K, PR = Platería Ramírez).
 
 ## 1. Contexto (entrevista 2026-12-02)
 
@@ -68,14 +68,14 @@ Mínimo absoluto: 12 px (nunca el menú de 12 px en mayúsculas de VIP).
 
 1. **Barra de anuncio** (36 px): un solo mensaje estático, "Envíos a todo Colombia y al exterior" (E5, VIP sin el carrusel).
 2. **Header** (72 px, fondo marfil, borde inferior `--border`): logo a la izquierda; nav: Anillos, Cadenas, Aretes, Pulseras, Dijes; a la derecha: "Compramos tu oro" (enlace de texto), búsqueda, favoritos, carrito con contador. Sticky al subir el scroll. Móvil: menú hamburguesa, logo centrado, carrito.
-3. **Hero:** dos columnas (texto 5/12, foto 7/12). Título display, una línea de apoyo, **un** CTA "Ver colección". Móvil: foto arriba, texto debajo, CTA a todo el ancho.
-4. **Categorías:** mosaico de 5 categorías con foto y nombre sobre la imagen con degradado inferior sutil (VIP). Desktop 3+2, móvil carrusel horizontal con scroll-snap.
+3. **Hero:** dos columnas (texto 5/12, foto 7/12). Título display, una línea de apoyo, **un** CTA "Ver colección". Móvil (2026-12-09, feedback del usuario: el alto variaba según la imagen y dejaba un vacío enorme): alto fijo `aspect-4/5` (máx. 85svh) para todos los slides, el texto va SOBRE la foto con scrim inferior (título, texto, CTA pill marfil sin ancho completo), puntos siempre abajo al centro bajo el CTA. El slide acepta imagen o video (mp4 en bucle, sin sonido, sin controles; con movimiento reducido solo se ve el póster).
+4. **Categorías (bento compacto, 2026-12-09):** ver §5 "Bento de categorías". 1 tile grande + 8 pequeños (las 9 categorías, Baymard) y enlace a `/catalogo`. Reemplaza la fila de 7 tarjetas (el usuario la vio "muy simple"; VIP muestra 14 fotos en 3 columnas ≈ 4 viewports, anti-patrón; PR resuelve muchas categorías en dos niveles).
 5. **Destacados:** 4 productos (N, VIP) + enlace "Ver todo".
 6. **Oro 18K certificado:** bloque explicativo en dos columnas: qué significa 18K (75 % oro), certificado y garantía por pieza (E5, VIP). Íconos en dorado.
 7. **Reseñas:** 3 reseñas reales con nombre y fuente (E5). Sin estrellas inventadas ni promedios sin fuente.
 8. **Compramos tu oro:** banda con fondo `--foreground`, texto claro, un CTA "Cotizar por WhatsApp" (E2).
-9. **Envíos:** 3 columnas (Cali, nacional, internacional) con tiempo estimado (datos mock hasta confirmar).
-10. **Footer:** WhatsApp, horario de atención, categorías, legales (EG). Sin sección de tienda física.
+9. **Envíos (franja, 2026-12-09):** franja compacta de 3 ítems (Cali, nacional, internacional) con tiempo estimado, **sin h2 visible** (h2 `sr-only` "Envíos"), fondo `--surface` con `border-y`, `py-10 md:py-12`. Patrón de franja de beneficios de VIP justo antes del footer. Datos mock hasta confirmar.
+10. **Footer (2026-12-09):** fondo `--muted` (`#EFE8DC`, tono arena) distinto del marfil de la página y del blanco de la franja de Envíos: la separación es el cambio de tono (PR) más `border-t`. Ver §5 "Footer". Sin sección de tienda física ni medios de pago (no hay pago en línea).
 
 ## 5. Componentes
 
@@ -95,6 +95,29 @@ Mínimo absoluto: 12 px (nunca el menú de 12 px en mayúsculas de VIP).
 - Debajo: acordeón "Especificaciones", "Cuidados", "Envíos y garantía" (N), luego "También te puede gustar" (4 productos).
 - Móvil: barra fija inferior con precio + "Añadir al carrito" (VIP).
 - Desktop: cuando el bloque de compra queda menos de 50 % visible al hacer scroll, aparece una tarjeta fija arriba a la derecha (miniatura, título, precio final y "+"); el "+" despliega variantes, "Añadir al carrito" y favorito. Se oculta al volver el bloque a la vista. Una sola transición de 200 ms; sin animación con `prefers-reduced-motion`.
+
+### Bento de categorías
+- **Por qué (2026-12-09):** Baymard (investigación de navegación de e-commerce) recomienda mostrar todas las categorías de primer nivel en la home y ofrecer un "Ver todo"; ocultar Broches y Otros detrás de un texto las hacía casi invisibles. Decisión del usuario: las 9 categorías (7 principales + Broches + Otros) como tiles del bento, más la página `/catalogo`.
+- **Desktop `lg+`:** `grid grid-cols-4 grid-rows-3 gap-4` dentro de `max-w-7xl`. Cadenas (elegida por slug, no por orden) es grande: `col-span-2 row-span-2`; los 8 restantes `aspect-square` (~296 px) llenan exactamente las 12 celdas, sin huecos. Altura del bloque con título ≈ 1050 px a 1440 (más de un viewport; aceptado a cambio de mostrar todo).
+- **Tablet `md`:** `grid-cols-4`; grande `col-span-4 aspect-[21/9]`; 8 pequeños `aspect-square` (2 filas de 4, sin huecos).
+- **Móvil:** `grid grid-cols-2 gap-3`; grande `col-span-2 aspect-[16/10]`; 8 pequeños `aspect-square` (4 filas). Sin carrusel.
+- **Etiqueta:** dentro del tile, abajo a la izquierda, sobre una placa sólida `bg-background` (`px-3 py-1.5`, radio 0) con nombre en `font-heading text-lg` (grande: `text-2xl`). **Nunca texto directo sobre la foto**. Sin "Conoce más" ni descripción.
+- **Sin foto (Broches, Otros):** imagen mock de reserva hasta que el CMS tenga imagen.
+- **Ver todo:** debajo del bento, a la derecha, enlace `text-sm` "Ver todas las joyas" a `/catalogo`. También en Destacados ("Ver todo"), en el nav y en la columna Tienda del footer.
+- Hover: zoom 1.03 de la imagen (250 ms) y subrayado dorado de la etiqueta; `motion-reduce` sin zoom. Foco visible en el tile.
+- Fondo de imagen `--surface`; `object-cover`; `sizes` grande `(min-width:1024px) 50vw, 100vw`, pequeños `(min-width:1024px) 25vw, 50vw`.
+
+### Catálogo (`/catalogo`)
+- Página estática (SSG): migas Inicio / Catálogo, h1 "Todas las joyas" + conteo, fila de chips con las 9 categorías (enlaces a `/category/{slug}`; "Todas" activo) y el mismo listado que la página de categoría (`CategoryCatalog`, `client:visible`) con todos los productos.
+- Nav desktop: 7 principales + "Ver todo" (mantiene una sola línea a 1024 px); Broches y Otros se alcanzan desde `/catalogo` y el footer. Menú móvil: las 9 + "Ver todo".
+
+### Footer
+- Fondo `bg-muted` + `border-t`; texto `--foreground`, secundarios `--muted-foreground` (4,8:1 sobre arena, AA).
+- Desktop `md:grid-cols-12`, en este orden: **Marca** (`col-span-4`: nombre en `font-heading text-2xl`, una línea de descripción, fila de redes) · **Tienda** (`col-span-2`: categorías principales + "Compramos tu oro" + "Ver todo") · **Ayuda** (`col-span-3`: horario, WhatsApp con número, "Envíos, cambios y garantía") · **Legales** (`col-span-3`: términos, privacidad).
+- **Redes:** de `site.socialProfiles` (CMS `Global.RedesSociales`), íconos oficiales con `social-glyph.astro` a 28 px dentro de un enlace de 44×44 px, `aria-label="Invictus en Instagram"` / `"… en TikTok"`, `target="_blank" rel="noopener noreferrer"`. Nunca recolorear los íconos oficiales (PR los usa a color).
+- Móvil: Marca a todo el ancho; Tienda | Ayuda en 2 columnas; Legales a todo el ancho.
+- Barra inferior con `border-t`: © y crédito, `text-xs`.
+- Sin boletín (no hay herramienta de email; PR lo tiene, se pospone) ni sellos de pago.
 
 ### Carrito
 - Reutiliza el carrito existente. CTA único "Finalizar pedido por WhatsApp"; el mensaje lista pieza, variante, precio, URL y total.
@@ -163,6 +186,8 @@ Reglas:
 - Verificar cada cambio de token o variante en las páginas reales (inicio, categoría, ficha, carrito), desktop y móvil.
 
 ## Log
+
+- 2026-12-09 — Referencia nueva Platería Ramírez (PR). Categorías: bento compacto 1+6 + secundarias en enlaces. Envíos pasa a franja blanca sin h2 visible; footer arena (`--muted`) con redes oficiales. Causa del "continuo": Envíos y footer compartían `bg-background` y solo los separaba un borde `#E4DDD0` casi invisible.
 
 - 2026-12-02 — E6: serif aprobada para títulos (Newsreader). Pedido: sistema de componentes tipo shadcn/ReUI modificable, con diseño propio. Tokens y `Button` re-tematizados.
 - 2026-12-02 — Entrevista E1–E5 y síntesis de referencias (`design/references/SYNTHESIS.md`). Documento inicial.

@@ -1,0 +1,18 @@
+---
+interface Props {
+  network: 'instagram' | 'tiktok'
+  /** Rendered pixel size (the official icons are never recolored or redrawn). */
+  size?: number
+  class?: string
+}
+const { network, size = 16, class: className } = Astro.props
+---
+
+<img
+  src={`/brand/${network}-icon-48.png`}
+  srcset={`/brand/${network}-icon-48.png 1x, /brand/${network}-icon-96.png 2x`}
+  width={size}
+  height={size}
+  alt=""
+  class={className}
+/>

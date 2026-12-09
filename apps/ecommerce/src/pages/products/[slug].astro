@@ -9,23 +9,26 @@ import {
   BreadcrumbPage,
 } from '@/components/ui/breadcrumb'
 import { ProductList } from '@/components/share/ProductList'
-import { ProductPageView } from '@/features/product/components/ProductPageView'
+import { ProductPageView } from '@/features/product/components/product-page-view'
+import { relatedProducts } from '@/features/product/components/catalog'
 import { productRepository } from '@/features/product/repository'
+import { oncePerBuild } from '@/lib/cms/once-per-build'
 
+// The product list is only needed here to build one `params` entry per slug. The data itself is
+// loaded below, because `astro dev` caches getStaticPaths props (see static-paths.guard.test.ts).
 export async function getStaticPaths() {
   const products = await productRepository.getProducts()
-  return products.map((product) => {
-    const others = products.filter((p) => p.id !== product.id)
-    // Same category first, then the rest of the catalog to always fill 4 slots.
-    const related = [
-      ...others.filter((p) => p.category === product.category),
-      ...others.filter((p) => p.category !== product.category),
-    ].slice(0, 4)
-    return { params: { slug: product.slug }, props: { product, related } }
-  })
+  return products.map((product) => ({
+    params: { slug: product.slug },
+    props: { slug: product.slug },
+  }))
 }
 
-const { product, related } = Astro.props
+const { slug } = Astro.props
+const all = await oncePerBuild('products', () => productRepository.getProducts())
+const product = all.find((p) => p.slug === slug)
+if (!product) return Astro.rewrite('/404')
+const related = relatedProducts(all, product)
 const categoryLabel = product.categoryLabel ?? null
 const categoryHref = product.category ? `/category/${product.category}` : null
 ---

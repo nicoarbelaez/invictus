@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils'
+import { cldImage } from '@/lib/media'
 import { AspectRatio } from '@/components/ui/aspect-ratio'
 
 interface ProductThumbnailProps {
@@ -27,7 +28,13 @@ export function ProductThumbnail({
   return (
     <div className={cn('shrink-0 overflow-hidden rounded-lg border', sizeMap[size], className)}>
       <AspectRatio ratio={ratio}>
-        <img src={src} alt={alt} className="size-full object-cover" />
+        <img
+          src={cldImage(src, 200)}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          className="size-full object-cover"
+        />
       </AspectRatio>
     </div>
   )

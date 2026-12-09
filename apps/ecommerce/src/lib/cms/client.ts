@@ -1,13 +1,7 @@
 import qs from 'qs'
 import { CMS_URL, CMS_TOKEN } from 'astro:env/server'
 import { CMS_LOCALE } from '@/config/site'
-import type {
-  StrapiListResponse,
-  StrapiSingleResponse,
-  Producto,
-  Categoria,
-  Global,
-} from '@/lib/cms'
+import type { StrapiListResponse, StrapiSingleResponse, Producto, Reel, Global } from '@/lib/cms'
 import { StrapiError, StrapiConnectionError, isStrapiError, isStrapiErrorOf } from './errors'
 
 export { StrapiError, StrapiConnectionError, isStrapiError, isStrapiErrorOf }
@@ -64,8 +58,9 @@ async function strapiRequest<T>(path: string, params?: QueryParams): Promise<T> 
   clearTimeout(timer)
 
   const contentType = response.headers.get('content-type') ?? ''
+  // Local uploads (development) come as relative URLs; Cloudinary ones are already absolute.
   const body = contentType.includes('application/json')
-    ? await response.json()
+    ? JSON.parse((await response.text()).replaceAll('"/uploads/', `"${baseUrl}/uploads/`))
     : await response.text()
 
   if (!response.ok) {
@@ -137,7 +132,7 @@ class SingleType<T> {
 
 export const cms = {
   productos: new Collection<Producto>('productos'),
-  categorias: new Collection<Categoria>('categorias'),
+  reels: new Collection<Reel>('reels'),
   // Single types use singular API ID: GET /api/global (not /api/globals).
   // https://docs.strapi.io/cms/api/rest#endpoints
   global: new SingleType<Global>('global'),

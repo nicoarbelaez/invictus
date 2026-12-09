@@ -14,6 +14,7 @@ import { useWishlistStore } from '@/features/product/store'
 import { useCartStore, useCartUIStore } from '@/features/cart/store'
 import { CountBadge } from '@/components/share'
 import {
+  CATALOG_HREF,
   GOLD_BUYING_HREF,
   NavBrand,
   iconButtonClass,
@@ -75,7 +76,7 @@ export function MobileMenuDrawer({
 
         <nav aria-label="Menú principal" className="flex-1 overflow-y-auto px-3 py-6">
           <ul>
-            {categories.map((category) => (
+            {[...categories, { label: 'Ver todo', href: CATALOG_HREF }].map((category) => (
               <li key={category.href}>
                 <a
                   href={category.href}

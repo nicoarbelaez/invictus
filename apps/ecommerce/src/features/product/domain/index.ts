@@ -6,7 +6,7 @@ export {
   type ProductGemstone,
   type ProductCommercialData,
   type ProductTrustData,
-  type ProductMeasurement,
+  type ProductMeasures,
   type ProductVariant,
   type Product,
   type AccordionSection,
@@ -19,9 +19,10 @@ export {
   ProductImageSchema,
   ProductMetalSchema,
   ProductGemstoneSchema,
-  ProductMeasurementSchema,
+  ProductMeasuresSchema,
   ProductCommercialDataSchema,
   ProductTrustDataSchema,
   ProductVariantSchema,
   ProductSchema,
 } from './product.schema'
+export * from './product-types'

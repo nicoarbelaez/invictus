@@ -5,8 +5,6 @@ export { oncePerBuild } from './once-per-build'
 export type {
   StrapiImageFormat,
   StrapiMedia,
-  JoyeriaOro,
-  JoyeriaMedidas,
   ComponentesEnlace,
   ComponentesMarca,
   ComponentesMetadatos,
@@ -14,7 +12,7 @@ export type {
   StrapiPagination,
   StrapiListResponse,
   StrapiSingleResponse,
-  Categoria,
   Global,
   Producto,
+  Reel,
 } from './strapi.generated'

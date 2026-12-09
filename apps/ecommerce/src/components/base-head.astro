@@ -9,12 +9,18 @@ import {
   DEFAULT_COUNTRY,
 } from '@/config/site'
 import type { SiteSettings } from '@/lib/cms'
+import { buildSiteSchema } from '@/lib/seo/site-schema'
+
+const DEFAULT_IMAGE =
+  'https://res.cloudinary.com/dv8ipi5yp/image/upload/v1778564491/621444437_18549015094046948_4636023548870792242_n_p9dfd7.png'
 
 interface Props {
   title?: string
   description?: string
   keywords?: string[]
   image?: string
+  imageWidth?: number
+  imageHeight?: number
   canonicalURL?: string
   type?: 'website' | 'article' | 'product'
 
@@ -32,7 +38,9 @@ const {
   title,
   description,
   keywords = [],
-  image = 'https://res.cloudinary.com/dv8ipi5yp/image/upload/v1778564491/621444437_18549015094046948_4636023548870792242_n_p9dfd7.png',
+  image = DEFAULT_IMAGE,
+  imageWidth = 1200,
+  imageHeight = 630,
   canonicalURL = Astro.url.pathname === '/'
     ? SITE_URL
     : new URL(Astro.url.pathname, SITE_URL).href.replace(/\/$/, ''),
@@ -136,136 +144,27 @@ const seoKeywords = buildKeywords()
 /* Schema.org */
 /* -------------------------------------------------------------------------- */
 
+const siteSchema = buildSiteSchema({
+  siteUrl: SITE_URL,
+  siteName: SITE_NAME,
+  description: cleanText(site.description) ?? '',
+  image: DEFAULT_IMAGE,
+  logoUrl: site.logoUrl,
+  phone: PHONE,
+  whatsappNumber: WHATSAPP_NUMBER,
+  city,
+  region: DEFAULT_REGION,
+  country: DEFAULT_COUNTRY,
+  socialUrls: site.socialProfiles.map((profile) => profile.url),
+})
+
 const schemaOrg = JSON.stringify({
   '@context': 'https://schema.org',
 
   '@graph': [
-    {
-      '@type': ['JewelryStore', 'LocalBusiness'],
-
-      '@id': `${SITE_URL}/#business`,
-
-      name: SITE_NAME,
-
-      description: seoDescription,
-
-      url: SITE_URL,
-
-      image: image,
-
-      logo: site.logoUrl,
-
-      telephone: PHONE,
-
-      priceRange: '$$$',
-
-      sameAs: [`https://wa.me/${WHATSAPP_NUMBER}`, 'https://www.instagram.com/invictusjoyas'],
-
-      address: {
-        '@type': 'PostalAddress',
-
-        addressLocality: city,
-        addressRegion: DEFAULT_REGION,
-        addressCountry: 'CO',
-      },
-
-      areaServed: [
-        {
-          '@type': 'City',
-          name: 'Cali',
-        },
-
-        {
-          '@type': 'Country',
-          name: 'Colombia',
-        },
-      ],
-
-      hasOfferCatalog: {
-        '@type': 'OfferCatalog',
-
-        name: 'Joyas en Oro 18K',
-
-        itemListElement: [
-          {
-            '@type': 'Offer',
-
-            itemOffered: {
-              '@type': 'Product',
-              name: 'Cadenas de Oro 18K',
-            },
-          },
-
-          {
-            '@type': 'Offer',
-
-            itemOffered: {
-              '@type': 'Product',
-              name: 'Dijes de Oro 18K',
-            },
-          },
-
-          {
-            '@type': 'Offer',
-
-            itemOffered: {
-              '@type': 'Product',
-              name: 'Aretes de Oro 18K',
-            },
-          },
-
-          {
-            '@type': 'Offer',
-
-            itemOffered: {
-              '@type': 'Product',
-              name: 'Pulseras de Oro 18K',
-            },
-          },
-        ],
-      },
-    },
-
-    {
-      '@type': 'WebSite',
-
-      '@id': `${SITE_URL}/#website`,
-
-      url: SITE_URL,
-
-      name: SITE_NAME,
-
-      inLanguage: 'es-CO',
-
-      potentialAction: {
-        '@type': 'SearchAction',
-
-        target: {
-          '@type': 'EntryPoint',
-
-          urlTemplate: `${SITE_URL}/search?q={search_term_string}`,
-        },
-
-        'query-input': 'required name=search_term_string',
-      },
-    },
-
-    {
-      '@type': 'Organization',
-
-      '@id': `${SITE_URL}/#organization`,
-
-      name: SITE_NAME,
-
-      url: SITE_URL,
-
-      logo: {
-        '@type': 'ImageObject',
-        url: site.logoUrl,
-      },
-
-      sameAs: [`https://wa.me/${WHATSAPP_NUMBER}`, 'https://www.instagram.com/invictusjoyas'],
-    },
+    siteSchema.business,
+    siteSchema.website,
+    siteSchema.organization,
 
     {
       '@type': 'WebPage',
@@ -370,9 +269,9 @@ const schemaOrg = JSON.stringify({
 
 <meta property="og:image" content={image} />
 
-<meta property="og:image:width" content="1200" />
+<meta property="og:image:width" content={imageWidth} />
 
-<meta property="og:image:height" content="630" />
+<meta property="og:image:height" content={imageHeight} />
 
 <meta property="og:image:alt" content={site.titleLong} />
 

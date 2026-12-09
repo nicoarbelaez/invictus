@@ -195,6 +195,13 @@ export function CategoryCatalog({ products }: { products: Product[] }) {
 
       {visible.length > 0 ? (
         <ProductGrid products={visible} />
+      ) : products.length === 0 ? (
+        <div className="border-border flex flex-col items-center gap-3 border-y py-16 text-center">
+          <p className="font-heading text-2xl">Aún no hay piezas en esta categoría</p>
+          <Button variant="link" asChild>
+            <a href="/catalogo">Ver todas las joyas</a>
+          </Button>
+        </div>
       ) : (
         <div className="border-border flex flex-col items-center gap-3 border-y py-16 text-center">
           <p className="font-heading text-2xl">No hay piezas con estos filtros</p>

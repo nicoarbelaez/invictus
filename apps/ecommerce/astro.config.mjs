@@ -1,9 +1,17 @@
+import process from 'node:process'
 import { defineConfig, envField } from 'astro/config'
 import tailwindcss from '@tailwindcss/vite'
 
 import sitemap from '@astrojs/sitemap'
 import react from '@astrojs/react'
 import mdx from '@astrojs/mdx'
+// .env is optional: CI and Docker pass real environment variables, which always win.
+try {
+  process.loadEnvFile()
+} catch {
+  // no .env file
+}
+
 export default defineConfig({
   // Full SSG: HTML is generated at build time. CMS publish → rebuild (no runtime fetch).
   output: 'static',
@@ -22,25 +30,16 @@ export default defineConfig({
         min: 1,
       }),
 
-      // true = in-memory mock catalog and default site settings; no Strapi calls.
-      // Defaults to true while Strapi is on standby (product schemas undefined, prod CMS returns
-      // 400 "Invalid key Portada"). Set CMS_MOCK=false once the CMS schema is deployed.
-      // CMS_URL / CMS_TOKEN are still validated: use placeholders locally.
-      CMS_MOCK: envField.boolean({
-        context: 'server',
+      // Public origin of THIS environment (canonical URLs, sitemap, JSON-LD, WhatsApp order links).
+      // Local: .env. Deploys: build arg / environment variable. Required: no silent wrong domain.
+      SITE_URL: envField.string({
+        context: 'client',
         access: 'public',
-        default: true,
-      }),
-
-      // Optional. Instagram Business/Creator token for the home reels (build-time fetch).
-      INSTAGRAM_ACCESS_TOKEN: envField.string({
-        context: 'server',
-        access: 'secret',
-        optional: true,
+        url: true,
       }),
     },
 
-    // Fail fast at `astro dev` / `astro build` if CMS_URL or CMS_TOKEN are missing.
+    // Fail fast at `astro dev` / `astro build` if CMS_URL, CMS_TOKEN or SITE_URL are missing.
     validateSecrets: true,
   },
   vite: {
@@ -72,7 +71,7 @@ export default defineConfig({
       },
     ],
   },
-  // Test host (Dokploy). Draft later: https://invictusjoyas.com
-  site: 'https://invictus.arbelaeznicolas.dev',
+  // Same value as the SITE_URL env var, read here because `site` is needed before Astro loads .env.
+  site: process.env.SITE_URL,
   integrations: [sitemap(), react(), mdx()],
 })

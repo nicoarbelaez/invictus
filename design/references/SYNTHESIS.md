@@ -1,6 +1,6 @@
 # Síntesis de referencias — joyería en Cali
 
-Referencias: [Napoleone](napoleone/analysis.md) (N), [Essential Gold](essentialgold/analysis.md) (EG), [VIP Joyería 18K](vipjoyeria18k/analysis.md) (VIP).
+Referencias: [Napoleone](napoleone/analysis.md) (N), [Essential Gold](essentialgold/analysis.md) (EG), [VIP Joyería 18K](vipjoyeria18k/analysis.md) (VIP), [Platería Ramírez](plateriaramirez/analysis.md) (PR, 2026-12-09).
 
 Pendiente: estados hover, menú móvil y drawer de filtros no revisados; inicio de Napoleone no capturado. Algunas medidas salen de capturas, no de estilos computados (gap de EG, proporción de imagen de VIP, gap de columnas de N).
 
@@ -12,6 +12,11 @@ Pendiente: estados hover, menú móvil y drawer de filtros no revisados; inicio 
 - Medios de pago locales y financiación: Addi, Sistecrédito, PSE (N, VIP).
 - "Cargar más" en lugar de paginación (EG, VIP).
 - Grilla de 4 columnas en desktop y 2 en móvil (N, VIP).
+
+## Categorías, footer y franja de beneficios (2026-12-09)
+- **Muchas categorías:** VIP muestra 14 fotos en grilla de 3 columnas (~4 viewports, demasiado). PR usa dos niveles: fila de 6 íconos para todas + solo 3 con foto grande (~1 viewport), etiqueta debajo sobre fondo sólido; ~40 categorías más solo en el mega-menú, sin "ver todas". En móvil PR pasa los íconos a 3×2 y las fotos a un carrusel que se ve roto. Ninguno usa texto legible sobre la foto (VIP pone la etiqueta centrada sobre la imagen, casi ilegible).
+- **Footer:** separado de la última sección por **cambio de fondo**: VIP azul oscuro, PR crema sobre página blanca. Ambos con íconos sociales en el footer (VIP círculos con borde, PR oficiales a color ~40 px). PR: logo + 4 columnas (Productos, Empresa/legales, Información, Sigue en contacto con boletín). Ninguno de los dos muestra medios de pago en el footer.
+- **Franja de beneficios:** VIP, justo antes del footer: 4 ítems ícono + título + línea, fondo gris claro, sin título de sección. PR no tiene.
 
 ## Diferenciadores
 - Mensaje de WhatsApp precargado con la URL del producto (EG).

@@ -1,0 +1,49 @@
+{
+  "collectionName": "components_catalogo_variante_opcions",
+  "info": {
+    "displayName": "Opción",
+    "icon": "shoppingCart"
+  },
+  "options": {},
+  "attributes": {
+    "Nombre": {
+      "type": "string",
+      "required": true
+    },
+    "Referencia": {
+      "type": "string"
+    },
+    "Precio": {
+      "type": "biginteger",
+      "min": "1"
+    },
+    "Stock": {
+      "type": "integer",
+      "min": 0
+    },
+    "Activa": {
+      "type": "boolean",
+      "default": true
+    },
+    "PesoGramos": {
+      "type": "decimal",
+      "min": 0
+    },
+    "ColorMetal": {
+      "type": "enumeration",
+      "enum": [
+        "Amarillo",
+        "Blanco",
+        "Rosa"
+      ]
+    },
+    "Imagenes": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": [
+        "images",
+        "videos"
+      ]
+    }
+  }
+}

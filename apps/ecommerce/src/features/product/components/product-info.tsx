@@ -20,38 +20,11 @@ import { useHydrated } from './use-hydrated'
 import { SizeGuideDialog } from './size-guide-dialog'
 import { getSizeGuide } from '@/features/product/size-guides'
 import { useProductActions } from '@/features/product/hooks'
-import type { Product, ProductMeasurement } from '@/features/product/domain'
-import { formatGold, formatProductMeta, whatsAppProductMessage, withVariant } from './product-meta'
-
-function formatMeasurement(m: ProductMeasurement): string {
-  switch (m.type) {
-    case 'length':
-      return `${m.value} ${m.unit}`
-    case 'diameter':
-      return `Ø ${m.value} mm`
-    case 'ring-size':
-      return `Talla ${m.value}${m.system ? ` (${m.system})` : ''}`
-    case 'dimensions':
-      return `${m.width} × ${m.height} ${m.unit}`
-  }
-}
-
-const VARIANT_LABEL: Partial<Record<ProductMeasurement['type'], string>> = {
-  length: 'Largo',
-  'ring-size': 'Talla',
-}
+import type { Product } from '@/features/product/domain'
+import { formatProductMeta, specRows, variantLabel, whatsAppProductMessage } from './product-meta'
 
 function Specs({ product }: { product: Product }) {
-  const rows = [
-    ['Material', formatGold(product)],
-    [
-      'Peso',
-      product.metal?.weightGrams && `${product.metal.weightGrams.toLocaleString('es-CO')} g`,
-    ],
-    ['Medida', product.measurement && formatMeasurement(product.measurement)],
-    ['Piedra', product.gemstone?.name],
-    ['Referencia', product.commercial?.sku],
-  ].filter((row): row is [string, string] => Boolean(row[1]))
+  const rows = specRows(product)
 
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
@@ -83,7 +56,7 @@ function Expandable({ open, children }: { open: boolean; children: React.ReactNo
 
 /** Product page purchase column: title, price, variants, CTA, specs, mobile bar and desktop sticky card. */
 export function ProductInfo() {
-  const { product } = useProductCard()
+  const { product, variants, variantId, setVariantId, selected } = useProductCard()
   const hydrated = useHydrated()
   const blockRef = React.useRef<HTMLDivElement>(null)
   const [blockVisible, setBlockVisible] = React.useState(true)
@@ -117,20 +90,11 @@ export function ProductInfo() {
     }
   }, [])
 
-  const variants = product.variants?.filter((v) => v.active !== false) ?? []
-  // Preselect the base variant (no price override) so the shown price matches the listing.
-  const [variantId, setVariantId] = React.useState(
-    () => (variants.find((v) => !v.price) ?? variants[0])?.id
-  )
-  const selected = withVariant(
-    product,
-    variants.find((v) => v.id === variantId)
-  )
   const { onAddToCart, finalPrice } = useProductActions(selected)
 
-  const soldOut = !!product.commercial?.soldOut
+  const soldOut = !!selected.commercial?.soldOut
   const price = formatCurrency(finalPrice)
-  const variantLabel = (product.measurement && VARIANT_LABEL[product.measurement.type]) ?? 'Opción'
+  const optionsLabel = variantLabel(product)
   const { certificate, warrantyMonths } = product.trust ?? {}
 
   const askOnWhatsApp = () => {
@@ -183,7 +147,7 @@ export function ProductInfo() {
     <div className="space-y-3">
       {variants.length > 0 && (
         <div>
-          <p className="mb-2 text-sm font-medium">{variantLabel}</p>
+          <p className="mb-2 text-sm font-medium">{optionsLabel}</p>
           {variantPills}
         </div>
       )}
@@ -203,7 +167,7 @@ export function ProductInfo() {
     >
       <div className="flex items-center gap-3">
         <img
-          src={product.images[0].src}
+          src={selected.images[0].src}
           alt=""
           className="bg-background size-12 shrink-0 object-cover"
         />
@@ -245,7 +209,7 @@ export function ProductInfo() {
           <h1 className="font-heading text-[26px] leading-tight font-normal md:text-[32px]">
             {product.title}
           </h1>
-          <p className="text-muted-foreground text-[13px]">{formatProductMeta(product)}</p>
+          <p className="text-muted-foreground text-[13px]">{formatProductMeta(selected)}</p>
           <ProductCardPrice
             product={selected}
             className="pt-1"
@@ -255,7 +219,7 @@ export function ProductInfo() {
 
         {variants.length > 0 && (
           <fieldset>
-            <legend className="mb-3 text-sm font-medium">{variantLabel}</legend>
+            <legend className="mb-3 text-sm font-medium">{optionsLabel}</legend>
             {variantPills}
           </fieldset>
         )}
@@ -293,7 +257,7 @@ export function ProductInfo() {
         <AccordionItem value="specs">
           <AccordionTrigger className="py-4 text-[15px]">Especificaciones</AccordionTrigger>
           <AccordionContent className="pb-4">
-            <Specs product={product} />
+            <Specs product={selected} />
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="care">

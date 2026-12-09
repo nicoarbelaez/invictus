@@ -1,0 +1,74 @@
+---
+import BaseLayout from '@/layouts/base-layout.astro'
+import { CategoryCatalog } from '@/features/product/components/category-catalog'
+import {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbSeparator,
+  BreadcrumbPage,
+} from '@/components/ui/breadcrumb'
+import { productRepository } from '@/features/product/repository'
+
+// shortcut: getProducts caps at 100 products; paginate past that
+const [categories, products] = await Promise.all([
+  productRepository.getCategories(),
+  productRepository.getProducts(),
+])
+
+const chipClass =
+  'border-border text-foreground hover:border-gold focus-visible:ring-ring inline-flex h-9 shrink-0 items-center rounded-full border px-4 text-sm whitespace-nowrap outline-none transition-colors focus-visible:ring-2'
+---
+
+<BaseLayout
+  title="Catálogo de joyas en oro 18K | Invictus Joyas"
+  description="Todas las joyas Invictus en oro 18K: anillos, cadenas, aretes, pulseras, dijes y más."
+>
+  <div class="mx-auto max-w-7xl px-4 pt-6 pb-14 md:px-6 md:pt-8 md:pb-24">
+    <Breadcrumb className="mb-8 md:mb-10">
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/">Inicio</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>Catálogo</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+
+    <header class="mb-6 flex items-baseline gap-4">
+      <h1 class="font-heading text-[36px] leading-none md:text-[56px]">Todas las joyas</h1>
+      <p class="text-muted-foreground text-sm tabular-nums">
+        {products.length}
+        {products.length === 1 ? 'pieza' : 'piezas'}
+      </p>
+    </header>
+
+    <nav aria-label="Categorías" class="mb-8 md:mb-10">
+      <ul
+        class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
+      >
+        <li>
+          <a
+            href="/catalogo"
+            aria-current="page"
+            class={`${chipClass} border-foreground bg-surface`}>Todas</a
+          >
+        </li>
+        {
+          categories.map((c) => (
+            <li>
+              <a href={`/category/${c.slug}`} class={chipClass}>
+                {c.label || c.slug}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <CategoryCatalog products={products} client:visible={{ rootMargin: '200px' }} />
+  </div>
+</BaseLayout>

@@ -1,0 +1,45 @@
+{
+  "kind": "collectionType",
+  "collectionName": "reels",
+  "info": {
+    "singularName": "reel",
+    "pluralName": "reels",
+    "displayName": "Reel",
+    "description": "Videos cortos de redes sociales mostrados en la tienda"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "Video": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["videos"],
+      "required": true
+    },
+    "Portada": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"],
+      "required": true
+    },
+    "Texto": {
+      "type": "text",
+      "maxLength": 2200
+    },
+    "Url": {
+      "type": "string",
+      "regex": "^(https?:\\/\\/[^\\s]+|\\/[^\\s]*)$"
+    },
+    "Orden": {
+      "type": "integer",
+      "min": 0,
+      "default": 0
+    },
+    "Producto": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::producto.producto"
+    }
+  }
+}

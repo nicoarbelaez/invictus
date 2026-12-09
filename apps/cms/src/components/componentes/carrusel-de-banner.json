@@ -3,7 +3,7 @@
   "info": {
     "displayName": "Carrusel de Banner",
     "icon": "slideshow",
-    "description": "Slide del banner. Alt viene de Imagen.alternativeText en Media Library. Orden = drag-and-drop."
+    "description": "Slide del banner. El texto alternativo viene de Imagen.alternativeText en Media Library. Orden = drag-and-drop."
   },
   "options": {},
   "attributes": {
@@ -11,7 +11,25 @@
       "type": "media",
       "multiple": false,
       "required": true,
-      "allowedTypes": ["images"]
+      "allowedTypes": ["images", "videos"]
+    },
+    "ImagenMovil": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": ["images", "videos"]
+    },
+    "Titulo": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "Texto": {
+      "type": "text",
+      "maxLength": 160
+    },
+    "TextoBoton": {
+      "type": "string",
+      "maxLength": 30
     },
     "Enlace": {
       "type": "component",

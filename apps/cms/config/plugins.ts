@@ -18,23 +18,26 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
   'strapi-typed-client': {
     enabled: false,
   },
-  upload: {
-    config: {
-      provider: 'cloudinary',
-      providerOptions: {
-        cloud_name: env('CLOUDINARY_NAME'),
-        api_key: env('CLOUDINARY_KEY'),
-        api_secret: env('CLOUDINARY_SECRET'),
-      },
-      actionOptions: {
-        upload: {},
-        uploadStream: {
-          folder: 'invictusjoyas',
+  // Development without Cloudinary keys stores files in public/uploads.
+  ...((env('CLOUDINARY_NAME') || env('NODE_ENV') === 'production') && {
+    upload: {
+      config: {
+        provider: 'cloudinary',
+        providerOptions: {
+          cloud_name: env('CLOUDINARY_NAME'),
+          api_key: env('CLOUDINARY_KEY'),
+          api_secret: env('CLOUDINARY_SECRET'),
         },
-        delete: {},
+        actionOptions: {
+          upload: {},
+          uploadStream: {
+            folder: 'invictusjoyas',
+          },
+          delete: {},
+        },
       },
     },
-  },
+  }),
 })
 
 export default config

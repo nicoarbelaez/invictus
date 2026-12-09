@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '@/layouts/base-layout.astro'
 import Hero from '@/components/landing/hero.astro'
+import { HeroBanner } from '@/components/landing/hero-banner'
+import { getSiteSettings } from '@/lib/cms'
 import CategoryMosaic from '@/components/landing/category-mosaic.astro'
 import FeaturedProducts from '@/components/landing/featured-products.astro'
 import Reels from '@/components/landing/reels.astro'
@@ -8,10 +10,24 @@ import GoldCertified from '@/components/landing/gold-certified.astro'
 import Reviews from '@/components/landing/reviews.astro'
 import SellGoldBand from '@/components/landing/sell-gold-band.astro'
 import Shipping from '@/components/landing/shipping.astro'
+const { bannerSlides } = await getSiteSettings()
 ---
 
 <BaseLayout>
-  <Hero />
+  {
+    bannerSlides.length === 0 ? (
+      <Hero />
+    ) : (
+      <>
+        <h1 class="sr-only">Joyería en oro 18K para llevar toda la vida</h1>
+        {bannerSlides.length === 1 ? (
+          <HeroBanner slides={bannerSlides} />
+        ) : (
+          <HeroBanner slides={bannerSlides} client:visible />
+        )}
+      </>
+    )
+  }
   <CategoryMosaic />
   <FeaturedProducts />
   <Reels />

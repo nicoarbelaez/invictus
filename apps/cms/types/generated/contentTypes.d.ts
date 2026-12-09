@@ -428,58 +428,6 @@ export interface AdminUser extends Struct.CollectionTypeSchema {
   }
 }
 
-export interface ApiCategoriaCategoria extends Struct.CollectionTypeSchema {
-  collectionName: 'categorias'
-  info: {
-    displayName: 'Categoria'
-    pluralName: 'categorias'
-    singularName: 'categoria'
-  }
-  options: {
-    draftAndPublish: true
-  }
-  pluginOptions: {
-    i18n: {
-      localized: true
-    }
-  }
-  attributes: {
-    createdAt: Schema.Attribute.DateTime
-    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> & Schema.Attribute.Private
-    Label: Schema.Attribute.String &
-      Schema.Attribute.Required &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true
-        }
-      }> &
-      Schema.Attribute.SetMinMaxLength<{
-        minLength: 3
-      }>
-    locale: Schema.Attribute.String
-    localizations: Schema.Attribute.Relation<'oneToMany', 'api::categoria.categoria'>
-    Productos: Schema.Attribute.Relation<'manyToMany', 'api::producto.producto'> &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }>
-    publishedAt: Schema.Attribute.DateTime
-    Slug: Schema.Attribute.UID<'Label'> &
-      Schema.Attribute.Required &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true
-        }
-      }> &
-      Schema.Attribute.SetMinMaxLength<{
-        minLength: 3
-      }>
-    updatedAt: Schema.Attribute.DateTime
-    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> & Schema.Attribute.Private
-  }
-}
-
 export interface ApiGlobalGlobal extends Struct.SingleTypeSchema {
   collectionName: 'globals'
   info: {
@@ -536,6 +484,18 @@ export interface ApiGlobalGlobal extends Struct.SingleTypeSchema {
         }
       }>
     publishedAt: Schema.Attribute.DateTime
+    RedesSociales: Schema.Attribute.Component<'componentes.red-social', true> &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: false
+        }
+      }> &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 2
+        },
+        number
+      >
     updatedAt: Schema.Attribute.DateTime
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> & Schema.Attribute.Private
   }
@@ -552,160 +512,212 @@ export interface ApiProductoProducto extends Struct.CollectionTypeSchema {
   options: {
     draftAndPublish: true
   }
-  pluginOptions: {
-    i18n: {
-      localized: true
-    }
-  }
   attributes: {
-    Activo: Schema.Attribute.Boolean &
-      Schema.Attribute.Required &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }> &
-      Schema.Attribute.DefaultTo<true>
-    Categorias: Schema.Attribute.Relation<'manyToMany', 'api::categoria.categoria'> &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }>
-    createdAt: Schema.Attribute.DateTime
-    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> & Schema.Attribute.Private
-    Descripcion: Schema.Attribute.Text &
-      Schema.Attribute.Required &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true
-        }
-      }>
-    DescripcionCorta: Schema.Attribute.String &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true
-        }
-      }> &
-      Schema.Attribute.SetMinMaxLength<{
-        maxLength: 160
-      }>
-    Descuento: Schema.Attribute.Decimal &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }> &
+    Ajustable: Schema.Attribute.Boolean
+    AltoMm: Schema.Attribute.Decimal &
       Schema.Attribute.SetMinMax<
         {
-          max: 1
           min: 0
         },
         number
       >
-    Destacado: Schema.Attribute.Boolean &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }> &
-      Schema.Attribute.DefaultTo<false>
-    Dimensiones: Schema.Attribute.Component<'joyeria.dimensiones', false> &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
+    AnchoMm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    ArgollaMm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    Broche: Schema.Attribute.Enumeration<
+      [
+        'Reasa',
+        'Mosquet\u00F3n',
+        'Pico de loro',
+        'Caja de seguridad',
+        'Rosca',
+        'Mariposa',
+        'Clip de candonga',
+        'Candado',
+        'Sin broche',
+      ]
+    >
+    Certificado: Schema.Attribute.String
+    Cierre: Schema.Attribute.Enumeration<['Presi\u00F3n', 'Rosca', 'Mariposa', 'Clip', 'Gancho']>
+    ColorHilo: Schema.Attribute.String
+    ColorMetal: Schema.Attribute.Enumeration<['Amarillo', 'Blanco', 'Rosa']>
+    createdAt: Schema.Attribute.DateTime
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> & Schema.Attribute.Private
+    Descripcion: Schema.Attribute.Text & Schema.Attribute.Required
+    DescripcionCorta: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 160
       }>
-    Galeria: Schema.Attribute.Component<'joyeria.foto-producto', true> &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
+    Descuento: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 90
+          min: 0
+        },
+        number
+      >
+    Destacado: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>
+    DiametroInternoMm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    DiametroMm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    GarantiaMeses: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 1
+        },
+        number
+      >
+    GrosorMm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    Imagenes: Schema.Attribute.Media<'images' | 'videos', true> & Schema.Attribute.Required
+    LargoCm: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    locale: Schema.Attribute.String & Schema.Attribute.Private
+    localizations: Schema.Attribute.Relation<'oneToMany', 'api::producto.producto'> &
+      Schema.Attribute.Private
+    Material: Schema.Attribute.Enumeration<
+      ['Oro 18K', 'Oro 14K', 'Oro 10K', 'Oro 24K', 'Oro laminado', 'Plata', 'Platino', 'Acero']
+    >
+    MaterialHilo: Schema.Attribute.String
+    Nombre: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 140
+        minLength: 3
       }>
-    Gemas: Schema.Attribute.Component<'joyeria.gema', true> &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }>
-    Genero: Schema.Attribute.Enumeration<['mujer', 'hombre', 'unisex', 'infantil', 'bebe']> &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }> &
-      Schema.Attribute.DefaultTo<'unisex'>
-    locale: Schema.Attribute.String
-    localizations: Schema.Attribute.Relation<'oneToMany', 'api::producto.producto'>
-    Metadatos: Schema.Attribute.Component<'componentes.metadatos', false> &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true
-        }
-      }>
-    Metales: Schema.Attribute.Component<'joyeria.metal', true> &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }>
-    Portada: Schema.Attribute.Component<'joyeria.portada-producto', false> &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }>
+    Nuevo: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>
+    Opciones: Schema.Attribute.Component<'catalogo.variante-opcion', true>
+    PesoGramos: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    Piedra: Schema.Attribute.Component<'catalogo.piedra', false>
     Precio: Schema.Attribute.BigInteger &
       Schema.Attribute.Required &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }> &
       Schema.Attribute.SetMinMax<
         {
-          min: '0'
-        },
-        string
-      >
-    PrecioComparacion: Schema.Attribute.BigInteger &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }> &
-      Schema.Attribute.SetMinMax<
-        {
-          min: '0'
+          min: '1'
         },
         string
       >
     publishedAt: Schema.Attribute.DateTime
-    ReferenciaSKU: Schema.Attribute.String &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }> &
-      Schema.Attribute.SetMinMaxLength<{
-        maxLength: 60
-      }>
-    Slug: Schema.Attribute.UID<'Titulo'> &
+    Referencia: Schema.Attribute.String
+    Slug: Schema.Attribute.UID<'Nombre'> &
       Schema.Attribute.Required &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true
-        }
-      }> &
       Schema.Attribute.SetMinMaxLength<{
         minLength: 3
       }>
     Stock: Schema.Attribute.Integer &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }> &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0
+        },
+        number
+      >
+    TallaAnillo: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 14
+          min: 3
+        },
+        number
+      >
+    Tejido: Schema.Attribute.Enumeration<
+      [
+        'Cord\u00F3n',
+        'Figaro',
+        'Cartier',
+        'Veneciana',
+        'Lomo de corvina',
+        'Forzada',
+        'Singapur',
+        'Rolo',
+        'Gucci',
+        'Otro',
+      ]
+    >
+    Tipo: Schema.Attribute.Enumeration<
+      [
+        'Anillo',
+        'Cadena',
+        'Pulsera',
+        'Tobillera',
+        'Manilla tejida',
+        'Topos',
+        'Candongas',
+        'Aretes',
+        'Dije',
+        'Broche',
+        'Set',
+        'Reloj',
+        'Otro',
+      ]
+    > &
+      Schema.Attribute.Required
+    updatedAt: Schema.Attribute.DateTime
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> & Schema.Attribute.Private
+    VariantesAlto: Schema.Attribute.Component<'catalogo.variante-alto', true>
+    VariantesDiametro: Schema.Attribute.Component<'catalogo.variante-diametro', true>
+    VariantesLargo: Schema.Attribute.Component<'catalogo.variante-largo', true>
+    VariantesManilla: Schema.Attribute.Component<'catalogo.variante-manilla', true>
+    VariantesTalla: Schema.Attribute.Component<'catalogo.variante-talla', true>
+    Video: Schema.Attribute.Media<'videos'>
+  }
+}
+
+export interface ApiReelReel extends Struct.CollectionTypeSchema {
+  collectionName: 'reels'
+  info: {
+    description: 'Videos cortos de redes sociales mostrados en la tienda'
+    displayName: 'Reel'
+    pluralName: 'reels'
+    singularName: 'reel'
+  }
+  options: {
+    draftAndPublish: true
+  }
+  attributes: {
+    createdAt: Schema.Attribute.DateTime
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> & Schema.Attribute.Private
+    locale: Schema.Attribute.String & Schema.Attribute.Private
+    localizations: Schema.Attribute.Relation<'oneToMany', 'api::reel.reel'> &
+      Schema.Attribute.Private
+    Orden: Schema.Attribute.Integer &
       Schema.Attribute.SetMinMax<
         {
           min: 0
@@ -713,43 +725,17 @@ export interface ApiProductoProducto extends Struct.CollectionTypeSchema {
         number
       > &
       Schema.Attribute.DefaultTo<0>
-    TipoJoya: Schema.Attribute.Enumeration<
-      [
-        'anillo',
-        'cadena',
-        'candonga_arete',
-        'pulsera_manilla',
-        'dije',
-        'set_juego',
-        'reloj',
-        'otro',
-      ]
-    > &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }> &
-      Schema.Attribute.DefaultTo<'otro'>
-    Titulo: Schema.Attribute.String &
-      Schema.Attribute.Required &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true
-        }
-      }> &
+    Portada: Schema.Attribute.Media<'images'> & Schema.Attribute.Required
+    Producto: Schema.Attribute.Relation<'manyToOne', 'api::producto.producto'>
+    publishedAt: Schema.Attribute.DateTime
+    Texto: Schema.Attribute.Text &
       Schema.Attribute.SetMinMaxLength<{
-        maxLength: 140
-        minLength: 3
+        maxLength: 2200
       }>
     updatedAt: Schema.Attribute.DateTime
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> & Schema.Attribute.Private
-    Variantes: Schema.Attribute.Component<'joyeria.variante', true> &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false
-        }
-      }>
+    Url: Schema.Attribute.String
+    Video: Schema.Attribute.Media<'videos'> & Schema.Attribute.Required
   }
 }
 
@@ -1204,9 +1190,9 @@ declare module '@strapi/strapi' {
       'admin::transfer-token': AdminTransferToken
       'admin::transfer-token-permission': AdminTransferTokenPermission
       'admin::user': AdminUser
-      'api::categoria.categoria': ApiCategoriaCategoria
       'api::global.global': ApiGlobalGlobal
       'api::producto.producto': ApiProductoProducto
+      'api::reel.reel': ApiReelReel
       'plugin::content-releases.release': PluginContentReleasesRelease
       'plugin::content-releases.release-action': PluginContentReleasesReleaseAction
       'plugin::i18n.locale': PluginI18NLocale
