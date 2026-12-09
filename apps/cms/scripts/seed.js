@@ -1,218 +1,25 @@
 /**
  * Local test catalog: `pnpm cms:seed` (stop the CMS first).
- * Photos are public domain pieces from The Met on Wikimedia Commons, downloaded on first run.
- * Skips products whose Slug already exists. Refuses to run against a non-local database.
+ * Loads the brand's own media from .tmp/social: products.json and reels.json (TikTok/Instagram catalog + reels).
+ * Landing banners use brand videos/frames from the same folder. Skips products whose Slug already exists. Refuses to run against a non-local database.
  */
 const fs = require('fs')
 const path = require('path')
 const { compileStrapi, createStrapi } = require('@strapi/strapi')
 
 const UID = 'api::producto.producto'
-const CACHE = path.join(__dirname, '../.tmp/seed-images')
-
-const PHOTOS = {
-  ring1: 'Gold ring MET DP109248.jpg',
-  ring2: 'Gold ring with carnelian ring stone MET DP135918.jpg',
-  ring3: 'Gold finger ring MET sf74514051.jpg',
-  chain1: 'Necklace, chain MET SF2213969.jpg',
-  chain2: 'Necklace, chain MET sf951617color.jpg',
-  bracelet1: 'Gold bracelet MET DT333008.jpg',
-  bracelet2: 'Electrotype copy of a gold bracelet MET sf74513552rod.jpg',
-  bracelet3: 'Electrotype copy of a gold bracelet MET sf74513553rod.jpg',
-  anklet: 'Claw Anklet of Sithathoryunet MET DP348609.jpg',
-  stud: 'Earring disc MET sf74513381ab.jpg',
-  hoop1: 'Hoop Earring MET 68.136.16 EGDP019548.jpg',
-  hoop2: 'Hoop Earring MET 68.136.15 EGDP019545.jpg',
-  drop: 'One of a Pair of Gold Earrings with Garnets MET dp30525.jpg',
-  pendant1: 'Gold pendant MET GR739.jpg',
-  pendant2: 'Gold pendant disk MET DT333007edited.jpg',
-  clasp1: 'Clasp MET DP114855.jpg',
-  clasp2: 'Clasp MET 142450.jpg',
+const REEL_UID = 'api::reel.reel'
+const SOCIAL = path.join(__dirname, '../.tmp/social')
+const MIME = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.mp4': 'video/mp4',
 }
-
-const gold = { Material: 'Oro 18K', ColorMetal: 'Amarillo' }
-
-// `Imagenes` holds PHOTOS keys; they are replaced by uploaded media ids.
-const PRODUCTS = [
-  {
-    Tipo: 'Anillo',
-    Slug: 'anillo-solitario-clasico',
-    Nombre: 'Anillo solitario clásico',
-    ...gold,
-    Precio: 1180000,
-    PesoGramos: 2.4,
-    Destacado: true,
-    Nuevo: true,
-    Imagenes: ['ring1', 'ring3'],
-    VariantesTalla: [
-      { Talla: 6, Referencia: 'AN-001-6', PesoGramos: 2.2 },
-      { Talla: 7, Referencia: 'AN-001-7' },
-      { Talla: 8, Referencia: 'AN-001-8', PesoGramos: 2.6, Imagenes: ['ring2'] },
-    ],
-  },
-  {
-    Tipo: 'Cadena',
-    Slug: 'cadena-gucci',
-    Nombre: 'Cadena Gucci',
-    ...gold,
-    Precio: 1250000,
-    Tejido: 'Gucci',
-    Broche: 'Mosquetón',
-    AnchoMm: 2.5,
-    Destacado: true,
-    Imagenes: ['chain1', 'chain2'],
-    VariantesLargo: [
-      { LargoCm: 45, Referencia: 'CA-001-45', Precio: 1130000, PesoGramos: 2.9 },
-      { LargoCm: 50, Referencia: 'CA-001-50', PesoGramos: 3.2 },
-      {
-        LargoCm: 60,
-        Referencia: 'CA-001-60',
-        Precio: 1490000,
-        PesoGramos: 3.8,
-        Imagenes: ['chain2'],
-      },
-    ],
-  },
-  {
-    Tipo: 'Pulsera',
-    Slug: 'pulsera-clasica',
-    Nombre: 'Pulsera clásica',
-    ...gold,
-    Precio: 1780000,
-    PesoGramos: 4,
-    Descuento: 15,
-    Imagenes: ['bracelet1', 'bracelet2'],
-    VariantesLargo: [
-      { LargoCm: 17, Referencia: 'PU-001-17' },
-      { LargoCm: 19, Referencia: 'PU-001-19', Precio: 1920000, PesoGramos: 4.4 },
-    ],
-  },
-  {
-    Tipo: 'Tobillera',
-    Slug: 'tobillera-garra',
-    Nombre: 'Tobillera garra',
-    ...gold,
-    Precio: 890000,
-    PesoGramos: 2.1,
-    LargoCm: 24,
-    Imagenes: ['anklet'],
-  },
-  {
-    Tipo: 'Manilla tejida',
-    Slug: 'manilla-tejida',
-    Nombre: 'Manilla tejida',
-    Precio: 120000,
-    MaterialHilo: 'Algodón encerado',
-    Ajustable: true,
-    Imagenes: ['bracelet3'],
-    VariantesManilla: [
-      { Nombre: 'Rojo', LargoCm: 17, ColorHilo: 'Rojo', Referencia: 'MA-001-R' },
-      { Nombre: 'Negro', LargoCm: 19, ColorHilo: 'Negro', Referencia: 'MA-001-N' },
-    ],
-  },
-  {
-    Tipo: 'Topos',
-    Slug: 'topos-disco',
-    Nombre: 'Topos disco',
-    ...gold,
-    Precio: 420000,
-    PesoGramos: 1.1,
-    DiametroMm: 6,
-    Imagenes: ['stud'],
-  },
-  {
-    Tipo: 'Candongas',
-    Slug: 'candongas-lisas',
-    Nombre: 'Candongas lisas',
-    ...gold,
-    Precio: 960000,
-    PesoGramos: 2.2,
-    Destacado: true,
-    Imagenes: ['hoop1', 'hoop2'],
-    VariantesDiametro: [
-      { DiametroMm: 15, Referencia: 'CD-001-15' },
-      { DiametroMm: 20, Referencia: 'CD-001-20', Precio: 1150000, Imagenes: ['hoop2'] },
-    ],
-  },
-  {
-    Tipo: 'Aretes',
-    Slug: 'aretes-granate',
-    Nombre: 'Aretes con granate',
-    ...gold,
-    Precio: 890000,
-    PesoGramos: 1.8,
-    AltoMm: 22,
-    Imagenes: ['drop'],
-  },
-  {
-    Tipo: 'Dije',
-    Slug: 'dije-medallon',
-    Nombre: 'Dije medallón',
-    ...gold,
-    Precio: 640000,
-    PesoGramos: 1.4,
-    AnchoMm: 14,
-    Nuevo: true,
-    Imagenes: ['pendant1', 'pendant2'],
-    VariantesAlto: [
-      { AltoMm: 14, Referencia: 'DI-001-14' },
-      {
-        AltoMm: 20,
-        Referencia: 'DI-001-20',
-        Precio: 820000,
-        PesoGramos: 2,
-        Imagenes: ['pendant2'],
-      },
-    ],
-  },
-  {
-    Tipo: 'Broche',
-    Slug: 'broche-candado',
-    Nombre: 'Broche candado de oro',
-    ...gold,
-    Precio: 380000,
-    PesoGramos: 1.2,
-    Broche: 'Candado',
-    AltoMm: 10,
-    AnchoMm: 8,
-    Imagenes: ['clasp1'],
-  },
-  {
-    Tipo: 'Broche',
-    Slug: 'broche-reasa',
-    Nombre: 'Broche reasa de oro',
-    ...gold,
-    Precio: 210000,
-    PesoGramos: 0.6,
-    Broche: 'Reasa',
-    AltoMm: 7,
-    AnchoMm: 6,
-    Imagenes: ['clasp2'],
-  },
-  {
-    Tipo: 'Set',
-    Slug: 'set-cadena-y-pulsera',
-    Nombre: 'Set cadena y pulsera',
-    ...gold,
-    Precio: 2850000,
-    PesoGramos: 7.2,
-    Imagenes: ['chain1', 'bracelet1'],
-    Opciones: [
-      { Nombre: 'Juego corto', Referencia: 'SE-001-C' },
-      { Nombre: 'Juego largo', Referencia: 'SE-001-L', Precio: 3100000 },
-    ],
-  },
-]
-
-async function download(key) {
-  const file = path.join(CACHE, `${key}.jpg`)
-  if (fs.existsSync(file)) return file
-  const url = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(PHOTOS[key])}?width=1280`
-  const res = await fetch(url, { headers: { 'User-Agent': 'catalog-seed-script/1.0' } })
-  if (!res.ok) throw new Error(`Could not download "${PHOTOS[key]}": HTTP ${res.status}`)
-  fs.mkdirSync(CACHE, { recursive: true })
-  fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()))
-  return file
+const readSocial = (name) => {
+  const file = path.join(SOCIAL, name)
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : []
 }
 
 async function main() {
@@ -228,7 +35,13 @@ async function main() {
     const uploaded = new Map()
     const media = async (key) => {
       if (!uploaded.has(key)) {
-        const filepath = await download(key)
+        const filepath = path.resolve(SOCIAL, key)
+        // Social paths come from hand-written JSON: they must stay inside SOCIAL.
+        if (path.relative(SOCIAL, filepath).startsWith('..')) {
+          throw new Error(`Media path "${key}" is outside ${SOCIAL}`)
+        }
+        const mimetype = MIME[path.extname(filepath).toLowerCase()]
+        if (!mimetype) throw new Error(`Unsupported media extension: ${key}`)
         const [file] = await strapi
           .plugin('upload')
           .service('upload')
@@ -236,8 +49,8 @@ async function main() {
             data: {},
             files: {
               filepath,
-              originalFilename: `${key}.jpg`,
-              mimetype: 'image/jpeg',
+              originalFilename: path.basename(filepath),
+              mimetype,
               size: fs.statSync(filepath).size,
             },
           })
@@ -251,7 +64,7 @@ async function main() {
       return ids
     }
 
-    for (const product of PRODUCTS) {
+    for (const product of readSocial('products.json')) {
       const existing = await strapi.documents(UID).findFirst({ filters: { Slug: product.Slug } })
       if (existing) {
         strapi.log.info(`[seed] ${product.Slug} already exists`)
@@ -262,6 +75,7 @@ async function main() {
         Descripcion: `${product.Nombre}. Producto de prueba para el catálogo local; no está a la venta.`,
         Imagenes: await mediaList(product.Imagenes),
       }
+      if (product.Video) data.Video = await media(product.Video)
       for (const [field, rows] of Object.entries(data)) {
         if (!field.startsWith('Variantes') && field !== 'Opciones') continue
         data[field] = []
@@ -271,6 +85,99 @@ async function main() {
       }
       await strapi.documents(UID).create({ data, status: 'published' })
       strapi.log.info(`[seed] ${product.Slug} created`)
+    }
+
+    for (const reel of readSocial('reels.json')) {
+      if (await strapi.documents(REEL_UID).findFirst({ filters: { Url: reel.Url } })) {
+        strapi.log.info(`[seed] reel ${reel.Url} already exists`)
+        continue
+      }
+      let producto
+      if (reel.Producto) {
+        producto = (await strapi.documents(UID).findFirst({ filters: { Slug: reel.Producto } }))?.documentId
+        if (!producto) strapi.log.warn(`[seed] reel ${reel.Url}: product ${reel.Producto} not found, no relation`)
+      }
+      await strapi.documents(REEL_UID).create({
+        data: {
+          Video: await media(reel.Video),
+          Portada: await media(reel.Portada),
+          Texto: reel.Texto,
+          Url: reel.Url,
+          Orden: reel.Orden,
+          ...(producto && { Producto: producto }),
+        },
+        status: 'published',
+      })
+      strapi.log.info(`[seed] reel ${reel.Url} created`)
+    }
+
+    // Landing banner: SEED_BANNERS unset = 3 slides only while the es list is empty; N (0..3) forces N.
+    const forced = process.env.SEED_BANNERS
+    if (forced !== undefined && !/^[0-3]$/.test(forced)) throw new Error('SEED_BANNERS must be 0..3')
+    const GLOBAL_UID = 'api::global.global'
+    const globalDoc = await strapi.documents(GLOBAL_UID).findFirst({ locale: 'es', status: 'draft', populate: ['CarruselBanner'] })
+    const existing = globalDoc?.CarruselBanner?.length ?? 0
+    if (forced === undefined && existing > 0) {
+      strapi.log.info(`[seed] banners: kept (${existing} existing)`)
+    } else {
+      // Placeholder hero art (AI drafts, 16:9 + a 4:5 mobile crop) in .tmp/social/banners.
+      // Two slides carry copy and a button (the subject sits right, the left stays free for the text);
+      // the last one is image only and the whole picture is the link.
+      const slideDefs = [
+        { img: 'banners/banner-1-cadenas.webp', mobile: 'banners/banner-1-cadenas-m.webp', Titulo: 'Cadenas en oro 18K', Texto: 'Eslabones de acabado cuidado, hechos para acompañarte todos los días.', TextoBoton: 'Ver cadenas', Url: '/category/cadenas' },
+        { img: 'banners/banner-2-aretes.webp', mobile: 'banners/banner-2-aretes-m.webp', Titulo: 'Aretes con carácter', Texto: 'Diseños clásicos en oro 18K, con garantía de por vida.', TextoBoton: 'Ver aretes', Url: '/category/aretes' },
+        { img: 'banners/banner-3-coleccion.webp', mobile: 'banners/banner-3-coleccion-m.webp', Url: '/catalogo' },
+      ]
+      const slides = []
+      for (const s of slideDefs.slice(0, forced === undefined ? 3 : Number(forced))) {
+        slides.push({
+          Imagen: await media(s.img),
+          ...(s.mobile && { ImagenMovil: await media(s.mobile) }),
+          ...(s.Titulo && { Titulo: s.Titulo }),
+          ...(s.Texto && { Texto: s.Texto }),
+          ...(s.TextoBoton && { TextoBoton: s.TextoBoton }),
+          Enlace: { Url: s.Url, AbrirEnNuevaPestana: false },
+        })
+      }
+      let documentId = globalDoc?.documentId
+      if (documentId) {
+        // Only CarruselBanner: AnnouncementBar, Metadatos and Marca stay as the user left them.
+        await strapi.documents(GLOBAL_UID).update({ documentId, locale: 'es', data: { CarruselBanner: slides } })
+      } else {
+        // Metadatos is required: mirror the storefront fallback texts (site-settings.ts).
+        const created = await strapi.documents(GLOBAL_UID).create({
+          locale: 'es',
+          data: {
+            Metadatos: {
+              TituloCorto: 'Invictus Joyas',
+              TituloLargo: 'Invictus Joyas | Joyería en Oro 18K en Cali, Colombia',
+              Descripcion:
+                'Joyería en Oro 18K en Cali, Colombia. Cadenas, dijes, aretes, rosarios y joyas personalizadas con garantía de por vida y envíos nacionales.',
+            },
+            CarruselBanner: slides,
+          },
+        })
+        documentId = created.documentId
+      }
+      await strapi.documents(GLOBAL_UID).publish({ documentId, locale: 'es' })
+      strapi.log.info(`[seed] banners: ${slides.length} slides written (${existing} existing)`)
+    }
+
+    // Social profiles: written only while the es list is empty (same rule as banners). No follower counts by design.
+    const socialDoc = await strapi.documents(GLOBAL_UID).findFirst({ locale: 'es', status: 'draft', populate: ['RedesSociales'] })
+    const socialExisting = socialDoc?.RedesSociales?.length ?? 0
+    if (socialExisting > 0) {
+      strapi.log.info(`[seed] social profiles: kept (${socialExisting} existing)`)
+    } else {
+      const profiles = [
+        { Red: 'Instagram', Usuario: 'invictusjoyas', Nombre: 'Invictus Joyería', Bio: 'Joyería y relojería. Oro nacional 18K y oro italiano ley 750, garantizados.' },
+        { Red: 'TikTok', Usuario: 'invictusjoyas', Nombre: 'Invictus Joyas', Bio: 'Oro 18K. Cali, Colombia. Garantía para toda la vida.' },
+      ]
+      // The banners step above guarantees the es Global exists.
+      const { documentId } = socialDoc ?? (await strapi.documents(GLOBAL_UID).findFirst({ locale: 'es', status: 'draft' }))
+      await strapi.documents(GLOBAL_UID).update({ documentId, locale: 'es', data: { RedesSociales: profiles } })
+      await strapi.documents(GLOBAL_UID).publish({ documentId, locale: 'es' })
+      strapi.log.info(`[seed] social profiles: ${profiles.length} written`)
     }
 
     const tokens = strapi.service('admin::api-token')
