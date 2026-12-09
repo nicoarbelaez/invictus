@@ -131,3 +131,9 @@ design/references/**/*.png
 
 # --- Local agent tooling ---
 .atl/
+
+# --- Local-only data (never committed) ---
+# temp/: personal photos and files dropped for the assistant. CMS uploads, social downloads, cookies
+# and generated JSON live in apps/**/.tmp and apps/cms/public/uploads (ignored above).
+temp/
+**/.claude/agent-memory/
