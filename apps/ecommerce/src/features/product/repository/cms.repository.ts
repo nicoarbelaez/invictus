@@ -80,6 +80,7 @@ const MEDIA = { fields: ['url', 'alternativeText', 'width', 'height', 'formats',
 
 const PRODUCT_POPULATE = {
   Imagenes: MEDIA,
+  Video: MEDIA,
   Piedra: true,
   ...Object.fromEntries(
     Object.values(VARIANT_LISTS).map(([list]) => [list, { populate: { Imagenes: MEDIA } }])
@@ -281,6 +282,7 @@ function toDomain(entity: Producto): Product {
     price: parseInt(entity.Precio ?? '0', 10),
     discount: discount && discount / 100,
     images: productImages(entity.Imagenes, title),
+    video: entity.Video?.url ? { src: entity.Video.url, mime: entity.Video.mime } : undefined,
     metal,
     weightGrams: metal ? undefined : positive(entity.PesoGramos),
     gemstone: entity.Piedra ? mapGemstone(entity.Piedra) : undefined,

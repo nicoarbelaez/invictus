@@ -30,7 +30,7 @@ export function ProductPageView({ product }: ProductPageViewProps) {
       }}
     >
       <div data-product-section className="grid gap-8 md:grid-cols-12 md:gap-10 lg:gap-16">
-        <ProductGallery className="md:col-span-7" />
+        <ProductGallery className="md:col-span-7 md:w-full md:max-w-[calc((100svh-13.5rem)*4/5)] md:justify-self-center" />
         <div className="md:sticky md:top-24 md:col-span-5 md:self-start">
           <ProductInfo />
         </div>

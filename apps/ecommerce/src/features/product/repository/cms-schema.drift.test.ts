@@ -32,6 +32,16 @@ const labelsWhere = (test: (id: (typeof PRODUCT_TYPE_IDS)[number]) => boolean) =
   PRODUCT_TYPE_IDS.filter(test).map((id) => PRODUCT_TYPES[id].label)
 
 describe('CMS schema drift', () => {
+  it('producto has the Video media field the storefront reads', () => {
+    expect(attributes.Video).toMatchObject({ type: 'media', multiple: false })
+  })
+
+  it('reel has the keys reels.ts reads', () => {
+    const reel = read('api/reel/content-types/reel/schema.json').attributes
+    for (const key of ['Video', 'Portada', 'Texto', 'Url', 'Orden', 'Producto'])
+      expect(reel).toHaveProperty(key)
+  })
+
   it('Tipo enum equals the registry labels', () => {
     expect(attributes.Tipo.enum).toEqual(labels)
   })
@@ -98,5 +108,24 @@ describe('CMS schema drift', () => {
       const product = await new CmsProductRepository().getProductBySlug('s')
       expect(product?.variants?.[0].id).toBe(expected)
     }
+  })
+})
+
+describe('CMS banner drift', () => {
+  it('carrusel-de-banner has the keys banner-slides.ts reads', () => {
+    const banner = read('components/componentes/carrusel-de-banner.json').attributes
+    for (const key of ['Imagen', 'ImagenMovil', 'Titulo', 'Texto', 'TextoBoton', 'Enlace'])
+      expect(banner).toHaveProperty(key)
+  })
+})
+
+describe('CMS social profiles drift', () => {
+  it('red-social has the keys social-profiles.ts reads, Global has RedesSociales', () => {
+    const red = read('components/componentes/red-social.json').attributes
+    for (const key of ['Red', 'Usuario', 'Nombre', 'Bio']) expect(red).toHaveProperty(key)
+    expect(red.Red.enum).toEqual(['Instagram', 'TikTok'])
+    expect(read('api/global/content-types/global/schema.json').attributes).toHaveProperty(
+      'RedesSociales'
+    )
   })
 })

@@ -37,6 +37,18 @@ afterEach(() => {
 })
 
 describe('CmsProductRepository mapping', () => {
+  it('maps the optional product Video and populates it', async () => {
+    const product = await load({ Video: { url: 'https://vid/1.mp4', mime: 'video/mp4' } })
+    expect(product.video).toEqual({ src: 'https://vid/1.mp4', mime: 'video/mp4' })
+    expect(vi.mocked(cms.productos.find).mock.calls[0][0]?.populate).toHaveProperty('Video')
+  })
+
+  it('maps a product without Video as before', async () => {
+    const product = await load({ Video: null })
+    expect(product.video).toBeUndefined()
+    expect(product.images).toEqual([{ src: 'https://img/1', alt: 'Cadena', isVideo: false }])
+  })
+
   it('maps the flat fields, dropping stray and empty values', async () => {
     const product = await load({
       Referencia: 'C-1',

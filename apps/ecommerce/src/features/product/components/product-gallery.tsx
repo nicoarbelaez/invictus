@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { Play } from 'lucide-react'
 import {
   Carousel,
   type CarouselApi,
@@ -7,10 +8,12 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel'
+import { cldImage, cldPoster, cldSrcSet } from '@/lib/media'
 import { cn } from '@/lib/utils'
 
 import { useProductCard } from '@/features/product/context'
 import type { ProductImage } from '@/features/product/domain'
+import { ProductVideo } from './product-video'
 
 export type { ProductImage }
 
@@ -22,9 +25,11 @@ export type ProductGalleryProps = {
 export function ProductGallery({ className }: ProductGalleryProps) {
   const [api, setApi] = React.useState<CarouselApi>()
   const [current, setCurrent] = React.useState(0)
-  const { images } = useProductCard().selected
+  const { images, video } = useProductCard().selected
+  const videoThumb = video ? (cldPoster(video.src) ?? images[0]?.src) : undefined
+  const slides = images.length + (video ? 1 : 0)
   // Remounting the carousel on a new image set puts it back on the first one.
-  const imagesKey = images.map((image) => image.src).join()
+  const imagesKey = images.map((image) => image.src).join() + (video?.src ?? '')
 
   React.useEffect(() => {
     if (!api) return
@@ -40,21 +45,42 @@ export function ProductGallery({ className }: ProductGalleryProps) {
 
   return (
     <div className={cn('flex flex-col gap-3', className)}>
-      <Carousel key={imagesKey} setApi={setApi} opts={{ loop: true }} className="group bg-surface">
+      <Carousel
+        key={imagesKey}
+        setApi={setApi}
+        opts={{
+          loop: true,
+          watchDrag: (_, evt) => !(evt.target as Element).closest('[data-no-drag]'),
+        }}
+        className="group bg-surface"
+      >
         <CarouselContent className="ml-0">
           {images.map((image, index) => (
             <CarouselItem key={image.src} className="aspect-4/5 pl-0">
               <img
                 src={image.src}
+                srcSet={cldSrcSet(image.src)}
+                sizes="(min-width: 768px) 58vw, 100vw"
                 alt={image.alt}
                 loading={index === 0 ? 'eager' : 'lazy'}
+                fetchPriority={index === 0 ? 'high' : undefined}
+                decoding={index === 0 ? undefined : 'async'}
                 className="block size-full object-cover object-center"
               />
             </CarouselItem>
           ))}
+          {video && (
+            <CarouselItem className="aspect-4/5 pl-0">
+              <ProductVideo
+                src={video.src}
+                cover={images[0]?.src}
+                active={current === images.length}
+              />
+            </CarouselItem>
+          )}
         </CarouselContent>
 
-        {images.length > 1 && (
+        {slides > 1 && (
           <>
             <CarouselPrevious className="left-3 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none" />
             <CarouselNext className="right-3 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none" />
@@ -62,7 +88,7 @@ export function ProductGallery({ className }: ProductGalleryProps) {
         )}
       </Carousel>
 
-      {images.length > 1 && (
+      {slides > 1 && (
         <div className="flex gap-2 overflow-x-auto [&::-webkit-scrollbar]:hidden">
           {images.map((image, index) => (
             <button
@@ -78,9 +104,39 @@ export function ProductGallery({ className }: ProductGalleryProps) {
                   : 'border-transparent opacity-70 hover:opacity-100'
               )}
             >
-              <img src={image.src} alt="" loading="lazy" className="block size-full object-cover" />
+              <img
+                src={cldImage(image.src, 160)}
+                alt=""
+                loading="lazy"
+                className="block size-full object-cover"
+              />
             </button>
           ))}
+          {video && (
+            <button
+              type="button"
+              aria-label="Ver video"
+              aria-pressed={current === images.length}
+              onClick={() => api?.scrollTo(images.length)}
+              className={cn(
+                'bg-surface focus-visible:ring-ring/50 relative flex aspect-4/5 w-16 shrink-0 items-center justify-center border outline-none focus-visible:ring-3',
+                current === images.length
+                  ? 'border-foreground'
+                  : 'border-transparent opacity-70 hover:opacity-100'
+              )}
+            >
+              {videoThumb && (
+                <img
+                  src={cldImage(videoThumb, 160)}
+                  alt=""
+                  loading="lazy"
+                  className="absolute inset-0 block size-full object-cover"
+                />
+              )}
+              <span className="absolute inset-0 bg-black/30" />
+              <Play aria-hidden="true" className="relative size-5 fill-white text-white" />
+            </button>
+          )}
         </div>
       )}
     </div>
