@@ -76,7 +76,9 @@ jobs:
 
       - name: CMS
         if: steps.changed.outputs.cms == 'true'
-        run: pnpm --filter cms build
+        run: |
+          pnpm --filter cms test
+          pnpm --filter cms build
 
   deploy:
     name: Deploy

@@ -12,12 +12,14 @@
     "seed": "node scripts/seed.js",
     "start": "strapi start",
     "strapi": "strapi",
-    "test": "node --test src/variant-ids.test.ts",
+    "test": "node --test src/variant-ids.test.ts src/strapi-versions.test.ts",
     "upgrade": "npx @strapi/upgrade latest",
     "upgrade:dry": "npx @strapi/upgrade latest --dry"
   },
   "dependencies": {
     "@strapi-community/plugin-seo": "^2.1.1",
+    "@strapi/admin": "5.65.0",
+    "@strapi/data-transfer": "5.65.0",
     "@strapi/plugin-cloud": "5.65.0",
     "@strapi/plugin-color-picker": "5.65.0",
     "@strapi/plugin-users-permissions": "5.65.0",
