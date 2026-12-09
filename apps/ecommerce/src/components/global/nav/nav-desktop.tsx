@@ -4,10 +4,15 @@ import { NavActions, NavBrand, NavSearch } from '@/components/global/nav'
 export interface NavCategory {
   label: string
   href: string
+  /** Secondary categories stay out of the desktop bar (reachable via "Ver todo"). */
+  secondary?: boolean
 }
 
 /** Page owned by the home unit (DESIGN.md §5 "Compramos tu oro"). */
 export const GOLD_BUYING_HREF = '/compramos-tu-oro'
+
+/** Full catalog page, built at build time. */
+export const CATALOG_HREF = '/catalogo'
 
 export const navLinkClass =
   'text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground decoration-gold rounded-sm text-sm font-medium underline-offset-[6px] transition-colors outline-none hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:underline'
@@ -36,7 +41,10 @@ export function NavDesktop({
 
       <nav aria-label="Categorías" className="flex-1">
         <ul className="flex items-center gap-7">
-          {categories.map((category) => (
+          {[
+            ...categories.filter((c) => !c.secondary),
+            { label: 'Ver todo', href: CATALOG_HREF },
+          ].map((category) => (
             <li key={category.href}>
               <a
                 href={category.href}

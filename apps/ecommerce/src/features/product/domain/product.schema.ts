@@ -18,6 +18,8 @@ export interface ProductCategoryInfo {
   label: string
   /** `false` hides it from the menu and home mosaic. Absent means main. */
   isMain?: boolean
+  /** Static repo image (public/); used by the home mosaic and as the category share image. */
+  image?: string
 }
 
 export function computeFinalPrice(product: Pick<Product, 'price' | 'discount'>): number {
@@ -39,6 +41,11 @@ const discountSchema = z
 export const ProductImageSchema = z.object({
   src: z.string().min(1),
   alt: z.string(),
+})
+
+export const ProductVideoSchema = z.object({
+  src: z.string().min(1),
+  mime: z.string().optional(),
 })
 
 export const ProductMetalSchema = z.object({
@@ -110,6 +117,8 @@ const ProductObjectSchema = z.object({
   shortDescription: z.string().optional(),
 
   images: z.array(ProductImageSchema).min(1),
+  // Optional clip shown after the photos in the gallery.
+  video: ProductVideoSchema.optional(),
 
   // Price = precio original (antes del descuento).
   // Precio final = Math.round(price * (1 - discount)).
@@ -167,6 +176,7 @@ export const ProductSchema = ProductObjectSchema.superRefine((product, ctx) => {
   }
 })
 
+export type ProductVideo = z.infer<typeof ProductVideoSchema>
 export type ProductImage = z.infer<typeof ProductImageSchema>
 export type ProductMetal = z.infer<typeof ProductMetalSchema>
 export type ProductGemstone = z.infer<typeof ProductGemstoneSchema>

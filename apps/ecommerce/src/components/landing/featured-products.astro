@@ -3,9 +3,12 @@ import SectionHeading from '@/components/landing/section-heading.astro'
 import { ProductGrid } from '@/components/share/ProductGrid'
 import { productRepository } from '@/features/product/repository'
 
-const featured = (await productRepository.getProducts())
-  .filter((product) => product.trust?.featured)
-  .slice(0, 4)
+// Featured first, then the rest of the catalog, so the section always shows two full rows.
+const products = await productRepository.getProducts()
+const featured = [
+  ...products.filter((product) => product.trust?.featured),
+  ...products.filter((product) => !product.trust?.featured),
+].slice(0, 8)
 ---
 
 <section
@@ -15,7 +18,7 @@ const featured = (await productRepository.getProducts())
 >
   <SectionHeading id="destacados-title" title="Destacados">
     <a
-      href="#categorias"
+      href="/catalogo"
       class="text-foreground decoration-gold/60 hover:decoration-gold shrink-0 text-sm font-medium underline underline-offset-4"
     >
       Ver todo

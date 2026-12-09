@@ -9,27 +9,40 @@ import {
   BreadcrumbSeparator,
   BreadcrumbPage,
 } from '@/components/ui/breadcrumb'
+import { ProductList } from '@/components/share/ProductList'
+import {
+  productsForCategory,
+  suggestFromOtherCategories,
+} from '@/features/product/components/catalog'
 import { productRepository } from '@/features/product/repository'
+import { oncePerBuild } from '@/lib/cms/once-per-build'
 
+// Only static registry data here. `astro dev` caches getStaticPaths results, so a CMS fetch in
+// this function would freeze a failed (empty) response until the dev server restarts.
 export async function getStaticPaths() {
   const categories = await productRepository.getCategories()
 
-  return Promise.all(
-    categories.map(async (cat) => ({
-      params: { category: cat.slug },
-      props: {
-        products: await productRepository.getProductsByCategory(cat.slug),
-        label: cat.label,
-      },
-    }))
-  )
+  return categories.map((cat) => ({
+    params: { category: cat.slug },
+    props: { slug: cat.slug, label: cat.label, image: cat.image },
+  }))
 }
 
-const { products, label } = Astro.props
+const { slug, label, image } = Astro.props
+// shortcut: getProducts caps at 100 products; paginate past that
+// getProducts is already sorted by name, same order as getProductsByCategory
+const all = await oncePerBuild('products', () => productRepository.getProducts())
+const products = productsForCategory(all, slug)
+const suggested = suggestFromOtherCategories(all, slug)
+// og:image must be absolute
+const shareImage = image ? new URL(image, Astro.site).href : undefined
 ---
 
 <BaseLayout
   title={`${label} | Invictus Joyas`}
+  image={shareImage}
+  imageWidth={shareImage ? 800 : undefined}
+  imageHeight={shareImage ? 1000 : undefined}
   description={`Explora nuestra colección de ${label.toLowerCase()} en oro 18K.`}
 >
   <div class="mx-auto max-w-7xl px-4 pt-6 pb-14 md:px-6 md:pt-8 md:pb-24">
@@ -54,5 +67,16 @@ const { products, label } = Astro.props
     </header>
 
     <CategoryCatalog products={products} client:visible={{ rootMargin: '200px' }} />
+
+    {
+      suggested.length > 0 && (
+        <section aria-labelledby="suggested-title" class="mt-14 md:mt-24">
+          <h2 id="suggested-title" class="font-heading mb-8 text-[28px] leading-tight md:text-4xl">
+            Quizás te pueda interesar
+          </h2>
+          <ProductList products={suggested} client:visible={{ rootMargin: '200px' }} />
+        </section>
+      )
+    }
   </div>
 </BaseLayout>

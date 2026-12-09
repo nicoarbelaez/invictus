@@ -79,15 +79,20 @@ export const FIELDS: Record<FieldKey, FieldDefinition> = {
 
 // Menu and URL categories. Fixed in code: adding one means writing it here.
 export const CATEGORIES = [
-  { slug: 'anillos', label: 'Anillos', isMain: true },
-  { slug: 'cadenas', label: 'Cadenas', isMain: true },
-  { slug: 'pulseras', label: 'Pulseras', isMain: true },
-  { slug: 'tobilleras', label: 'Tobilleras', isMain: true },
-  { slug: 'manillas', label: 'Manillas', isMain: true },
-  { slug: 'aretes', label: 'Aretes', isMain: true },
-  { slug: 'dijes', label: 'Dijes', isMain: true },
-  { slug: 'broches', label: 'Broches', isMain: false },
-  { slug: 'otros', label: 'Otros', isMain: false },
+  { slug: 'anillos', label: 'Anillos', isMain: true, image: '/categories/anillos-800.webp' },
+  { slug: 'cadenas', label: 'Cadenas', isMain: true, image: '/categories/cadenas-800.webp' },
+  { slug: 'pulseras', label: 'Pulseras', isMain: true, image: '/categories/pulseras-800.webp' },
+  {
+    slug: 'tobilleras',
+    label: 'Tobilleras',
+    isMain: true,
+    image: '/categories/tobilleras-800.webp',
+  },
+  { slug: 'manillas', label: 'Manillas', isMain: true, image: '/categories/manillas-800.webp' },
+  { slug: 'aretes', label: 'Aretes', isMain: true, image: '/categories/aretes-800.webp' },
+  { slug: 'dijes', label: 'Dijes', isMain: true, image: '/categories/dijes-800.webp' },
+  { slug: 'broches', label: 'Broches', isMain: false, image: '/categories/broches-800.webp' },
+  { slug: 'otros', label: 'Otros', isMain: false, image: '/categories/otros-800.webp' },
 ] as const satisfies readonly ProductCategoryInfo[]
 
 export type CategorySlug = (typeof CATEGORIES)[number]['slug']

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { Product } from '@/features/product/domain'
-import { applyCatalogFilters, EMPTY_FILTERS } from './catalog'
+import {
+  applyCatalogFilters,
+  EMPTY_FILTERS,
+  productsForCategory,
+  relatedProducts,
+  suggestFromOtherCategories,
+} from './catalog'
 import { formatProductMeta, priceDisplay, productBadge, withVariant } from './product-meta'
 
 const make = (
@@ -89,5 +95,77 @@ describe('product meta', () => {
       original: null,
       badge: null,
     })
+  })
+})
+
+describe('suggestFromOtherCategories', () => {
+  const item = (id: string, category: string, featured = false) =>
+    make(id, 1, 'yellow', { category, ...(featured && { trust: { featured: true } }) })
+  const all = [
+    item('a1', 'aretes'),
+    item('p1', 'pulseras'),
+    item('c1', 'collares'),
+    item('c2', 'collares', true),
+    item('a2', 'aretes', true),
+    item('p2', 'pulseras'),
+    item('p3', 'pulseras'),
+  ]
+
+  it('excludes the category, puts featured first, keeps input order, caps at n', () => {
+    expect(ids(suggestFromOtherCategories(all, 'aretes'))).toEqual(['c2', 'p1', 'c1', 'p2'])
+    expect(ids(suggestFromOtherCategories(all, 'aretes', 2))).toEqual(['c2', 'p1'])
+  })
+
+  it('returns [] for empty input', () => {
+    expect(suggestFromOtherCategories([], 'aretes')).toEqual([])
+  })
+})
+
+describe('productsForCategory', () => {
+  const inCategory = [
+    make('a', 1, 'yellow', { category: 'cadenas' }),
+    make('b', 1, 'white', { category: 'anillos' }),
+    make('c', 1, 'rose', { category: 'cadenas' }),
+  ]
+
+  it('keeps only that category, in the input order', () => {
+    expect(ids(productsForCategory(inCategory, 'cadenas'))).toEqual(['a', 'c'])
+  })
+
+  it('is empty for a category with no pieces or an unknown slug, never throws', () => {
+    expect(productsForCategory(inCategory, 'broches')).toEqual([])
+    expect(productsForCategory(inCategory, 'nope')).toEqual([])
+    expect(productsForCategory([], 'cadenas')).toEqual([])
+  })
+
+  it('does not mutate the list it filters', () => {
+    const copy = [...inCategory]
+    productsForCategory(inCategory, 'cadenas')
+    expect(inCategory).toEqual(copy)
+  })
+})
+
+describe('relatedProducts', () => {
+  const all = [
+    make('a', 1, 'yellow', { category: 'cadenas' }),
+    make('b', 1, 'white', { category: 'anillos' }),
+    make('c', 1, 'rose', { category: 'cadenas' }),
+    make('d', 1, 'yellow', { category: 'dijes' }),
+    make('e', 1, 'yellow', { category: 'cadenas' }),
+    make('f', 1, 'yellow', { category: 'aretes' }),
+  ]
+
+  it('puts the same category first, then the rest, never the product itself', () => {
+    expect(ids(relatedProducts(all, all[0]))).toEqual(['c', 'e', 'b', 'd'])
+  })
+
+  it('always tries to fill the slots from the rest of the catalog', () => {
+    expect(ids(relatedProducts(all, all[3]))).toEqual(['a', 'b', 'c', 'e'])
+    expect(ids(relatedProducts(all, all[3], 5))).toHaveLength(5)
+  })
+
+  it('returns fewer when the catalog is small, and [] when it only has the product', () => {
+    expect(ids(relatedProducts(all.slice(0, 2), all[0]))).toEqual(['b'])
+    expect(relatedProducts([all[0]], all[0])).toEqual([])
   })
 })
