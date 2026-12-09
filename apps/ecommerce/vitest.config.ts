@@ -8,6 +8,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(root, './src'),
+      'astro:env/client': path.resolve(root, './src/test/astro-env-client.ts'),
     },
   },
   test: {

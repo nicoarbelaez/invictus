@@ -12,11 +12,12 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
 
 COPY apps/ecommerce apps/ecommerce
 
-# Placeholders satisfy env validation while CMS_MOCK=true; set real build args to use the CMS.
-ARG CMS_MOCK=true
-ARG CMS_URL=http://localhost:1337
-ARG CMS_TOKEN=mock
-RUN CMS_MOCK="$CMS_MOCK" CMS_URL="$CMS_URL" CMS_TOKEN="$CMS_TOKEN" pnpm --filter ecommerce build
+# Real values are required: the build reads the CMS and bakes SITE_URL (this environment's domain)
+# into canonical URLs, the sitemap and structured data. Pass all three as build args.
+ARG CMS_URL
+ARG CMS_TOKEN
+ARG SITE_URL
+RUN CMS_URL="$CMS_URL" CMS_TOKEN="$CMS_TOKEN" SITE_URL="$SITE_URL" pnpm --filter ecommerce build
 
 # Only the static output reaches the runtime image: no Node, no secrets.
 FROM nginxinc/nginx-unprivileged:1-alpine AS runner
