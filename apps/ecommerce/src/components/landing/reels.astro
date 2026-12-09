@@ -1,74 +1,131 @@
 ---
-import { ArrowUpRight, Play } from 'lucide-react'
-import { CMS_MOCK, INSTAGRAM_ACCESS_TOKEN } from 'astro:env/server'
 import SectionHeading from '@/components/landing/section-heading.astro'
-import { getInstagramReels, INSTAGRAM_HANDLE, INSTAGRAM_PROFILE_URL } from '@/lib/instagram'
+import SocialGlyph from '@/components/landing/social-glyph.astro'
+import { getSiteSettings } from '@/lib/cms/site-settings'
+import { cldImage, cldPoster, cldSrcSet, cldVideo } from '@/lib/media'
+import { getReels } from '@/lib/reels'
 
-// Finite row: 3 reels on desktop, 2 below lg (the third tile is hidden with CSS).
-const reels = (await getInstagramReels({ mock: CMS_MOCK, token: INSTAGRAM_ACCESS_TOKEN })).slice(
-  0,
-  3
-)
+const NETWORK_LABEL = { instagram: 'Instagram', tiktok: 'TikTok' } as const
+
+const [{ socialProfiles }, allReels] = await Promise.all([getSiteSettings(), getReels()])
+// Reels without a network (product links) have no panel to live in.
+const panels = socialProfiles.map((profile) => ({
+  profile,
+  reels: allReels.filter((r) => r.network === profile.network).slice(0, 3),
+}))
 ---
 
 {
-  reels.length > 0 && (
-    <section aria-labelledby="reels-title" class="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-24">
-      <SectionHeading id="reels-title" title="Desde nuestro Instagram" />
-      <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] lg:items-center lg:gap-12">
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-4 sm:flex-nowrap lg:flex-col lg:flex-wrap lg:items-start lg:gap-6">
-          <span
-            aria-hidden="true"
-            class="border-gold bg-surface font-heading text-foreground flex size-16 shrink-0 items-center justify-center rounded-full border-2 text-3xl lg:size-24 lg:text-5xl"
-          >
-            I
-          </span>
-          <div class="min-w-0 flex-1 lg:flex-none">
-            <p class="text-lg font-medium">@{INSTAGRAM_HANDLE}</p>
-            <p class="text-muted-foreground mt-1 text-sm leading-relaxed">
-              Piezas en oro 18K, el taller y lo nuevo de la colección.
-            </p>
-          </div>
-          <a
-            href={INSTAGRAM_PROFILE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="bg-foreground text-primary-foreground focus-visible:ring-ring inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-offset-2 max-sm:w-full sm:px-7"
-          >
-            Seguir en Instagram
-            <ArrowUpRight aria-hidden="true" class="size-4" />
-          </a>
-        </div>
-        <ul class="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3">
-          {reels.map((reel, i) => (
-            <li class={i === 2 ? 'hidden lg:block' : ''}>
-              <a
-                href={reel.permalink}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Ver reel en Instagram: ${reel.caption || 'sin descripción'}`}
-                class="group focus-visible:ring-ring bg-surface relative block aspect-[9/16] overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-              >
+  panels.length > 0 && (
+    <section aria-labelledby="social-title" class="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-24">
+      <SectionHeading id="social-title" title="Síguenos" />
+      <div class="grid gap-10 md:grid-cols-2 md:gap-8 lg:gap-12">
+        {panels.map(({ profile, reels }) => {
+          const label = NETWORK_LABEL[profile.network]
+          return (
+            <article aria-labelledby={`social-${profile.network}-name`} class="min-w-0">
+              <div class="bg-surface border-border flex flex-wrap items-center gap-x-4 gap-y-4 border p-5 md:p-6">
                 <img
-                  src={reel.posterUrl}
+                  src="/icon.svg"
                   alt=""
-                  loading="lazy"
-                  class="size-full object-cover transition-transform duration-250 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                  width="80"
+                  height="80"
+                  class="border-border bg-surface size-16 shrink-0 rounded-full border object-contain p-1.5 md:size-20"
                 />
-                <span
-                  aria-hidden="true"
-                  class="bg-foreground/60 text-primary-foreground absolute top-3 right-3 flex size-9 items-center justify-center rounded-full"
+                <div class="min-w-0 flex-1">
+                  <h3
+                    id={`social-${profile.network}-name`}
+                    class="font-heading text-xl leading-tight"
+                  >
+                    {profile.name ?? label}
+                  </h3>
+                  <p class="text-muted-foreground mt-1 flex items-center gap-1.5 text-sm">
+                    <SocialGlyph network={profile.network} size={16} />
+                    <span>@{profile.username}</span>
+                  </p>
+                </div>
+                {profile.bio && (
+                  <p class="text-muted-foreground line-clamp-2 w-full text-sm leading-relaxed">
+                    {profile.bio}
+                  </p>
+                )}
+                <a
+                  href={profile.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="border-foreground hover:bg-foreground hover:text-primary-foreground focus-visible:ring-ring inline-flex h-11 items-center justify-center gap-2 rounded-full border px-6 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-offset-2 max-sm:w-full"
                 >
-                  <Play class="size-4 fill-current" />
-                </span>
-                <span class="from-foreground/70 text-primary-foreground absolute inset-x-0 bottom-0 bg-gradient-to-t to-transparent p-3 pt-10 text-sm leading-snug">
-                  <span class="line-clamp-2">{reel.caption}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
+                  <SocialGlyph network={profile.network} size={16} />
+                  Seguir en {label}
+                </a>
+              </div>
+              {reels.length > 0 && (
+                <ul class="mt-3 grid grid-cols-3 gap-1.5 md:gap-2">
+                  {reels.map((reel) => (
+                    <li>
+                      <a
+                        href={reel.permalink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Ver en ${label}: ${reel.caption || 'sin descripción'}`}
+                        class="group focus-visible:ring-ring bg-surface relative block aspect-[9/16] overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                      >
+                        {reel.videoUrl ? (
+                          <video
+                            src={cldVideo(reel.videoUrl)}
+                            poster={cldPoster(reel.videoUrl) ?? reel.posterUrl}
+                            muted
+                            loop
+                            playsinline
+                            preload="none"
+                            data-reel-video
+                            class="size-full object-cover transition-transform duration-250 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                          />
+                        ) : (
+                          <img
+                            src={cldImage(reel.posterUrl, 400)}
+                            srcset={cldSrcSet(reel.posterUrl, [400, 800])}
+                            sizes="(min-width: 1024px) 15vw, 30vw"
+                            alt=""
+                            loading="lazy"
+                            class="size-full object-cover transition-transform duration-250 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                          />
+                        )}
+                        <SocialGlyph
+                          network={profile.network}
+                          size={28}
+                          class="absolute top-2 right-2 size-7"
+                        />
+                        <span class="from-foreground/70 text-primary-foreground absolute inset-x-0 bottom-0 bg-gradient-to-t to-transparent p-2 pt-10 max-sm:hidden md:p-3">
+                          <span class="line-clamp-2 text-[13px] leading-snug">{reel.caption}</span>
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </article>
+          )
+        })}
       </div>
     </section>
   )
 }
+
+<script>
+  // Hover/focus-play only; touch devices keep the poster and open the link.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  document.querySelectorAll<HTMLVideoElement>('video[data-reel-video]').forEach((video) => {
+    const link = video.closest('a')
+    if (!link || reduce) return
+    const play = () => void video.play().catch(() => {})
+    const stop = () => {
+      video.pause()
+      video.currentTime = 0
+    }
+    link.addEventListener('pointerenter', play)
+    link.addEventListener('pointerleave', stop)
+    link.addEventListener('focus', play)
+    link.addEventListener('blur', stop)
+  })
+</script>

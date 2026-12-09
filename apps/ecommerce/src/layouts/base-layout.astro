@@ -1,6 +1,5 @@
 ---
 import BaseHead from '@/components/base-head.astro'
-import AnnouncementBar from '@/components/global/announcement-bar.astro'
 import WhatsappBubble from '@/components/global/whatsapp-bubble.astro'
 import Footer from '@/components/global/footer.astro'
 import { NavBar } from '@/components/global/nav-bar'
@@ -14,6 +13,8 @@ interface Props {
   description?: string
   keywords?: string[]
   image?: string
+  imageWidth?: number
+  imageHeight?: number
   canonicalURL?: string
   type?: 'website' | 'article' | 'product'
   productName?: string
@@ -26,6 +27,8 @@ const {
   description,
   keywords,
   image,
+  imageWidth,
+  imageHeight,
   canonicalURL,
   type,
   productName,
@@ -39,8 +42,11 @@ const toNavCategory = (c: (typeof categories)[number]) => ({
   label: c.label == '' ? c.slug : c.label,
   href: `/category/${c.slug}`,
 })
-// The menu lists main categories only; the footer links every category.
-const navCategories = categories.filter((c) => c.isMain !== false).map(toNavCategory)
+// The mobile drawer lists every category; the desktop bar hides secondary ones (keeps one line).
+const navCategories = categories.map((c) => ({
+  ...toNavCategory(c),
+  secondary: c.isMain === false,
+}))
 const footerCategories = categories.map(toNavCategory)
 ---
 
@@ -51,6 +57,8 @@ const footerCategories = categories.map(toNavCategory)
       description={description}
       keywords={keywords}
       image={image}
+      imageWidth={imageWidth}
+      imageHeight={imageHeight}
       canonicalURL={canonicalURL}
       type={type}
       productName={productName}
@@ -67,7 +75,15 @@ const footerCategories = categories.map(toNavCategory)
       Saltar al contenido
     </a>
 
-    <AnnouncementBar />
+    {
+      site.announcement && (
+        <div class="bg-foreground text-primary-foreground">
+          <p class="mx-auto flex h-9 max-w-7xl items-center justify-center px-4 text-center text-[13px]">
+            {site.announcement}
+          </p>
+        </div>
+      )
+    }
 
     <NavBar
       categories={navCategories}
@@ -84,7 +100,11 @@ const footerCategories = categories.map(toNavCategory)
         <slot />
       </main>
 
-      <Footer categories={footerCategories} siteName={site.siteName} />
+      <Footer
+        categories={footerCategories}
+        siteName={site.siteName}
+        socialProfiles={site.socialProfiles}
+      />
     </div>
   </body>
 </html>
