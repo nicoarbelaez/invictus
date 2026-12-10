@@ -72,7 +72,7 @@ async function main() {
       }
       const data = {
         ...product,
-        Descripcion: `${product.Nombre}. Producto de prueba para el catálogo local; no está a la venta.`,
+        Descripcion: `${product.Nombre}. Pieza de muestra del catálogo.`,
         Imagenes: await mediaList(product.Imagenes),
       }
       if (product.Video) data.Video = await media(product.Video)

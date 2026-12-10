@@ -3,11 +3,11 @@
 | Campo         | Valor      |
 | ------------- | ---------- |
 | **ID**        | `2026-12-09-cms-admin-versiones-mezcladas` |
-| **Estado**    | `in_progress` |
+| **Estado**    | `fixed` |
 | **Área**      | `cms` |
 | **Severidad** | `high` |
 | **Abierto**   | 2026-12-09 |
-| **Cerrado**   | — |
+| **Cerrado**   | 2026-12-09 |
 
 ## Problema
 
@@ -25,11 +25,10 @@ Se reprodujo con `npm` 10.9.9 (`node:22-alpine`, el del Dockerfile): 3 copias de
 
 ## Cómo se arregló
 
-> Pendiente de verificar en producción tras el deploy.
-
-- Cambios: `apps/cms/package.json`, `pnpm-lock.yaml`, `apps/cms/Dockerfile`, `apps/cms/scripts/check-strapi-versions.cjs`, `apps/cms/src/strapi-versions.test.ts`.
-- Verificado antes del deploy: una instalación real con `npm install` en `node:22-alpine` termina bien, el verificador pasa y queda una sola copia de `@strapi/admin` (5.65.0). Sobre el árbol roto de producción el verificador falla y lista los paquetes en 5.66.0.
-- Cómo verificar después del deploy: dentro del contenedor, `node scripts/check-strapi-versions.cjs node_modules` debe salir con código 0 y el panel debe abrir Media Library y crear tokens.
+- Cambios (PR #7): `apps/cms/package.json`, `pnpm-lock.yaml`, `apps/cms/Dockerfile`, `apps/cms/scripts/check-strapi-versions.cjs`, `apps/cms/src/strapi-versions.test.ts` y el workflow de CI, que ahora ejecuta los tests del CMS.
+- Antes del deploy: una instalación real con `npm install` en `node:22-alpine` termina bien, el verificador pasa y queda una sola copia de `@strapi/admin` (5.65.0). Sobre el árbol roto de producción el verificador falla y lista los paquetes en 5.66.0.
+- Después del deploy (2026-12-09, 15:39 UTC): dentro del contenedor, `node scripts/check-strapi-versions.cjs node_modules` sale con código 0; `@strapi/admin` y `@strapi/data-transfer` están en 5.65.0 y hay una sola copia de `@strapi/admin`. El CMS está healthy y `/admin` responde 200.
+- En un navegador real (Chromium, sin sesión) el panel carga sin errores de consola ni de página: se dibuja el login y las rutas protegidas (`/admin/plugins/upload`, `/admin/settings/admin-tokens`) redirigen al login. No se probaron las pantallas autenticadas, que requieren la sesión de un administrador. Si Media Library o la creación de tokens siguen fallando con sesión iniciada, reabrir este incidente.
 
 ## Nota relacionada
 
