@@ -28,7 +28,11 @@ Se reprodujo con `npm` 10.9.9 (`node:22-alpine`, el del Dockerfile): 3 copias de
 - Cambios (PR #7): `apps/cms/package.json`, `pnpm-lock.yaml`, `apps/cms/Dockerfile`, `apps/cms/scripts/check-strapi-versions.cjs`, `apps/cms/src/strapi-versions.test.ts` y el workflow de CI, que ahora ejecuta los tests del CMS.
 - Antes del deploy: una instalación real con `npm install` en `node:22-alpine` termina bien, el verificador pasa y queda una sola copia de `@strapi/admin` (5.65.0). Sobre el árbol roto de producción el verificador falla y lista los paquetes en 5.66.0.
 - Después del deploy (2026-12-09, 15:39 UTC): dentro del contenedor, `node scripts/check-strapi-versions.cjs node_modules` sale con código 0; `@strapi/admin` y `@strapi/data-transfer` están en 5.65.0 y hay una sola copia de `@strapi/admin`. El CMS está healthy y `/admin` responde 200.
-- En un navegador real (Chromium, sin sesión) el panel carga sin errores de consola ni de página: se dibuja el login y las rutas protegidas (`/admin/plugins/upload`, `/admin/settings/admin-tokens`) redirigen al login. No se probaron las pantallas autenticadas, que requieren la sesión de un administrador. Si Media Library o la creación de tokens siguen fallando con sesión iniciada, reabrir este incidente.
+- Prueba A/B en un navegador real (Chromium) con copias desechables de la imagen, cada una con su propia base de datos vacía, claves aleatorias, credenciales de Cloudinary falsas y un usuario de administrador de prueba (nada de producción):
+  - Imagen anterior, reconstruida desde el commit `77d0356`: Media Library falla con "`useRBAC` must be used within `Auth`" y las pantallas de tokens (lista y creación) con "Cannot read properties of undefined (reading 'merge')", la misma familia que `invalidatesTags`. Se reproduce el error reportado.
+  - Imagen actual: login, inicio, Media Library, lista de tokens de API y de administrador, y la creación de un token de API y de uno de administrador funcionan (7 de 7).
+- Lo que no cubre: la base de datos ni la sesión reales de producción. No se inició sesión en el panel de producción. Si Media Library o la creación de tokens siguen fallando allí con sesión iniciada, reabrir este incidente.
+- Cómo repetir la prueba: levantar la imagen con un Postgres vacío (`DATABASE_CLIENT=postgres`, `IS_PROXIED=false`, `PUBLIC_URL=http://localhost:<puerto>`, claves nuevas), crear un usuario con `strapi admin:create-user` y recorrer esas pantallas con Playwright. Para el control, reconstruir la imagen del commit `77d0356`.
 
 ## Nota relacionada
 
