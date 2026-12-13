@@ -1,0 +1,39 @@
+---
+import BaseLayout from '@/layouts/base-layout.astro'
+import { SearchResults } from '@/features/search/components/search-results'
+import {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbSeparator,
+  BreadcrumbPage,
+} from '@/components/ui/breadcrumb'
+import { toCardProduct } from '@/features/product/domain'
+import { productRepository } from '@/features/product/repository'
+
+// shortcut: getProducts caps at 100 products (same as /catalogo); paginate past that
+const products = (await productRepository.getProducts()).map(toCardProduct)
+---
+
+<BaseLayout
+  title="Buscar joyas | Invictus Joyas"
+  description="Busca anillos, cadenas, dijes, aretes y pulseras en oro 18K."
+  noIndex
+>
+  <div class="mx-auto max-w-7xl px-4 pt-6 pb-14 md:px-6 md:pt-8 md:pb-24">
+    <Breadcrumb className="mb-8 md:mb-10">
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/">Inicio</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>Búsqueda</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+
+    <SearchResults products={products} client:only="react" />
+  </div>
+</BaseLayout>

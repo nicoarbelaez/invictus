@@ -20,6 +20,7 @@ interface Props {
   productName?: string
   category?: string
   className?: string
+  noIndex?: boolean
 }
 
 const {
@@ -34,6 +35,7 @@ const {
   productName,
   category,
   className,
+  noIndex,
 } = Astro.props
 
 const [categories, site] = await Promise.all([productRepository.getCategories(), getSiteSettings()])
@@ -63,6 +65,7 @@ const footerCategories = categories.map(toNavCategory)
       type={type}
       productName={productName}
       category={category}
+      noIndex={noIndex}
       site={site}
     />
   </head>
