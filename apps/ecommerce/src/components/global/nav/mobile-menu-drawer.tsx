@@ -1,6 +1,7 @@
 'use client'
 
-import { Heart, Menu, ShoppingBag, X } from 'lucide-react'
+import * as React from 'react'
+import { Menu, ShoppingBag, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -12,11 +13,20 @@ import {
 } from '@/components/ui/sheet'
 import { useWishlistStore } from '@/features/product/store'
 import { useCartStore, useCartUIStore } from '@/features/cart/store'
+import { cn } from '@/lib/utils'
 import { CountBadge } from '@/components/share'
 import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion'
+import {
+  ABOUT_HREF,
   CATALOG_HREF,
-  GOLD_BUYING_HREF,
   NavBrand,
+  SERVICES,
+  WISHLIST_HREF,
   iconButtonClass,
   type NavCategory,
 } from '@/components/global/nav'
@@ -27,8 +37,15 @@ interface MobileMenuDrawerProps {
   currentPath: string
 }
 
-const drawerLinkClass =
-  'flex h-12 items-center rounded-md px-3 font-sans font-medium text-xl text-foreground focus-ring transition-colors hover:bg-muted aria-[current=page]:underline decoration-gold underline-offset-[6px]'
+/** Section rows: accordion triggers and the plain Favoritos / Sobre nosotros links share one look. */
+const sectionClass =
+  'flex w-full items-center rounded-sm py-4 font-heading text-2xl font-medium text-foreground focus-ring hover:no-underline'
+
+const itemClass =
+  'flex min-h-11 items-center rounded-sm text-base text-foreground/80 focus-ring transition-colors hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:underline decoration-gold underline-offset-[6px]'
+
+// Joyas starts open; it closes like any section (single accordion: opening another closes it).
+const DEFAULT_SECTION = 'joyas'
 
 export function MobileMenuDrawer({ categories, siteName, currentPath }: MobileMenuDrawerProps) {
   const wishlistCount = useWishlistStore((state) => state.ids.length)
@@ -38,6 +55,8 @@ export function MobileMenuDrawer({ categories, siteName, currentPath }: MobileMe
   )
 
   const openSheet = useCartUIStore((state) => state.openSheet)
+  const [section, setSection] = React.useState(DEFAULT_SECTION)
+  const current = (href: string) => (currentPath === href ? 'page' : undefined)
 
   return (
     <Sheet>
@@ -55,7 +74,7 @@ export function MobileMenuDrawer({ categories, siteName, currentPath }: MobileMe
       >
         <SheetHeader className="flex-row items-center justify-between border-b px-3 py-3">
           <SheetTitle className="sr-only">Menú de navegación</SheetTitle>
-          <NavBrand className="px-1" siteName={siteName} variant="mobile" />
+          <NavBrand className="px-1" siteName={siteName} variant="drawer" />
           <SheetClose asChild>
             <Button
               variant="ghost"
@@ -68,44 +87,72 @@ export function MobileMenuDrawer({ categories, siteName, currentPath }: MobileMe
           </SheetClose>
         </SheetHeader>
 
-        <nav aria-label="Menú principal" className="flex-1 overflow-y-auto px-3 py-6">
-          <ul>
-            {[...categories, { label: 'Ver todo', href: CATALOG_HREF }].map((category) => (
-              <li key={category.href}>
-                <a
-                  href={category.href}
-                  aria-current={currentPath === category.href ? 'page' : undefined}
-                  className={drawerLinkClass}
-                >
-                  {category.label}
-                </a>
-              </li>
-            ))}
-          </ul>
+        <nav aria-label="Menú principal" className="flex-1 overflow-y-auto px-5 py-2">
+          <Accordion type="single" collapsible value={section} onValueChange={setSection}>
+            <AccordionItem value="joyas" className="border-b">
+              <AccordionTrigger className={sectionClass}>Joyas</AccordionTrigger>
+              <AccordionContent className="pb-4 [&_a]:no-underline">
+                <ul>
+                  {categories.map((category) => (
+                    <li key={category.href}>
+                      <a
+                        href={category.href}
+                        aria-current={current(category.href)}
+                        className={itemClass}
+                      >
+                        {category.label}
+                      </a>
+                    </li>
+                  ))}
+                  <li>
+                    <a
+                      href={CATALOG_HREF}
+                      aria-current={current(CATALOG_HREF)}
+                      className={cn(itemClass, 'text-foreground font-medium')}
+                    >
+                      Ver todas las joyas
+                    </a>
+                  </li>
+                </ul>
+              </AccordionContent>
+            </AccordionItem>
 
-          <div className="mt-6 border-t pt-6">
-            <a
-              href={GOLD_BUYING_HREF}
-              aria-current={currentPath === GOLD_BUYING_HREF ? 'page' : undefined}
-              className={drawerLinkClass}
-            >
-              Compramos tu oro
-            </a>
-            <p className="text-muted-foreground px-3 text-sm">
-              Cotizamos tus piezas de oro por WhatsApp.
-            </p>
-          </div>
+            <AccordionItem value="servicios" className="border-b">
+              <AccordionTrigger className={sectionClass}>Servicios</AccordionTrigger>
+              <AccordionContent className="pb-4 [&_a]:no-underline">
+                <ul>
+                  {SERVICES.map((service) => (
+                    <li key={service.href}>
+                      <a
+                        href={service.href}
+                        aria-current={current(service.href)}
+                        className={cn(itemClass, 'flex-col items-start justify-center py-2')}
+                      >
+                        <span>{service.label}</span>
+                        <span className="text-muted-foreground text-sm">{service.description}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+
+          <a
+            href={WISHLIST_HREF}
+            aria-current={current(WISHLIST_HREF)}
+            className={cn(sectionClass, 'justify-between border-b')}
+          >
+            Favoritos
+            <CountBadge count={wishlistCount} className="font-sans" />
+          </a>
+
+          <a href={ABOUT_HREF} aria-current={current(ABOUT_HREF)} className={sectionClass}>
+            Sobre nosotros
+          </a>
         </nav>
 
-        <div className="grid shrink-0 grid-cols-2 gap-2 border-t p-4">
-          <Button variant="outline" className="w-full min-w-0 justify-center gap-2 px-3" asChild>
-            <a href="/wishlist">
-              <Heart strokeWidth={1.5} />
-              <span>Favoritos</span>
-              <CountBadge count={wishlistCount} className="shrink-0" />
-            </a>
-          </Button>
-
+        <div className="shrink-0 border-t p-4">
           <SheetClose asChild>
             <Button
               variant="outline"

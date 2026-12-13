@@ -4,11 +4,15 @@ import { cn } from '@/lib/utils'
 interface NavBrandProps {
   className?: string
   siteName: string
-  variant: 'desktop' | 'mobile'
+  variant: 'desktop' | 'mobile' | 'drawer'
 }
 
 export function NavBrand({ className, siteName, variant }: NavBrandProps) {
-  const { width, height } = BRAND.logo[variant]
+  // The sidebar shows the wolf; the header bars keep the wordmark (LCP: eager, high priority).
+  const drawer = variant === 'drawer'
+  const { src, width, height } = drawer
+    ? BRAND.imagotipo
+    : { src: BRAND.logo.src, ...BRAND.logo[variant] }
   return (
     <a
       href="/"
@@ -16,12 +20,12 @@ export function NavBrand({ className, siteName, variant }: NavBrandProps) {
       aria-label={siteName}
     >
       <img
-        src={BRAND.logo.src}
+        src={src}
         alt={siteName}
         width={width}
         height={height}
         loading="eager"
-        fetchPriority="high"
+        fetchPriority={drawer ? 'auto' : 'high'}
         decoding="async"
       />
     </a>

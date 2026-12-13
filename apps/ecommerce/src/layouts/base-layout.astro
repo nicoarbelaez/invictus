@@ -44,11 +44,8 @@ const toNavCategory = (c: (typeof categories)[number]) => ({
   label: c.label == '' ? c.slug : c.label,
   href: `/category/${c.slug}`,
 })
-// The mobile drawer lists every category; the desktop bar hides secondary ones (keeps one line).
-const navCategories = categories.map((c) => ({
-  ...toNavCategory(c),
-  secondary: c.isMain === false,
-}))
+// The nav panels show a category photo; the footer only needs the link.
+const navCategories = categories.map((c) => ({ ...toNavCategory(c), image: c.image }))
 const footerCategories = categories.map(toNavCategory)
 ---
 

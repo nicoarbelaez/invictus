@@ -1,6 +1,6 @@
 'use client'
 
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Loader2, Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
@@ -31,14 +31,32 @@ const preload = () => {
   import('@/features/search/hooks/use-search').then((m) => m.preloadSearch()).catch(() => {})
 }
 
-export function NavSearch() {
+/** `shortcut` (Ctrl/⌘ + K) goes on one instance only: the header mounts a desktop and a mobile one. */
+export function NavSearch({ shortcut = false }: { shortcut?: boolean }) {
+  const [open, setOpen] = useState(false)
+
+  // Opens only: with the panel open, cmdk uses Ctrl+K to move up, and Esc closes.
+  useEffect(() => {
+    if (!shortcut) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key?.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey)) return
+      if (event.shiftKey || event.altKey) return
+      event.preventDefault()
+      preload()
+      setOpen(true)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [shortcut])
+
   return (
-    <Sheet>
+    <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button
           variant="ghost"
           className="h-10 min-w-10 gap-2 px-2.5 md:px-3"
           aria-label="Buscar"
+          aria-keyshortcuts={shortcut ? 'Control+K Meta+K' : undefined}
           onPointerEnter={preload}
           onFocus={preload}
         >

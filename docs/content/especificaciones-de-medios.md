@@ -130,7 +130,7 @@ Las categorías son fijas (no se administran en el CMS): Anillos, Cadenas, Pulse
 | Categoría sin foto | Muestra una imagen mock de reserva (hoy Broches y Otros si faltan). |
 | Imagen al compartir | La imagen de la categoría se usa como imagen social de su página. |
 
-Cantidad: 9 tarjetas en el bento (1 grande y 8 pequeñas) y la página `/catalogo` con todas.
+Cantidad: 9 tarjetas en el bento (1 grande y 8 pequeñas) y la página `/catalog` con todas.
 
 Fuente técnica: `apps/ecommerce/src/features/product/domain/product-types.ts` (`CATEGORIES`), `apps/ecommerce/src/components/landing/category-mosaic.astro`, `design/DESIGN.md` sección "Bento de categorías".
 

@@ -4,7 +4,7 @@ import { Heart, ShoppingBag } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { CountBadge } from '@/components/share'
-import { iconButtonClass } from '@/components/global/nav'
+import { WISHLIST_HREF, iconButtonClass } from '@/components/global/nav'
 import { useWishlistStore } from '@/features/product/store'
 import { useCartStore, useCartUIStore } from '@/features/cart/store'
 
@@ -33,7 +33,7 @@ export function NavActions({ className, cartOnly = false }: NavActionsProps) {
             aria-label={`Favoritos${wishlistCount > 0 ? ` (${wishlistCount})` : ''}`}
             asChild
           >
-            <a href="/wishlist">
+            <a href={WISHLIST_HREF}>
               <Heart className="size-5" strokeWidth={1.5} />
             </a>
           </Button>

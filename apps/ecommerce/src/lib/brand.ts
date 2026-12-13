@@ -6,6 +6,12 @@ export const BRAND = {
     desktop: { width: 142, height: 36 },
     mobile: { width: 115, height: 29 },
   },
+  /**
+   * Wolf + wordmark (viewBox 1252.41 x 530) for the mobile sidebar header; loads only when it opens.
+   * 164 px (compared with 140 and 188): the wordmark (61% of the width, ~100 px) stays just below the
+   * 115 px bar logo, so the bar leads. Brand guide minimum for this logo: 140 px wide.
+   */
+  imagotipo: { src: '/brand/imagotipo-horizontal.svg', width: 164, height: 69 },
   /** Schema.org logo: 1024x433 PNG, well above Google's 112 px minimum. Prefix with SITE_URL. */
   schemaLogo: '/brand/imagotipo-horizontal-color-1024.png',
 } as const

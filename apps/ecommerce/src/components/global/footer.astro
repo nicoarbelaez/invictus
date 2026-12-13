@@ -2,7 +2,12 @@
 import { MessageCircle } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { CATALOG_HREF, GOLD_BUYING_HREF, type NavCategory } from '@/components/global/nav'
+import {
+  ABOUT_HREF,
+  CATALOG_HREF,
+  GOLD_BUYING_HREF,
+  type NavCategory,
+} from '@/components/global/nav'
 import { PHONE, WHATSAPP_NUMBER } from '@/config/site'
 import SocialGlyph from '@/components/landing/social-glyph.astro'
 import type { SocialProfile } from '@/lib/cms/social-profiles'
@@ -88,6 +93,9 @@ const headingClass = 'text-foreground text-sm font-medium'
         </li>
         <li>
           <a href={GOLD_BUYING_HREF} class={linkClass}>Compramos tu oro</a>
+        </li>
+        <li>
+          <a href={ABOUT_HREF} class={linkClass}>Sobre nosotros</a>
         </li>
       </ul>
     </nav>
