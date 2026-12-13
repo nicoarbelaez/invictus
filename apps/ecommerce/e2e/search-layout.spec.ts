@@ -89,3 +89,13 @@ test('/search page does not overflow', async ({ page }) => {
   ])
   expect(scrollWidth).toBeLessThanOrEqual(innerWidth)
 })
+
+for (const query of ['', 'anillo', 'zxqvbn']) {
+  test(`results keep a gap below the input (query "${query}")`, async ({ page }) => {
+    await openSearch(page, query)
+    const input = await page.locator('[data-slot=input-group]').boundingBox()
+    const first = page.locator(`${SCROLL} :is([cmdk-group-heading], [cmdk-item])`).first()
+    const box = await first.boundingBox()
+    expect(box!.y - (input!.y + input!.height)).toBeGreaterThanOrEqual(12)
+  })
+}

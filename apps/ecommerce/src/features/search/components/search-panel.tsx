@@ -177,7 +177,7 @@ export function SearchPanel({ action }: { action?: ReactNode }) {
       <div
         data-testid="search-scroll"
         onKeyDown={keepNativeEnter}
-        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 pb-4 md:px-6"
+        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 pt-3 pb-4 md:px-6"
       >
         <CommandList className="max-h-none overflow-visible">
           {!q && index && (
