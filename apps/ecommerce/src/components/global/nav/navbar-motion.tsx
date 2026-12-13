@@ -1,17 +1,8 @@
 'use client'
 
 import * as React from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { useNavScroll } from '@/components/global/nav'
-
-const variants = {
-  visible: { y: 0 },
-  hidden: { y: '-100%' },
-}
-
-const BASE_TRANSITION = { duration: 0.28, ease: [0.22, 1, 0.36, 1] as const }
-const INSTANT_TRANSITION = { duration: 0 }
 
 interface NavbarMotionProps {
   children: React.ReactNode
@@ -19,9 +10,9 @@ interface NavbarMotionProps {
 }
 
 // Sticky (not fixed) so the static announcement bar above scrolls away and no spacer is needed.
+// CSS transition instead of framer-motion: same easing, no animation library in the shared bundle.
 export function NavbarMotion({ children, className }: NavbarMotionProps) {
   const isVisible = useNavScroll()
-  const shouldReduceMotion = useReducedMotion()
 
   // Shared signal so sticky UI (e.g. the product buy card) can follow the header.
   React.useEffect(() => {
@@ -29,14 +20,14 @@ export function NavbarMotion({ children, className }: NavbarMotionProps) {
   }, [isVisible])
 
   return (
-    <motion.header
-      initial={false}
-      variants={variants}
-      animate={isVisible ? 'visible' : 'hidden'}
-      transition={shouldReduceMotion ? INSTANT_TRANSITION : BASE_TRANSITION}
-      className={cn('bg-background sticky top-0 z-50 border-b', className)}
+    <header
+      data-visible={isVisible}
+      className={cn(
+        'bg-background sticky top-0 z-50 border-b transition-transform duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] data-[visible=false]:-translate-y-full motion-reduce:transition-none',
+        className
+      )}
     >
       {children}
-    </motion.header>
+    </header>
   )
 }
