@@ -2,9 +2,10 @@
 import BaseLayout from '@/layouts/base-layout.astro'
 import { WishlistView } from '@/features/product/components/wishlist-view'
 import { RecommendedProducts } from '@/features/cart/components'
+import { toCardProduct } from '@/features/product/domain'
 import { productRepository } from '@/features/product/repository'
 
-const products = await productRepository.getProducts()
+const products = (await productRepository.getProducts()).map(toCardProduct)
 ---
 
 <BaseLayout

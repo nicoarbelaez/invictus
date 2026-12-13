@@ -26,3 +26,4 @@ export {
   ProductSchema,
 } from './product.schema'
 export * from './product-types'
+export { toCardProduct } from './card-product'
