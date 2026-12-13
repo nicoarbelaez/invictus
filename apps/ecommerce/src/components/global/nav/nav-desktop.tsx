@@ -15,7 +15,7 @@ export const GOLD_BUYING_HREF = '/compramos-tu-oro'
 export const CATALOG_HREF = '/catalogo'
 
 export const navLinkClass =
-  'text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground decoration-gold rounded-sm text-sm font-medium underline-offset-[6px] transition-colors outline-none hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:underline'
+  'text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground decoration-gold rounded-sm text-sm font-medium underline-offset-[6px] transition-colors focus-ring hover:underline focus-visible:underline aria-[current=page]:underline'
 
 // shortcut: Button size="icon" is 32px; header icons need a 40px target. Move to a cva size if reused.
 export const iconButtonClass = 'size-10'

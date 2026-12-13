@@ -25,9 +25,7 @@ export function WishlistView({ products }: WishlistViewProps) {
     <div className="mx-auto max-w-7xl px-4 py-10 md:px-6 md:py-16">
       <div className="mb-8 flex items-end justify-between gap-4 md:mb-12">
         <div>
-          <h1 className="font-heading text-[28px] leading-tight font-medium md:text-4xl">
-            Favoritos
-          </h1>
+          <h1 className="type-page">Favoritos</h1>
           {count > 0 && (
             <p className="text-muted-foreground mt-2 text-sm tabular-nums">
               {count} {count === 1 ? 'pieza' : 'piezas'}

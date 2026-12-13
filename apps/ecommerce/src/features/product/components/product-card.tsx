@@ -53,10 +53,7 @@ export function ProductCard({
       }}
     >
       <article className={cn('group/card relative flex h-full w-full flex-col', className)}>
-        <a
-          href={href}
-          className="focus-visible:ring-ring/50 flex flex-1 flex-col outline-none focus-visible:ring-3"
-        >
+        <a href={href} className="focus-ring flex flex-1 flex-col">
           <ProductCardImage />
           <div className="flex-1 space-y-1 pt-3">
             <h3 className="line-clamp-2 min-h-[2.75em] text-sm leading-snug font-medium md:text-[15px]">

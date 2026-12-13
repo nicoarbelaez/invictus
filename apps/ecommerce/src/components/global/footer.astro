@@ -27,8 +27,10 @@ const openingHours = [
   'Sábados, 9:00 a. m. a 1:00 p. m.',
 ]
 
-const linkClass =
-  'text-muted-foreground hover:text-foreground decoration-gold focus-visible:ring-ring rounded-sm underline-offset-4 transition-colors outline-none hover:underline focus-visible:ring-2'
+const linkClass = cn(
+  buttonVariants({ variant: 'subtle' }),
+  'h-auto justify-start px-0 text-sm font-normal whitespace-normal'
+)
 const headingClass = 'text-foreground text-sm font-medium'
 ---
 
@@ -45,7 +47,7 @@ const headingClass = 'text-foreground text-sm font-medium'
         href={whatsappHref}
         target="_blank"
         rel="noopener noreferrer"
-        class={cn(buttonVariants({ variant: 'link' }), 'mt-5 h-auto px-0')}
+        class={cn(buttonVariants({ variant: 'link' }), 'mt-5')}
       >
         <MessageCircle className="text-gold" strokeWidth={1.5} aria-hidden="true" />
         Escribir por WhatsApp
@@ -59,7 +61,7 @@ const headingClass = 'text-foreground text-sm font-medium'
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Invictus en ${NETWORK_LABEL[profile.network]}`}
-                class="focus-visible:ring-ring flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-2"
+                class="focus-ring flex size-11 items-center justify-center rounded-full"
               >
                 <SocialGlyph network={profile.network} size={28} />
               </a>

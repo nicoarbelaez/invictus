@@ -73,10 +73,7 @@ export function RecommendedProducts({
         aria-labelledby={`recs-${source}`}
         className="mx-auto w-full max-w-7xl px-4 pb-16 md:px-6 md:pb-24"
       >
-        <h2
-          id={`recs-${source}`}
-          className="font-heading mb-6 text-[26px] font-medium md:mb-8 md:text-[32px]"
-        >
+        <h2 id={`recs-${source}`} className="type-section mb-6 md:mb-8">
           {HEADING[source]}
         </h2>
         <ProductGrid products={picks} />

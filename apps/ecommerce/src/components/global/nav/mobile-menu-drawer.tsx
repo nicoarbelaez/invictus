@@ -28,7 +28,7 @@ interface MobileMenuDrawerProps {
 }
 
 const drawerLinkClass =
-  'flex h-12 items-center rounded-md px-3 font-sans font-medium text-xl text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:underline decoration-gold underline-offset-[6px]'
+  'flex h-12 items-center rounded-md px-3 font-sans font-medium text-xl text-foreground focus-ring transition-colors hover:bg-muted aria-[current=page]:underline decoration-gold underline-offset-[6px]'
 
 export function MobileMenuDrawer({ categories, siteName, currentPath }: MobileMenuDrawerProps) {
   const wishlistCount = useWishlistStore((state) => state.ids.length)

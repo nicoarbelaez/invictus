@@ -12,10 +12,7 @@ export function NavBrand({ className, siteName, variant }: NavBrandProps) {
   return (
     <a
       href="/"
-      className={cn(
-        'focus-visible:ring-ring flex shrink-0 items-center rounded-sm outline-none focus-visible:ring-2',
-        className
-      )}
+      className={cn('focus-ring flex shrink-0 items-center rounded-sm', className)}
       aria-label={siteName}
     >
       <img

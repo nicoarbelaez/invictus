@@ -33,7 +33,7 @@ export function CartItemRow({ item, onRemove, onQuantityChange }: CartItemRowPro
             {href ? (
               <a
                 href={href}
-                className="decoration-gold line-clamp-2 text-[15px] font-medium underline-offset-4 hover:underline"
+                className="decoration-gold focus-ring line-clamp-2 rounded-sm text-[15px] font-medium underline-offset-4 hover:underline"
               >
                 {item.title}
               </a>

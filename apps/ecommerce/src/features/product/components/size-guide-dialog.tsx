@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { Ruler } from 'lucide-react'
 
+import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -25,13 +26,10 @@ export function SizeGuideDialog({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <button
-          type="button"
-          className="decoration-gold focus-visible:ring-ring/50 inline-flex items-center gap-2 rounded-sm text-sm underline underline-offset-4 outline-none focus-visible:ring-3"
-        >
+        <Button variant="link" size="sm" className="gap-2">
           <Ruler className="text-gold size-4" aria-hidden="true" />
           Guía de medidas
-        </button>
+        </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>

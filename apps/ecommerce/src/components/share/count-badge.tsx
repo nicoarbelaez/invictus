@@ -5,11 +5,11 @@ import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 
 const countBadgeVariants = cva(
-  'flex items-center justify-center rounded-full text-[10px] leading-none font-medium tabular-nums',
+  'flex items-center justify-center rounded-full text-xs leading-none font-medium tabular-nums',
   {
     variants: {
       floating: {
-        true: 'absolute size-4',
+        true: 'absolute size-5',
         false: 'size-5 min-w-5 px-1',
       },
 

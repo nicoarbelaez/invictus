@@ -28,7 +28,7 @@ export function CardProviderSelector({ value, onValueChange, uid }: CardProvider
             <Label
               key={provider.value}
               htmlFor={id}
-              className="bg-surface border-input has-data-[state=checked]:border-foreground has-focus-visible:ring-ring/50 flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-normal transition-colors has-focus-visible:ring-3"
+              className="bg-surface border-input has-data-[state=checked]:border-foreground flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-normal transition-colors has-focus-visible:shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--ring)]"
             >
               <RadioGroupItem value={provider.value} id={id} />
               {provider.label}
