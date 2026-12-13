@@ -2,6 +2,18 @@
 
 Referencias: [Napoleone](napoleone/analysis.md) (N), [Essential Gold](essentialgold/analysis.md) (EG), [VIP Joyería 18K](vipjoyeria18k/analysis.md) (VIP), [Platería Ramírez](plateriaramirez/analysis.md) (PR, 2026-12-09).
 
+## Referencias de alto peso — PENDIENTE DE REVISAR (2026-12-12)
+
+Prioridad **alta**: cuando se analicen, pesan más que las referencias locales en decisiones de marca, header/logo, tipografía y tono premium. Aún no hay capturas ni `analysis.md`.
+
+| Referencia | URL | Prioridad | Estado |
+|---|---|---|---|
+| Harry Winston (HW) — alta joyería | https://www.harrywinston.com/en/high-jewelry | Alta | Pendiente |
+| Tiffany & Co. (TF) | https://www.international.tiffany.com | Alta | Pendiente |
+| Embrell (EM) | https://www.embrell.com/es | Alta | Pendiente |
+
+Qué revisar primero: tamaño y tratamiento del logo en el header (solo palabra vs. símbolo), tipografía de títulos, uso del dorado/color, espacio en blanco y jerarquía en inicio y ficha.
+
 Pendiente: estados hover, menú móvil y drawer de filtros no revisados; inicio de Napoleone no capturado. Algunas medidas salen de capturas, no de estilos computados (gap de EG, proporción de imagen de VIP, gap de columnas de N).
 
 ## Convenciones del mercado (adoptar)

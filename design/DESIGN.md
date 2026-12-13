@@ -187,6 +187,7 @@ Reglas:
 
 ## Log
 
+- 2026-12-12 — Referencias de alto peso registradas como pendientes de revisar: Harry Winston (HW), Tiffany & Co. (TF), Embrell (EM). Ver `design/references/SYNTHESIS.md`. Prueba del logo en el navbar en `branding/pruebas/navbar-logo.png`.
 - 2026-12-09 — Referencia nueva Platería Ramírez (PR). Categorías: bento compacto 1+6 + secundarias en enlaces. Envíos pasa a franja blanca sin h2 visible; footer arena (`--muted`) con redes oficiales. Causa del "continuo": Envíos y footer compartían `bg-background` y solo los separaba un borde `#E4DDD0` casi invisible.
 
 - 2026-12-02 — E6: serif aprobada para títulos (Newsreader). Pedido: sistema de componentes tipo shadcn/ReUI modificable, con diseño propio. Tokens y `Button` re-tematizados.
