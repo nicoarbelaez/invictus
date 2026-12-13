@@ -26,7 +26,7 @@ export function ProductThumbnail({
   if (!src) return null
 
   return (
-    <div className={cn('shrink-0 overflow-hidden rounded-lg border', sizeMap[size], className)}>
+    <div className={cn('shrink-0 overflow-hidden rounded-none border', sizeMap[size], className)}>
       <AspectRatio ratio={ratio}>
         <img
           src={cldImage(src, 200)}
