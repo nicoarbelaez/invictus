@@ -1,6 +1,8 @@
 ---
 import SectionHeading from '@/components/landing/section-heading.astro'
-import { ProductGrid } from '@/components/share/ProductGrid'
+import { buttonVariants } from '@/components/ui/button'
+import { ProductGrid } from '@/components/share/product-grid'
+import { toCardProduct } from '@/features/product/domain'
 import { productRepository } from '@/features/product/repository'
 
 // Featured first, then the rest of the catalog, so the section always shows two full rows.
@@ -16,13 +18,8 @@ const featured = [
   aria-labelledby="destacados-title"
   class="mx-auto max-w-7xl scroll-mt-24 px-4 py-14 md:px-6 md:py-24"
 >
-  <SectionHeading id="destacados-title" title="Destacados">
-    <a
-      href="/catalogo"
-      class="text-foreground decoration-gold/60 hover:decoration-gold shrink-0 text-sm font-medium underline underline-offset-4"
-    >
-      Ver todo
-    </a>
+  <SectionHeading id="destacados-title" title="Lo más vendido">
+    <a href="/catalogo" class={buttonVariants({ variant: 'link' })}>Ver todo</a>
   </SectionHeading>
-  <ProductGrid products={featured} client:visible={{ rootMargin: '200px' }} />
+  <ProductGrid products={featured.map(toCardProduct)} client:visible={{ rootMargin: '200px' }} />
 </section>

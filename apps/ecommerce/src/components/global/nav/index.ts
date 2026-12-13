@@ -12,4 +12,4 @@ export {
 } from './nav-desktop'
 export { NavMobile } from './nav-mobile'
 export { NavSearch } from './nav-search'
-export { useNavScroll } from './useNavScroll'
+export { useNavScroll } from './use-nav-scroll'

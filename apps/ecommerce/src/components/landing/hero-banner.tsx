@@ -105,7 +105,7 @@ function Slide({ slide, first }: { slide: BannerSlide; first: boolean }) {
           href={imageLink}
           {...(slide.openInNewTab && { target: '_blank', rel: 'noopener noreferrer' })}
           aria-label={slide.alt || 'Ver promoción'}
-          className="focus-visible:ring-ring absolute inset-0 outline-none focus-visible:ring-4 focus-visible:ring-inset"
+          className="absolute inset-0 outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
         />
       )}
       {hasText && (
@@ -211,7 +211,7 @@ function BannerCarousel({ slides }: { slides: BannerSlide[] }) {
             onClick={() => api?.scrollTo(i)}
             aria-label={`Ir al banner ${i + 1}`}
             aria-current={i === selected}
-            className="focus-visible:ring-ring grid place-items-center rounded-full p-2.5 outline-none focus-visible:ring-2"
+            className="focus-ring grid place-items-center rounded-full p-2.5"
           >
             <span
               className={`block h-2 rounded-full shadow-[0_0_0_1px_rgb(0_0_0/0.4),0_1px_4px_rgb(0_0_0/0.35)] transition-[width,background-color] motion-reduce:transition-none ${i === selected ? 'w-5 bg-white' : 'w-2 bg-white/70'}`}

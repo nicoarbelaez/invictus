@@ -1,5 +1,6 @@
 ---
 import SectionHeading from '@/components/landing/section-heading.astro'
+import { buttonVariants } from '@/components/ui/button'
 import { productRepository } from '@/features/product/repository'
 
 const all = await productRepository.getCategories()
@@ -20,7 +21,7 @@ const tiles = [featured, ...all.filter((c) => c !== featured)].filter(Boolean)
         <li class={i === 0 ? 'col-span-2 md:col-span-4 lg:col-span-2 lg:row-span-2' : ''}>
           <a
             href={`/category/${category.slug}`}
-            class={`group bg-surface focus-visible:ring-ring focus-visible:ring-offset-background relative block overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-offset-4 ${i === 0 ? 'aspect-[16/10] md:aspect-[21/9] lg:aspect-auto lg:h-full' : 'aspect-square lg:aspect-[4/3]'}`}
+            class={`group bg-surface focus-ring relative block overflow-hidden ${i === 0 ? 'aspect-[16/10] md:aspect-[21/9] lg:aspect-auto lg:h-full' : 'aspect-square lg:aspect-[4/3]'}`}
           >
             <img
               src={category.image ?? `/mock/piece-${(i % 4) + 1}.svg`}
@@ -46,12 +47,7 @@ const tiles = [featured, ...all.filter((c) => c !== featured)].filter(Boolean)
       ))
     }
   </ul>
-  <p class="mt-4 text-right text-sm">
-    <a
-      href="/catalogo"
-      class="text-foreground decoration-gold/60 hover:decoration-gold font-medium underline underline-offset-4"
-    >
-      Ver todas las joyas
-    </a>
+  <p class="mt-4 text-right">
+    <a href="/catalogo" class={buttonVariants({ variant: 'link' })}>Ver todas las joyas</a>
   </p>
 </section>

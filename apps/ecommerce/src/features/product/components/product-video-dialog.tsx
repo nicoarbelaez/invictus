@@ -13,7 +13,7 @@ type ProductVideoDialogProps = {
 }
 
 const iconButton =
-  'absolute z-10 bg-black/40 text-white hover:bg-black/60 hover:text-white focus-visible:ring-white/60'
+  'absolute z-10 bg-black/40 text-white hover:bg-black/60 hover:text-white focus-visible:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /** Reel-style 9:16 viewer. Opens from a user gesture, so it can play with sound. */
 export function ProductVideoDialog({ src, poster, open, onOpenChange }: ProductVideoDialogProps) {

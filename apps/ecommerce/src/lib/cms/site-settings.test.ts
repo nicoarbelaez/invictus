@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { mapAnnouncement } from './announcement'
 import type { Global } from '@/lib/cms/strapi.generated'
 import { mapBannerSlides } from './banner-slides'
+import { mapPopularSearches } from './popular-searches'
+import { mapSearchSynonyms } from './search-synonyms'
 
 const img = (url: string, extra = {}) => ({
   url,
@@ -130,5 +132,45 @@ describe('mapAnnouncement', () => {
   it('empty or null hides the bar (no fallback text)', () => {
     expect(a('  ')).toBe('')
     expect(a(null)).toBe('')
+  })
+})
+
+describe('mapPopularSearches', () => {
+  const texts = (list: unknown) =>
+    mapPopularSearches({ BusquedasPopulares: list } as Pick<Global, 'BusquedasPopulares'>)
+
+  it('trims, drops blanks and repeats, keeping CMS order', () => {
+    expect(
+      texts([
+        { id: 1, Texto: ' Cadena cubana ' },
+        { id: 2, Texto: '  ' },
+        { id: 3, Texto: 'Anillos' },
+        { id: 4, Texto: 'Cadena cubana' },
+      ])
+    ).toEqual(['Cadena cubana', 'Anillos'])
+  })
+
+  it('returns [] when the field is unset', () => {
+    expect(texts(null)).toEqual([])
+  })
+})
+
+describe('mapSearchSynonyms', () => {
+  const map = (list: unknown) =>
+    mapSearchSynonyms({ SinonimosBusqueda: list } as Pick<Global, 'SinonimosBusqueda'>)
+
+  it('folds and trims, drops blanks and self-maps', () => {
+    expect(
+      map([
+        { id: 1, Palabra: ' Churumbela ', Equivale: 'Añillo ' },
+        { id: 2, Palabra: '  ', Equivale: 'anillo' },
+        { id: 3, Palabra: 'Aro', Equivale: 'aro' },
+        { id: 4, Palabra: 'dije', Equivale: '' },
+      ])
+    ).toEqual({ churumbela: 'anillo' })
+  })
+
+  it('returns {} when the field is unset', () => {
+    expect(map(null)).toEqual({})
   })
 })

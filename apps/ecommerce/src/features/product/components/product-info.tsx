@@ -4,6 +4,7 @@ import { Award, ChevronUp, MessageCircle, Minus, Plus, ShieldCheck, Truck } from
 
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { Chip } from '@/components/ui/chip'
 import {
   Accordion,
   AccordionContent,
@@ -14,8 +15,8 @@ import { formatCurrency } from '@/utils/formatters/currency'
 import { buildWhatsAppUrl } from '@/features/cart/utils/checkout-utils'
 
 import { useProductCard } from '@/features/product/context'
-import { ProductCardPrice } from './ProductCardPrice'
-import { ProductLikeButton } from './ProductLikeButton'
+import { ProductCardPrice } from './product-card-price'
+import { ProductLikeButton } from './product-like-button'
 import { useHydrated } from './use-hydrated'
 import { SizeGuideDialog } from './size-guide-dialog'
 import { getSizeGuide } from '@/features/product/size-guides'
@@ -121,20 +122,16 @@ export function ProductInfo() {
   const variantPills = (
     <div className="flex flex-wrap gap-2">
       {variants.map((v) => (
-        <button
+        <Chip
           key={v.id}
-          type="button"
+          variant="filter"
+          selected={v.id === variantId}
           aria-pressed={v.id === variantId}
           onClick={() => setVariantId(v.id)}
-          className={cn(
-            'border-border bg-surface focus-visible:ring-ring/50 h-10 rounded-full border px-4 text-sm tabular-nums transition-colors outline-none focus-visible:ring-3 motion-reduce:transition-none',
-            v.id === variantId
-              ? 'border-foreground ring-foreground ring-1'
-              : 'hover:border-foreground/40'
-          )}
+          className="h-10 tabular-nums"
         >
           {v.name}
-        </button>
+        </Chip>
       ))}
     </div>
   )
@@ -206,9 +203,7 @@ export function ProductInfo() {
     <div className="space-y-6">
       <div ref={blockRef} className="space-y-6">
         <div className="space-y-2">
-          <h1 className="font-heading text-[26px] leading-tight font-medium md:text-[32px]">
-            {product.title}
-          </h1>
+          <h1 className="type-product">{product.title}</h1>
           <p className="text-muted-foreground text-[13px]">{formatProductMeta(selected)}</p>
           <ProductCardPrice
             product={selected}
@@ -291,7 +286,7 @@ export function ProductInfo() {
               type="button"
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen((o) => !o)}
-              className="focus-visible:ring-ring/50 flex shrink-0 items-center gap-2 rounded-sm text-left outline-none focus-visible:ring-3"
+              className="focus-ring flex shrink-0 items-center gap-2 rounded-sm text-left"
             >
               <span className="text-base font-semibold tabular-nums">{price}</span>
               <span className="text-muted-foreground text-sm">Opciones</span>

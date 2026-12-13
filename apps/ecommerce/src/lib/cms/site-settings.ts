@@ -2,6 +2,8 @@ import { cms } from '@/lib/cms/client'
 import { isStrapiError } from '@/lib/cms/errors'
 import { oncePerBuild } from '@/lib/cms/once-per-build'
 import { mapAnnouncement } from '@/lib/cms/announcement'
+import { mapPopularSearches } from '@/lib/cms/popular-searches'
+import { mapSearchSynonyms } from '@/lib/cms/search-synonyms'
 import { mapBannerSlides, type BannerSlide } from '@/lib/cms/banner-slides'
 import { mapSocialProfiles, type SocialProfile } from '@/lib/cms/social-profiles'
 import type { Global } from '@/lib/cms/strapi.generated'
@@ -19,6 +21,10 @@ export type SiteSettings = {
   socialProfiles: SocialProfile[]
   /** Global.AnnouncementBar; '' = intentionally empty, hide the bar */
   announcement: string
+  /** Global.BusquedasPopulares: chips shown in search before typing; [] = only categories */
+  popularSearches: string[]
+  /** Global.SinonimosBusqueda: folded shopper word to folded catalog word; {} = built-in only */
+  searchSynonyms: Record<string, string>
 }
 
 const FALLBACK_PROFILES: SocialProfile[] = [
@@ -47,6 +53,8 @@ const FALLBACK: SiteSettings = {
   socialProfiles: FALLBACK_PROFILES,
   // Only used when the CMS is unreachable; an empty CMS field hides the bar instead.
   announcement: 'Envíos a todo Colombia y al exterior',
+  popularSearches: [],
+  searchSynonyms: {},
 }
 
 const GLOBAL_POPULATE = {
@@ -59,6 +67,8 @@ const GLOBAL_POPULATE = {
     },
   },
   RedesSociales: true,
+  BusquedasPopulares: true,
+  SinonimosBusqueda: true,
 } as const
 
 function mapGlobal(entity: Global): SiteSettings {
@@ -71,6 +81,8 @@ function mapGlobal(entity: Global): SiteSettings {
     bannerSlides: mapBannerSlides(entity),
     socialProfiles: mapSocialProfiles(entity.RedesSociales),
     announcement: mapAnnouncement(entity),
+    popularSearches: mapPopularSearches(entity),
+    searchSynonyms: mapSearchSynonyms(entity),
   }
 }
 

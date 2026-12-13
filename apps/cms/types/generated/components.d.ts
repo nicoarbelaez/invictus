@@ -325,6 +325,22 @@ export interface CatalogoVarianteTalla extends Struct.ComponentSchema {
   }
 }
 
+export interface ComponentesBusquedaPopular extends Struct.ComponentSchema {
+  collectionName: 'components_componentes_busqueda_populars'
+  info: {
+    description: 'Texto que se ofrece en el buscador antes de escribir. Debe coincidir con piezas publicadas.'
+    displayName: 'B\u00FAsqueda popular'
+    icon: 'search'
+  }
+  attributes: {
+    Texto: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 40
+      }>
+  }
+}
+
 export interface ComponentesCarruselDeBanner extends Struct.ComponentSchema {
   collectionName: 'components_componentes_carrusel_de_banners'
   info: {
@@ -429,6 +445,27 @@ export interface ComponentesRedSocial extends Struct.ComponentSchema {
   }
 }
 
+export interface ComponentesSinonimoBusqueda extends Struct.ComponentSchema {
+  collectionName: 'components_componentes_sinonimo_busquedas'
+  info: {
+    description: 'Palabra que escriben los clientes y la palabra del cat\u00E1logo con la que debe encontrarse (ej. argolla = anillo). Debe existir en los nombres de las piezas.'
+    displayName: 'Sin\u00F3nimo de b\u00FAsqueda'
+    icon: 'search'
+  }
+  attributes: {
+    Equivale: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 40
+      }>
+    Palabra: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 40
+      }>
+  }
+}
+
 declare module '@strapi/strapi' {
   export namespace Public {
     export interface ComponentSchemas {
@@ -439,11 +476,13 @@ declare module '@strapi/strapi' {
       'catalogo.variante-manilla': CatalogoVarianteManilla
       'catalogo.variante-opcion': CatalogoVarianteOpcion
       'catalogo.variante-talla': CatalogoVarianteTalla
+      'componentes.busqueda-popular': ComponentesBusquedaPopular
       'componentes.carrusel-de-banner': ComponentesCarruselDeBanner
       'componentes.enlace': ComponentesEnlace
       'componentes.marca': ComponentesMarca
       'componentes.metadatos': ComponentesMetadatos
       'componentes.red-social': ComponentesRedSocial
+      'componentes.sinonimo-busqueda': ComponentesSinonimoBusqueda
     }
   }
 }

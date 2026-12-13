@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { SlidersHorizontal } from 'lucide-react'
 
-import { cn } from '@/lib/utils'
+import { Chip } from '@/components/ui/chip'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -22,7 +22,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
-import { ProductGrid } from '@/components/share/ProductGrid'
+import { ProductGrid } from '@/components/share/product-grid'
 import type { Product } from '@/features/product/domain'
 
 import {
@@ -34,13 +34,9 @@ import {
   type GoldColor,
   type SortKey,
 } from './catalog'
+import { filtersFromSearch, searchWithFilters } from './catalog-url'
 import { GOLD_COLOR_LABEL } from './product-meta'
-
-const pill = (active: boolean) =>
-  cn(
-    'border-border bg-surface focus-visible:ring-ring/50 h-9 rounded-full border px-4 text-sm transition-colors outline-none focus-visible:ring-3 motion-reduce:transition-none',
-    active ? 'border-foreground ring-foreground ring-1' : 'hover:border-foreground/40'
-  )
+import { useHydrated } from './use-hydrated'
 
 interface GroupsProps {
   filters: CatalogFilters
@@ -63,32 +59,34 @@ function FilterGroups({ filters, onChange, colors, className }: GroupsProps) {
       <div role="group" aria-label="Color del oro" className="flex flex-wrap items-center gap-2">
         <span className="text-muted-foreground mr-1 w-full text-sm md:w-auto">Color del oro</span>
         {colors.map((color) => (
-          <button
+          <Chip
             key={color}
-            type="button"
+            variant="filter"
+            selected={filters.colors.includes(color)}
             aria-pressed={filters.colors.includes(color)}
             onClick={() => toggleColor(color)}
-            className={cn(pill(filters.colors.includes(color)), 'capitalize')}
+            className="capitalize"
           >
             {GOLD_COLOR_LABEL[color]}
-          </button>
+          </Chip>
         ))}
       </div>
 
       <div role="group" aria-label="Precio" className="flex flex-wrap items-center gap-2">
         <span className="text-muted-foreground mr-1 w-full text-sm md:w-auto">Precio</span>
         {PRICE_RANGES.map((range) => (
-          <button
+          <Chip
             key={range.value}
-            type="button"
+            variant="filter"
+            selected={filters.price === range.value}
             aria-pressed={filters.price === range.value}
             onClick={() =>
               onChange({ ...filters, price: filters.price === range.value ? null : range.value })
             }
-            className={cn(pill(filters.price === range.value), 'tabular-nums')}
+            className="tabular-nums"
           >
             {range.label}
-          </button>
+          </Chip>
         ))}
       </div>
     </div>
@@ -98,11 +96,11 @@ function FilterGroups({ filters, onChange, colors, className }: GroupsProps) {
 function SortSelect({ value, onChange }: { value: SortKey; onChange: (sort: SortKey) => void }) {
   return (
     <div className="flex min-w-0 items-center gap-2 text-sm">
-      <span className="text-muted-foreground max-md:sr-only">Ordenar por</span>
+      <span className="text-muted-foreground whitespace-nowrap max-md:sr-only">Ordenar por</span>
       <Select value={value} onValueChange={(v) => onChange(v as SortKey)}>
         <SelectTrigger
           aria-label="Ordenar por"
-          className="border-border bg-background hover:bg-muted min-w-0 rounded-full px-4 data-[size=default]:h-9"
+          className="border-border bg-background hover:bg-muted shrink-0 rounded-full px-4 data-[size=default]:h-9"
         >
           <SelectValue />
         </SelectTrigger>
@@ -122,7 +120,20 @@ const pieces = (n: number) => `${n} ${n === 1 ? 'pieza' : 'piezas'}`
 
 /** Client-side filters and sort over the products the static page already ships. */
 export function CategoryCatalog({ products }: { products: Product[] }) {
-  const [filters, setFilters] = useState(EMPTY_FILTERS)
+  // Server HTML is rendered with defaults; the URL is read once hydrated to avoid a mismatch.
+  const hydrated = useHydrated()
+  const [chosen, setFiltersState] = useState<CatalogFilters | null>(null)
+  const filters = chosen ?? (hydrated ? filtersFromSearch(window.location.search) : EMPTY_FILTERS)
+  // replaceState (not push): Back leaves the page instead of undoing each chip; no popstate needed.
+  const setFilters = (next: CatalogFilters) => {
+    setFiltersState(next)
+    const search = searchWithFilters(window.location.search, next)
+    window.history.replaceState(
+      window.history.state,
+      '',
+      window.location.pathname + search + window.location.hash
+    )
+  }
   const visible = applyCatalogFilters(products, filters)
   const colors = (['yellow', 'white', 'rose'] as const).filter((c) =>
     products.some((p) => p.metal?.color === c)
@@ -187,7 +198,7 @@ export function CategoryCatalog({ products }: { products: Product[] }) {
       {activeCount > 0 && (
         <p className="text-muted-foreground mb-6 flex items-center gap-4 text-sm tabular-nums">
           {visible.length} de {pieces(products.length)}
-          <Button variant="link" size="sm" onClick={reset}>
+          <Button variant="subtle" size="sm" onClick={reset}>
             Limpiar filtros
           </Button>
         </p>

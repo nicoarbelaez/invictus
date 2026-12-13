@@ -73,5 +73,6 @@ export default defineConfig({
   },
   // Same value as the SITE_URL env var, read here because `site` is needed before Astro loads .env.
   site: process.env.SITE_URL,
-  integrations: [sitemap(), react(), mdx()],
+  // /search is noindex: it only renders in the browser from ?q=.
+  integrations: [sitemap({ filter: (page) => !/\/search\/?$/.test(page) }), react(), mdx()],
 })

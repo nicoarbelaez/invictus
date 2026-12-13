@@ -2,18 +2,40 @@
 
 Referencias: [Napoleone](napoleone/analysis.md) (N), [Essential Gold](essentialgold/analysis.md) (EG), [VIP Joyería 18K](vipjoyeria18k/analysis.md) (VIP), [Platería Ramírez](plateriaramirez/analysis.md) (PR, 2026-12-09).
 
-## Referencias de alto peso — PENDIENTE DE REVISAR (2026-12-12)
+## Referencias de alto peso — REVISADAS (2026-12-13)
 
-Prioridad **alta**: cuando se analicen, pesan más que las referencias locales en decisiones de marca, header/logo, tipografía y tono premium. Aún no hay capturas ni `analysis.md`.
+Prioridad **alta**: pesan más que las referencias locales en marca, header/logo, tipografía, tono premium y búsqueda. Análisis en `harrywinston/`, `tiffany/`, `embrell/`.
 
 | Referencia | URL | Prioridad | Estado |
 |---|---|---|---|
-| Harry Winston (HW) — alta joyería | https://www.harrywinston.com/en/high-jewelry | Alta | Pendiente |
-| Tiffany & Co. (TF) | https://www.international.tiffany.com | Alta | Pendiente |
-| Embrell (EM) | https://www.embrell.com/es | Alta | Pendiente |
+| Harry Winston (HW) — alta joyería | https://www.harrywinston.com/en/high-jewelry | Alta | Revisada (resultados de búsqueda no cargaron en headless) |
+| Tiffany & Co. (TF) | https://www.international.tiffany.com | Alta | Bloqueada (403); solo inicio vía Wayback |
+| Embrell (EM) | https://www.embrell.com/es | Alta | Revisada; la búsqueda más completa |
 
-Qué revisar primero: tamaño y tratamiento del logo en el header (solo palabra vs. símbolo), tipografía de títulos, uso del dorado/color, espacio en blanco y jerarquía en inicio y ficha.
+**Header y logo.** El logo manda y los iconos son discretos. HW: wordmark 300×27 px (120 px móvil), header 70 px, transparente → azul sólido al abrir menú/búsqueda. TF: wordmark enorme ~635×70 px. EM: logo 200×81 px a la izquierda, ~100 px centrado en móvil.
 
+**Tipografía.** HW: Williams Caslon (títulos, nav en mayúsculas con 2.1 px de tracking) + Franklin Gothic. EM: serif tipo New York + Nunito Sans. TF: Santral (sans).
+
+### Búsqueda — comparación
+
+| Aspecto | HW | EM | TF |
+|---|---|---|---|
+| Disparador | Lupa sin etiqueta, derecha | Lupa entre cuenta y carrito; móvil a la izquierda | Lupa a la izquierda (no abrió) |
+| Contenedor | Panel superior con fondo difuso; móvil tipo drawer lateral | Panel superior con scrim; móvil pantalla completa | Sin ver |
+| Campo | Subrayado, placeholder serif cursiva, lupa dorada dentro | Relleno gris, lupa dentro, sin borrar | Sin ver |
+| Antes de escribir | Nada | 4 categorías con foto (2×2 en móvil) | Sin ver |
+| Mientras escribe | Nada | Chips de categoría + tarjetas de producto con precio | Sin ver |
+| Resultados | `/search-results`; falló en headless | `/search?q=`: conteo, orden, filtros, grilla de 4 | Sin ver |
+| Sin resultados | Una línea de texto | Una línea de texto | Sin ver |
+| Teclado | Foco al abrir, Enter, X cierra | Foco al abrir, Enter, X cierra | Sin ver |
+
+**Adoptar.** Panel superior con scrim e input enfocado al abrir; categorías con foto antes de escribir (EM); resultados en vivo con imagen, nombre y precio (EM); página de resultados con conteo, orden y filtros (EM).
+
+**Anti-patrones.** Búsqueda sin ayuda (HW); resultados que dependen de JS y fallan visiblemente (HW); sin-resultados sin salida (EM, HW); tarjetas móviles de una columna demasiado altas (EM); precio saturado de badges (EM).
+
+**Oportunidades.** Búsquedas populares junto a las categorías; sin-resultados con categorías, WhatsApp y destacados; sugerencias en español con resaltado; búsquedas recientes (nadie las muestra).
+
+**Pendiente.** Tiffany desde un navegador real; resultados reales y ficha de HW; hover, menú móvil y filtros de EM.
 Pendiente: estados hover, menú móvil y drawer de filtros no revisados; inicio de Napoleone no capturado. Algunas medidas salen de capturas, no de estilos computados (gap de EG, proporción de imagen de VIP, gap de columnas de N).
 
 ## Convenciones del mercado (adoptar)

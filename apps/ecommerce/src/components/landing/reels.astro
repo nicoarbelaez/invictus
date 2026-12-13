@@ -53,7 +53,7 @@ const panels = socialProfiles.map((profile) => ({
                   href={profile.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="border-foreground hover:bg-foreground hover:text-primary-foreground focus-visible:ring-ring inline-flex h-11 items-center justify-center gap-2 rounded-full border px-6 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-offset-2 max-sm:w-full"
+                  class="border-foreground hover:bg-foreground hover:text-primary-foreground focus-ring inline-flex h-11 items-center justify-center gap-2 rounded-full border px-6 text-sm font-medium max-sm:w-full"
                 >
                   <SocialGlyph network={profile.network} size={16} />
                   Seguir en {label}
@@ -68,7 +68,7 @@ const panels = socialProfiles.map((profile) => ({
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`Ver en ${label}: ${reel.caption || 'sin descripción'}`}
-                        class="group focus-visible:ring-ring bg-surface relative block aspect-[9/16] overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                        class="group focus-ring bg-surface relative block aspect-[9/16] overflow-hidden"
                       >
                         {reel.videoUrl ? (
                           <video

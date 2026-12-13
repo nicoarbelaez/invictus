@@ -20,7 +20,8 @@ export function formatTime(seconds: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 
-const iconButton = 'text-white hover:bg-white/20 hover:text-white focus-visible:ring-white/60'
+const iconButton =
+  'text-white hover:bg-white/20 hover:text-white focus-visible:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /** Muted looping inline player: autoplays only while selected and on screen. */
 export function ProductVideo({ src, cover, active, className }: ProductVideoProps) {

@@ -29,7 +29,7 @@ Sistema de diseño del storefront (`apps/ecommerce`). Fuente de verdad para cual
 | `--foreground` | `#1C1A17` | Texto principal, CTA principal (fondo) |
 | `--muted-foreground` | `#6B645A` | Texto secundario, metadatos |
 | `--border` | `#E4DDD0` | Divisores, bordes de inputs y tarjetas |
-| `--gold` | `#A8833A` | Dorado de marca (utilidad `text-gold`, `decoration-gold`): líneas, íconos, subrayados, foco decorativo. **No usar en texto menor a 24 px** (contraste ~3:1 sobre marfil) |
+| `--gold` | `#A8833A` | Dorado de **interfaz** (utilidad `text-gold`, `decoration-gold`, `--ring`): líneas, íconos, subrayados, foco. Es la versión oscurecida del dorado de marca `#C29B40` (branding/README): 3,2:1 sobre marfil frente a 2,4:1. `#C29B40` solo en logo e impresos (decisión 2026-12-13). **No usar en texto menor a 24 px.** Nunca con opacidad en el foco (`ring-ring/50` = 1,7:1) |
 | `--primary-foreground` | `#F7F3EC` | Texto sobre CTA oscuro |
 | `--destructive` | `#9B2C2C` | Solo errores de formulario. Nunca para promociones |
 
@@ -54,13 +54,25 @@ Sin modo oscuro en v1.
 
 Mínimo absoluto: 12 px (nunca el menú de 12 px en mayúsculas de VIP).
 
+**Tokens de rol** (`global.css`, `@utility`). En componentes nunca `text-[Npx]` para títulos (decisión 2026-12-13):
+
+| Utilidad | Uso | Móvil / desktop |
+|---|---|---|
+| `type-hero` | h1 del hero de inicio y "Compramos tu oro" | 36 / 56 |
+| `type-page` | h1 de catálogo, categoría, búsqueda, favoritos, carrito, 404 | 28 / 40 |
+| `type-section` | h2 de sección | 28 / 36 |
+| `type-product` | h1 de ficha | 26 / 32 |
+
+Todas: `font-heading font-medium leading-tight`. Por debajo de 22 px, Geist `font-medium`.
+
 ### Espaciado, forma y movimiento
 
 - Escala base 4 px (Tailwind por defecto).
 - Contenedor `max-w-7xl` (1280 px), padding lateral 24 px desktop / 16 px móvil.
 - Separación vertical entre secciones: 96 px desktop / 56 px móvil.
 - **Botones:** `rounded-full` (convención EG/VIP), alto 48 px, padding horizontal 28 px.
-- **Imágenes y tarjetas:** radio 0. Las joyas se recortan limpias.
+- **Imágenes y tarjetas:** radio 0, miniaturas incluidas (`ProductThumbnail` es `rounded-none` por defecto). Única excepción: el círculo de 32 px de la variante `media` del chip.
+- **Foco (único):** controles (botones, chips, enlaces, tiles) usan la utilidad `focus-ring` = anillo 2 px `--ring` con offset 2 px `--background`. Campos de texto (`input`, `input-group`, `select`, `textarea`): borde `--foreground` de 1 px, sin anillo. Sobre video o foto oscura: `outline-white`. No usar `ring-3` ni `ring-ring/50`.
 - **Inputs:** radio 8 px, borde `--border`, fondo `--surface`.
 - **Movimiento:** solo hover (cambio a segunda imagen 250 ms ease-out, subrayado dorado en enlaces) y apertura de drawers. Sin animaciones de entrada por scroll. Respetar `prefers-reduced-motion`.
 
@@ -87,7 +99,7 @@ Mínimo absoluto: 12 px (nunca el menú de 12 px en mayúsculas de VIP).
 - Grilla: 4 columnas desktop, 3 tablet, 2 móvil; gap 24 / 16 px.
 
 ### Listado de categoría
-- Título display + conteo de piezas. Filtros: color del oro, tipo, rango de precio. Desktop: barra horizontal de filtros sobre la grilla; móvil: botón "Filtrar" que abre un drawer inferior (oportunidad: ninguna referencia lo resuelve bien). Ordenar: relevancia, precio, novedades, con el `Select` de shadcn (disparador en píldora como el botón "Filtrar", menú sobre `--surface`). "Cargar más" en lugar de paginación (EG, VIP).
+- Título display + conteo de piezas. Filtros: color del oro, tipo, rango de precio. Desktop: barra horizontal de filtros sobre la grilla; móvil: botón "Filtrar" que abre un drawer inferior (oportunidad: ninguna referencia lo resuelve bien). Ordenar: relevancia, precio, novedades, con el `Select` de shadcn (disparador en píldora como el botón "Filtrar", menú sobre `--surface`). "Cargar más" en lugar de paginación (EG, VIP): pendiente, hoy se muestra la lista completa.
 
 ### Ficha de producto
 - Desktop dos columnas (galería 7/12, compra 5/12, sticky). Galería con miniaturas debajo; incluye al menos una foto en uso (VIP).
@@ -101,7 +113,7 @@ Mínimo absoluto: 12 px (nunca el menú de 12 px en mayúsculas de VIP).
 - **Desktop `lg+`:** `grid grid-cols-4 grid-rows-3 gap-4` dentro de `max-w-7xl`. Cadenas (elegida por slug, no por orden) es grande: `col-span-2 row-span-2`; los 8 restantes `aspect-square` (~296 px) llenan exactamente las 12 celdas, sin huecos. Altura del bloque con título ≈ 1050 px a 1440 (más de un viewport; aceptado a cambio de mostrar todo).
 - **Tablet `md`:** `grid-cols-4`; grande `col-span-4 aspect-[21/9]`; 8 pequeños `aspect-square` (2 filas de 4, sin huecos).
 - **Móvil:** `grid grid-cols-2 gap-3`; grande `col-span-2 aspect-[16/10]`; 8 pequeños `aspect-square` (4 filas). Sin carrusel.
-- **Etiqueta:** dentro del tile, abajo a la izquierda, sobre una placa sólida `bg-background` (`px-3 py-1.5`, radio 0) con nombre en `font-heading text-lg` (grande: `text-2xl`). **Nunca texto directo sobre la foto**. Sin "Conoce más" ni descripción.
+- **Etiqueta:** dentro del tile, abajo a la izquierda, sobre una placa sólida `bg-background` (`px-3 py-1.5`, radio 0) con nombre en Geist `font-medium text-lg` (grande: `font-heading text-2xl`). **Nunca texto directo sobre la foto**. Sin "Conoce más" ni descripción.
 - **Sin foto (Broches, Otros):** imagen mock de reserva hasta que el CMS tenga imagen.
 - **Ver todo:** debajo del bento, a la derecha, enlace `text-sm` "Ver todas las joyas" a `/catalogo`. También en Destacados ("Ver todo"), en el nav y en la columna Tienda del footer.
 - Hover: zoom 1.03 de la imagen (250 ms) y subrayado dorado de la etiqueta; `motion-reduce` sin zoom. Foco visible en el tile.
@@ -121,6 +133,42 @@ Mínimo absoluto: 12 px (nunca el menú de 12 px en mayúsculas de VIP).
 
 ### Carrito
 - Reutiliza el carrito existente. CTA único "Finalizar pedido por WhatsApp"; el mensaje lista pieza, variante, precio, URL y total.
+
+### Búsqueda (aprobada 2026-12-13)
+
+Fuentes: `design/references/search-ux.md` (MJ Mejuri, MS Missoma, GJ Gorjana, AP Apple), `SYNTHESIS.md` (HW, EM, TF) y Baymard / NN/g / W3C APG (enlaces en `search-ux.md`).
+
+- **Contenedor.** Se reutiliza el `Sheet side="top"` (Radix Dialog: trampa de foco, Esc, foco vuelve al disparador; MJ). Desktop: panel a todo el ancho con scrim, contenido `max-w-7xl`, alto máximo 70vh con scroll interno (HW, EM, MJ, MS; Baymard: atenuar la página). Móvil: pantalla completa `h-dvh` (EM, MJ, MS, AP). **Sin drawer de vaul**: el teclado lo empuja, su bloqueo de scroll falla con autofocus e iOS desplaza el viewport; ninguna referencia lo usa.
+- **Disparador.** Lupa `Search` 20 px en `iconButtonClass`, `aria-label="Buscar"`. Móvil a la izquierda junto al menú (EM). Desktop: lupa + etiqueta "Buscar" (NN/g: campo visible, +91 % de uso).
+- **Campo.** `InputGroup` sobre `bg-surface`, `h-11`, radio 8 px, `type="search"`, `name="q"`, `enterkeyhint="search"`, `autocomplete="off"`, autofocus (MJ, MS, HW, EM). Placeholder "Buscar anillos, cadenas, dijes…". La lupa del inicio es el botón de envío (Baymard: envío visible en móvil). Con texto aparece "Borrar" al final (MJ). Sin `required`: enviar vacío no hace nada. El título "Buscar" queda **visible** y fijo junto al campo; solo los resultados se desplazan (decisión del usuario 2026-12-13).
+- **Antes de escribir.** "Búsquedas populares": 5–6 chips editables desde Strapi (campo en `Global`), no fijos en código: el equipo sabe qué productos existen; si el campo está vacío se muestran solo las categorías (MJ, MS). "Categorías": 4 tiles con foto del registro de categorías, 4 columnas en desktop y 2×2 en móvil (EM).
+- **Autocompletado** (desde 2 caracteres, índice local). Sin acentos ni mayúsculas; sinónimos argolla/aro/alianza → anillo, collar → cadena, pendiente → dije, manilla/brazalete → pulsera. Grupos en orden: Sugerencias (5 desktop, 4 móvil), Categorías (hasta 3 → `/category/{slug}`), Productos (4 desktop, 3 móvil) (Baymard, MS). Lo escrito en peso normal y lo predicho en `font-medium` (Baymard). Desktop en dos columnas 4/12 + 8/12 (MS); móvil una columna. En resultados (panel y página) se resaltan las palabras que coinciden en el nombre del producto; detalle visual pendiente de la construcción. Última opción: "Ver los N resultados de «consulta»" → `/search?q=` (GJ).
+- **Vista previa.** Fila con `ProductThumbnail size="md"` `rounded-none`, nombre Geist, metadatos de `product-meta.ts` y `ProductCardPrice`; toda la fila enlaza a la ficha, sin carrito ni favorito (Principio 2).
+- **Teclado y ARIA** (combobox APG; MS). Input `role="combobox"` con `aria-expanded`, `aria-controls`, `aria-autocomplete="list"`, `aria-activedescendant`; `listbox` con `group` y `option`. ↑/↓ con vuelta; Enter navega a la opción activa o a `/search?q=`; Esc cierra; `aria-live="polite"` anuncia "N resultados". Implementación: primitiva `Command` de shadcn (cmdk, `shouldFilter={false}`, `loop`), componiendo según el ejemplo ReUI `c-command-3` (grupos). No se usa el `autocomplete` de ReUI: depende de Base UI y el proyecto es Radix.
+- **Dos niveles, un solo motor.** El panel del nav es la búsqueda rápida (vista previa, pocos resultados); `/search` es la página completa (todos los resultados con filtros y orden). Ambos usan el mismo índice y `search-engine.ts`.
+- **Página `/search`.** Estática, consulta leída de `?q=` en el cliente, `noindex, nofollow`. Migas Inicio / Búsqueda; h1 "Resultados para «consulta»" con conteo; campo editable precargado (Baymard); debajo el mismo `CategoryCatalog` (filtros y orden); "Relevancia" usa la puntuación del buscador (EM).
+- **Sin resultados** (Baymard, NN/g; anti-patrón HW y EM). En el cuerpo: "No encontramos piezas para «consulta»", campo editable, chips de categorías, "Lo más vendido" con 4 piezas y "Preguntar por WhatsApp" con el mensaje "Hola, busco «consulta» en la tienda Invictus". Nunca mostrar piezas que no coinciden fuera de ese bloque. El panel muestra una versión corta.
+- **Movimiento.** Solo la apertura del Sheet y el scrim; resultados sin animación ni escalonado; sin deslizamiento con `prefers-reduced-motion`.
+- **Tokens.** `bg-background` en el panel, `bg-surface` en campo e imágenes, títulos de grupo `text-muted-foreground text-xs`, opción activa `bg-muted`, divisores `--border`, chips de `/catalogo`.
+- **Arquitectura (SSG).** `src/pages/search-index.json.ts` genera en el build un índice reducido desde `productRepository`. `NavSearch` carga índice y motor con `import()` + `fetch` al mostrar intención (hover/foco en la lupa o al abrir), una sola vez. `src/pages/search.astro` sigue el patrón de `catalogo.astro`. Código en `src/features/search/` (`domain/normalize.ts`, `domain/search-doc.ts`, `lib/search-engine.ts`, `hooks/use-search.ts`, `components/search-panel.tsx`, `search-product-row.tsx`, `search-no-results.tsx`, `search-results.tsx`). Motor: Orama, confirmado tras un spike (~50 productos, 20 consultas). Fase 2 solo con evidencia: recientes en `localStorage`, contenido no-producto, Meilisearch (rompe SSG; requiere excepción a AGENTS.md).
+
+- **Ajustes de la construcción (2026-12-13):** campo `h-11`; panel desktop hasta 80vh; columnas `md` 5/12 + 7/12 y `lg` 4/12 + 8/12, iguales antes y después de escribir; antes de escribir: recientes (con "Borrar recientes"), populares, categorías en chips `media` y "Lo más vendido"; filas con ancho máximo `max-w-2xl`; h1 de `/search` = "Resultados para «consulta»" en `type-page`, sin antetítulo. Recientes se mantienen y se revisan a las 4 semanas.
+
+| Hacer | No hacer |
+|---|---|
+| Foco en el campo al abrir; Esc y X cierran | Drawer inferior de vaul con teclado |
+| Populares y categorías antes de escribir | Panel vacío antes de escribir (HW, GJ) |
+| Grupos separados, resaltar lo predicho | Mezclar categorías y productos en una lista |
+| Sin resultados con categorías, destacados y WhatsApp | Una sola línea "Sin resultados" (HW, EM) |
+| Índice generado en el build (SSG) | Llamar a Strapi desde la isla |
+| Fila compacta sin CTA en la vista previa | `ProductCard` completa dentro del panel |
+
+### Patrones estandarizados (auditoría 2026-12-13)
+- **Chip** (`ui/chip.tsx`, píldora, `text-sm`, borde `--border`, `focus-ring`): `link` (navegación por categorías; hover borde `--gold`; alto 36), `filter` (toggle con `aria-pressed`; seleccionado `border-foreground ring-1 ring-foreground`; hover `border-foreground/40`), `media` (foto 32 px circular + etiqueta; alto 40). No escribir clases de chip a mano.
+- **Enlaces de texto** (`Button`): `link` = acción de texto principal ("Ver todo", "Preguntar por WhatsApp", guía de tallas), subrayado `decoration-gold/60` → `decoration-gold`. `subtle` = acción secundaria ("Borrar", "Borrar recientes"), `text-muted-foreground`, subrayado solo al hover. Solo esos dos.
+- **Fila compacta de producto:** miniatura `rounded-none`, nombre Geist `text-sm`, metadatos `text-xs` gris, precio `font-semibold tabular-nums` a la derecha con el mismo borde derecho en todas las filas; toda la fila enlaza a la ficha; sin CTA.
+- **Panel de dos columnas:** navegación (texto) a la izquierda + productos a la derecha; títulos de grupo `text-xs text-muted-foreground`; opción activa `bg-muted`.
+- **Resaltado de coincidencias:** `<mark>` sin fondo, `font-semibold`.
 
 ### Página "Compramos tu oro"
 - Hero corto con título display y CTA "Cotizar por WhatsApp".
@@ -161,10 +209,14 @@ Imágenes mock: placeholders neutros sobre `--surface`, nunca fotos de las refer
 | Copys sobrios en español neutro | Emojis, mayúsculas gritadas, "¡Ahorras!" |
 | Descuento: precio final + original tachado + un badge neutro "-15 %" | Descuentos en rojo, varios badges, cuentas regresivas o urgencia |
 | Íconos de `lucide-react` (AGENTS.md) | Íconos decorativos en cada elemento |
+| `Chip`, `Button link/subtle`, `focus-ring`, `type-*` | Clases de chip, foco o títulos copiadas a mano |
+| Un solo h1 con la frase completa | Antetítulos en mayúsculas con tracking |
 
 ## 8. Verificación
 
-Antes de dar por terminada una vista: capturas a 1440x900 y 390x844, revisión con `audit-ai-design-slop`, contraste AA en texto, foco visible en todos los elementos interactivos y respeto de las reglas de rendimiento de `AGENTS.md` (islas `client:visible` / `client:idle`).
+Antes de dar por terminada una vista: capturas a 1440x900 y 390x844, revisión con `audit-ai-design-slop`, contraste AA en texto, foco visible en todos los elementos interactivos y respeto de las reglas de rendimiento de `AGENTS.md` (islas `client:visible` / `client:idle`). Desborde horizontal: `PW_CHANNEL=msedge pnpm --filter ecommerce test:e2e` tras el build.
+
+Auditoría periódica del sistema: skill `design-system-audit` (después de cada feature o cada 5 PRs). Resultado en `design/audits/YYYY-MM-DD-design-system.md`.
 
 ## 9. Decisiones abiertas
 
@@ -187,6 +239,8 @@ Reglas:
 
 ## Log
 
+- 2026-12-13 — Auditoría del sistema (`design/audits/2026-12-13-design-system.md`): 16 desvíos (2 altos, 7 medios, 6 bajos, 1 rechazado). Decisiones: h1 de página `type-page` 28/40, recientes se mantienen, `#A8833A` único dorado de interfaz. Nuevos estándares: `type-*`, `focus-ring`, `Chip` (`link|filter|media`), `Button subtle`, miniaturas radio 0. Skill `design-system-audit` para repetirla.
+- 2026-12-13 — Búsqueda (propuesta): Sheet superior con scrim en desktop y pantalla completa en móvil (sin vaul), populares + categorías antes de escribir, combobox APG con grupos, `/search` con `CategoryCatalog` y sin-resultados con WhatsApp. Ver §5 "Búsqueda" y `design/references/search-ux.md`. Referencias HW y EM revisadas; TF bloqueada (403).
 - 2026-12-12 — Marca final aplicada al storefront: logo del header local (`public/brand/logotipo.svg`, sin depender del CMS), favicons y manifest nuevos, y tipografía de títulos cambia de Newsreader a Cormorant Garamond 500 solo desde 22 px (por debajo, Geist 500).
 - 2026-12-12 — Referencias de alto peso registradas como pendientes de revisar: Harry Winston (HW), Tiffany & Co. (TF), Embrell (EM). Ver `design/references/SYNTHESIS.md`. Prueba del logo en el navbar en `branding/pruebas/navbar-logo.png`.
 - 2026-12-09 — Referencia nueva Platería Ramírez (PR). Categorías: bento compacto 1+6 + secundarias en enlaces. Envíos pasa a franja blanca sin h2 visible; footer arena (`--muted`) con redes oficiales. Causa del "continuo": Envíos y footer compartían `bg-background` y solo los separaba un borde `#E4DDD0` casi invisible.

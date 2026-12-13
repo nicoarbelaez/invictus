@@ -2,7 +2,8 @@
 import BaseLayout from '@/layouts/base-layout.astro'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { ProductList } from '@/components/share/ProductList'
+import { ProductList } from '@/components/share/product-list'
+import { toCardProduct } from '@/features/product/domain'
 import { productRepository } from '@/features/product/repository'
 import { WHATSAPP_NUMBER } from '@/config/site'
 
@@ -15,9 +16,7 @@ const products = (await productRepository.getProducts()).slice(0, 4)
 >
   <section class="mx-auto max-w-7xl px-4 pt-20 pb-14 text-center md:px-6 md:pt-28 md:pb-24">
     <p class="text-muted-foreground text-sm">Error 404</p>
-    <h1 class="font-heading mt-4 text-[36px] leading-tight font-medium text-balance md:text-[56px]">
-      No encontramos esta página
-    </h1>
+    <h1 class="type-page mt-4 text-balance">No encontramos esta página</h1>
     <p
       class="text-muted-foreground mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-balance md:text-base"
     >
@@ -40,11 +39,14 @@ const products = (await productRepository.getProducts()).slice(0, 4)
     products.length > 0 && (
       <section class="border-t" aria-labelledby="suggested-title">
         <div class="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-24">
-          <h2 id="suggested-title" class="font-heading text-[28px] font-medium md:text-[36px]">
+          <h2 id="suggested-title" class="type-section">
             Piezas que te pueden gustar
           </h2>
           <div class="mt-8">
-            <ProductList products={products} client:visible={{ rootMargin: '100px' }} />
+            <ProductList
+              products={products.map(toCardProduct)}
+              client:visible={{ rootMargin: '100px' }}
+            />
           </div>
         </div>
       </section>

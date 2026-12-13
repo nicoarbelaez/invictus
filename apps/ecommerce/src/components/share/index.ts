@@ -1,4 +1,4 @@
-export { CountBadge } from './CountBadge'
-export { ProductGrid } from './ProductGrid'
-export { ProductList } from './ProductList'
-export { type QuantitySelectorProps, QuantitySelector } from './QuantitySelector'
+export { CountBadge } from './count-badge'
+export { ProductGrid } from './product-grid'
+export { ProductList } from './product-list'
+export { type QuantitySelectorProps, QuantitySelector } from './quantity-selector'

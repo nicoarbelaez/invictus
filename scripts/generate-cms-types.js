@@ -294,6 +294,17 @@ export interface ComponentesCarruselDeBanner {
   Enlace: ComponentesEnlace | null
 }
 
+export interface ComponentesBusquedaPopular {
+  id: number
+  Texto: string
+}
+
+export interface ComponentesSinonimoBusqueda {
+  id: number
+  Palabra: string
+  Equivale: string
+}
+
 export interface ComponentesRedSocial {
   id: number
   Red: 'Instagram' | 'TikTok'

@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '@/layouts/base-layout.astro'
+// Astro passes children to React as static HTML, so Chip asChild cannot wrap an <a> here.
+import { chipVariants } from '@/components/ui/chip'
 import { CategoryCatalog } from '@/features/product/components/category-catalog'
 import {
   Breadcrumb,
@@ -9,6 +11,7 @@ import {
   BreadcrumbSeparator,
   BreadcrumbPage,
 } from '@/components/ui/breadcrumb'
+import { toCardProduct } from '@/features/product/domain'
 import { productRepository } from '@/features/product/repository'
 
 // shortcut: getProducts caps at 100 products; paginate past that
@@ -16,9 +19,6 @@ const [categories, products] = await Promise.all([
   productRepository.getCategories(),
   productRepository.getProducts(),
 ])
-
-const chipClass =
-  'border-border text-foreground hover:border-gold focus-visible:ring-ring inline-flex h-9 shrink-0 items-center rounded-full border px-4 text-sm whitespace-nowrap outline-none transition-colors focus-visible:ring-2'
 ---
 
 <BaseLayout
@@ -39,9 +39,7 @@ const chipClass =
     </Breadcrumb>
 
     <header class="mb-6 flex items-baseline gap-4">
-      <h1 class="font-heading text-[36px] leading-none font-medium md:text-[56px]">
-        Todas las joyas
-      </h1>
+      <h1 class="type-page">Todas las joyas</h1>
       <p class="text-muted-foreground text-sm tabular-nums">
         {products.length}
         {products.length === 1 ? 'pieza' : 'piezas'}
@@ -50,19 +48,19 @@ const chipClass =
 
     <nav aria-label="Categorías" class="mb-8 md:mb-10">
       <ul
-        class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
+        class="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
       >
         <li>
           <a
             href="/catalogo"
             aria-current="page"
-            class={`${chipClass} border-foreground bg-surface`}>Todas</a
+            class={`${chipVariants({ variant: 'link' })} border-foreground bg-surface`}>Todas</a
           >
         </li>
         {
           categories.map((c) => (
             <li>
-              <a href={`/category/${c.slug}`} class={chipClass}>
+              <a href={`/category/${c.slug}`} class={chipVariants({ variant: 'link' })}>
                 {c.label || c.slug}
               </a>
             </li>
@@ -71,6 +69,9 @@ const chipClass =
       </ul>
     </nav>
 
-    <CategoryCatalog products={products} client:visible={{ rootMargin: '200px' }} />
+    <CategoryCatalog
+      products={products.map(toCardProduct)}
+      client:visible={{ rootMargin: '200px' }}
+    />
   </div>
 </BaseLayout>

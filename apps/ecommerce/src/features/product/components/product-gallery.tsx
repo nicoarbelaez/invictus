@@ -98,7 +98,7 @@ export function ProductGallery({ className }: ProductGalleryProps) {
               aria-pressed={current === index}
               onClick={() => api?.scrollTo(index)}
               className={cn(
-                'bg-surface focus-visible:ring-ring/50 aspect-4/5 w-16 shrink-0 overflow-hidden border outline-none focus-visible:ring-3',
+                'bg-surface focus-ring aspect-4/5 w-16 shrink-0 overflow-hidden border',
                 current === index
                   ? 'border-foreground'
                   : 'border-transparent opacity-70 hover:opacity-100'
@@ -119,7 +119,7 @@ export function ProductGallery({ className }: ProductGalleryProps) {
               aria-pressed={current === images.length}
               onClick={() => api?.scrollTo(images.length)}
               className={cn(
-                'bg-surface focus-visible:ring-ring/50 relative flex aspect-4/5 w-16 shrink-0 items-center justify-center border outline-none focus-visible:ring-3',
+                'bg-surface focus-ring relative flex aspect-4/5 w-16 shrink-0 items-center justify-center border',
                 current === images.length
                   ? 'border-foreground'
                   : 'border-transparent opacity-70 hover:opacity-100'

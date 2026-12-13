@@ -8,9 +8,10 @@ import {
   BreadcrumbSeparator,
   BreadcrumbPage,
 } from '@/components/ui/breadcrumb'
-import { ProductList } from '@/components/share/ProductList'
+import { ProductList } from '@/components/share/product-list'
 import { ProductPageView } from '@/features/product/components/product-page-view'
 import { relatedProducts } from '@/features/product/components/catalog'
+import { toCardProduct } from '@/features/product/domain'
 import { productRepository } from '@/features/product/repository'
 import { oncePerBuild } from '@/lib/cms/once-per-build'
 
@@ -71,13 +72,13 @@ const categoryHref = product.category ? `/category/${product.category}` : null
     {
       related.length > 0 && (
         <section aria-labelledby="related-title" class="mt-14 md:mt-24">
-          <h2
-            id="related-title"
-            class="font-heading mb-8 text-[28px] leading-tight font-medium md:text-4xl"
-          >
+          <h2 id="related-title" class="type-section mb-8">
             También te puede gustar
           </h2>
-          <ProductList products={related} client:visible={{ rootMargin: '200px' }} />
+          <ProductList
+            products={related.map(toCardProduct)}
+            client:visible={{ rootMargin: '200px' }}
+          />
         </section>
       )
     }

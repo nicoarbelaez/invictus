@@ -454,6 +454,18 @@ export interface ApiGlobalGlobal extends Struct.SingleTypeSchema {
       Schema.Attribute.SetMinMaxLength<{
         maxLength: 160
       }>
+    BusquedasPopulares: Schema.Attribute.Component<'componentes.busqueda-popular', true> &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true
+        }
+      }> &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 6
+        },
+        number
+      >
     CarruselBanner: Schema.Attribute.Component<'componentes.carrusel-de-banner', true> &
       Schema.Attribute.SetPluginOptions<{
         i18n: {
@@ -493,6 +505,18 @@ export interface ApiGlobalGlobal extends Struct.SingleTypeSchema {
       Schema.Attribute.SetMinMax<
         {
           max: 2
+        },
+        number
+      >
+    SinonimosBusqueda: Schema.Attribute.Component<'componentes.sinonimo-busqueda', true> &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true
+        }
+      }> &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 60
         },
         number
       >
