@@ -2,7 +2,7 @@
 
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { QuantitySelector } from '@/components/share/QuantitySelector'
+import { QuantitySelector } from '@/components/share/quantity-selector'
 import { formatCurrency } from '@/utils/formatters/currency'
 import { type CartLine, formatLineMeta } from '@/features/cart/utils/checkout-utils'
 

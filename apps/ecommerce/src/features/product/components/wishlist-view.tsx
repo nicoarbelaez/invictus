@@ -2,7 +2,7 @@
 
 import { Heart } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { ProductGrid } from '@/components/share/ProductGrid'
+import { ProductGrid } from '@/components/share/product-grid'
 import { useWishlistStore } from '@/features/product/store'
 import { useHydrated } from './use-hydrated'
 import type { Product } from '@/features/product/domain'

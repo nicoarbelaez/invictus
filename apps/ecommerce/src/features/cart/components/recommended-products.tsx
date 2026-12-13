@@ -11,7 +11,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '@/components/ui/drawer'
-import { ProductGrid } from '@/components/share/ProductGrid'
+import { ProductGrid } from '@/components/share/product-grid'
 import { ProductCard } from '@/features/product/components'
 import { useHydrated } from '@/features/product/components/use-hydrated'
 import { useWishlistStore } from '@/features/product/store'

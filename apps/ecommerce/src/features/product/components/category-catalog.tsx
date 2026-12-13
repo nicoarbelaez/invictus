@@ -22,7 +22,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
-import { ProductGrid } from '@/components/share/ProductGrid'
+import { ProductGrid } from '@/components/share/product-grid'
 import type { Product } from '@/features/product/domain'
 
 import {
