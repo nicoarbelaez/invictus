@@ -1,0 +1,72 @@
+---
+import BaseLayout from '@/layouts/base-layout.astro'
+import SectionHeading from '@/components/landing/section-heading.astro'
+import { buttonVariants } from '@/components/ui/button'
+import { DEFAULT_CITY, WHATSAPP_NUMBER } from '@/config/site'
+import { CATALOG_HREF } from '@/components/global/nav'
+
+// wa.me works on desktop and mobile without client JS (buildWhatsAppUrl needs `navigator`).
+const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+  'Hola, quiero conocer más sobre Invictus.'
+)}`
+
+// MOCK copy until the brand story is written (move to the CMS Global then).
+const MOCK_VALUES = [
+  {
+    title: 'Oro 18K certificado',
+    text: 'Cada pieza se trabaja en oro de 18 quilates y se entrega con su certificado.',
+  },
+  {
+    title: `Joyería en ${DEFAULT_CITY}`,
+    text: 'Diseñamos y seleccionamos nuestras piezas en Colombia, con atención directa.',
+  },
+  {
+    title: 'Asesoría por WhatsApp',
+    text: 'Te ayudamos a elegir la talla, el largo o el regalo indicado antes de comprar.',
+  },
+]
+---
+
+<BaseLayout
+  title="Sobre nosotros"
+  description="Conoce Invictus: joyería en oro 18K certificado, con asesoría directa por WhatsApp."
+>
+  <section class="mx-auto max-w-7xl px-4 pt-10 pb-14 md:px-6 md:pt-20 md:pb-24">
+    <div class="max-w-2xl">
+      <h1 class="type-hero text-balance">Sobre nosotros</h1>
+      <p class="text-muted-foreground mt-4 text-[15px] leading-relaxed md:text-base">
+        Invictus es una joyería de oro 18K. Creemos en piezas hechas para durar y en una compra
+        acompañada de principio a fin.
+      </p>
+      <div class="mt-8 flex flex-col gap-3 md:flex-row">
+        <a href={CATALOG_HREF} class={buttonVariants({ size: 'lg', className: 'w-full md:w-auto' })}
+          >Ver las joyas</a
+        >
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class={buttonVariants({ size: 'lg', variant: 'outline', className: 'w-full md:w-auto' })}
+        >
+          Escríbenos por WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="valores" class="bg-surface">
+    <div class="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-24">
+      <SectionHeading id="valores" title="Lo que nos define" />
+      <ul class="grid gap-8 md:grid-cols-3 md:gap-6">
+        {
+          MOCK_VALUES.map((value) => (
+            <li class="border-border border-t pt-6">
+              <h3 class="text-base font-medium">{value.title}</h3>
+              <p class="text-muted-foreground mt-2 text-[15px] leading-relaxed">{value.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
