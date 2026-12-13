@@ -17,11 +17,11 @@
       "src": "/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "maskable any"
+      "purpose": "any"
     }
   ],
-  "theme_color": "#C9A84C",
-  "background_color": "#ffffff",
+  "theme_color": "#F7F3EC",
+  "background_color": "#F7F3EC",
   "display": "standalone",
   "start_url": "/"
 }
