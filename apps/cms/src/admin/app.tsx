@@ -1,4 +1,6 @@
 import type { StrapiApp } from '@strapi/strapi/admin'
+import AuthLogo from './extensions/auth-logo.svg'
+import MenuLogo from './extensions/menu-logo.svg'
 
 const ADMIN_LANGUAGE_KEY = 'strapi-admin-language'
 /** Admin UI language packs (Content Manager locales are separate: es default + en). */
@@ -7,6 +9,9 @@ const DEFAULT_ADMIN_LOCALE = 'es'
 
 export default {
   config: {
+    // Bundled brand logos (a logo uploaded in Settings > Overview would override these)
+    auth: { logo: AuthLogo },
+    menu: { logo: MenuLogo },
     locales: [...ADMIN_LOCALES],
     // Fix broken Strapi i18n Spanish string (missing space before <bold>)
     // @see https://docs.strapi.io/cms/admin-panel-customization/locales-translations
