@@ -67,6 +67,28 @@
       "component": "componentes.red-social",
       "repeatable": true,
       "max": 2
+    },
+    "BusquedasPopulares": {
+      "type": "component",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      },
+      "component": "componentes.busqueda-popular",
+      "repeatable": true,
+      "max": 6
+    },
+    "SinonimosBusqueda": {
+      "type": "component",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      },
+      "component": "componentes.sinonimo-busqueda",
+      "repeatable": true,
+      "max": 60
     }
   }
 }

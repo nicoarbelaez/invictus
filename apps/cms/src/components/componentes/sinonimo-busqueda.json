@@ -1,0 +1,21 @@
+{
+  "collectionName": "components_componentes_sinonimo_busquedas",
+  "info": {
+    "displayName": "Sinónimo de búsqueda",
+    "icon": "search",
+    "description": "Palabra que escriben los clientes y la palabra del catálogo con la que debe encontrarse (ej. argolla = anillo). Debe existir en los nombres de las piezas."
+  },
+  "options": {},
+  "attributes": {
+    "Palabra": {
+      "type": "string",
+      "required": true,
+      "maxLength": 40
+    },
+    "Equivale": {
+      "type": "string",
+      "required": true,
+      "maxLength": 40
+    }
+  }
+}

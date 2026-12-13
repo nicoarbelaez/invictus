@@ -1,0 +1,16 @@
+{
+  "collectionName": "components_componentes_busqueda_populars",
+  "info": {
+    "displayName": "Búsqueda popular",
+    "icon": "search",
+    "description": "Texto que se ofrece en el buscador antes de escribir. Debe coincidir con piezas publicadas."
+  },
+  "options": {},
+  "attributes": {
+    "Texto": {
+      "type": "string",
+      "required": true,
+      "maxLength": 40
+    }
+  }
+}
