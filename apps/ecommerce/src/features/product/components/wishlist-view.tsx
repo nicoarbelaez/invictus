@@ -25,7 +25,9 @@ export function WishlistView({ products }: WishlistViewProps) {
     <div className="mx-auto max-w-7xl px-4 py-10 md:px-6 md:py-16">
       <div className="mb-8 flex items-end justify-between gap-4 md:mb-12">
         <div>
-          <h1 className="font-heading text-[28px] leading-tight md:text-4xl">Favoritos</h1>
+          <h1 className="font-heading text-[28px] leading-tight font-medium md:text-4xl">
+            Favoritos
+          </h1>
           {count > 0 && (
             <p className="text-muted-foreground mt-2 text-sm tabular-nums">
               {count} {count === 1 ? 'pieza' : 'piezas'}
@@ -44,7 +46,7 @@ export function WishlistView({ products }: WishlistViewProps) {
       ) : (
         <div className="border-border flex flex-col items-center gap-4 border-y py-20 text-center">
           <Heart className="text-gold size-8" strokeWidth={1.5} aria-hidden="true" />
-          <h2 className="font-heading text-2xl">Aún no tienes favoritos</h2>
+          <h2 className="font-heading text-2xl font-medium">Aún no tienes favoritos</h2>
           <p className="text-muted-foreground max-w-sm text-[15px] leading-relaxed">
             Toca el corazón en cualquier pieza para guardarla aquí y encontrarla después.
           </p>
