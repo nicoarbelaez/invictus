@@ -15,7 +15,7 @@ export function NavBar({ categories, siteName, currentPath }: NavBarProps) {
   return (
     <>
       <NavbarMotion>
-        <NavDesktop className="hidden lg:flex" {...props} />
+        <NavDesktop className="hidden lg:grid" {...props} />
         <NavMobile className="lg:hidden" {...props} />
       </NavbarMotion>
 
