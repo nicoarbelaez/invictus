@@ -13,10 +13,6 @@ export type SiteSettings = {
   titleLong: string
   /** Metadatos.Descripcion — default meta description */
   description: string
-  /** Marca.Imagotipo URL */
-  logoUrl: string
-  /** Marca.Isotipo URL (optional) */
-  isotipoUrl: string | null
   /** Global.CarruselBanner slides with a resolvable image URL */
   bannerSlides: BannerSlide[]
   /** Global.RedesSociales: Instagram then TikTok */
@@ -47,8 +43,6 @@ const FALLBACK: SiteSettings = {
   titleLong: 'Invictus Joyas | Joyería en Oro 18K en Cali, Colombia',
   description:
     'Joyería en Oro 18K en Cali, Colombia. Cadenas, dijes, aretes, rosarios y joyas personalizadas con garantía de por vida y envíos nacionales.',
-  logoUrl: 'https://res.cloudinary.com/dv8ipi5yp/image/upload/f_auto,q_auto/logo_xiedet.png',
-  isotipoUrl: null,
   bannerSlides: [],
   socialProfiles: FALLBACK_PROFILES,
   // Only used when the CMS is unreachable; an empty CMS field hides the bar instead.
@@ -57,12 +51,6 @@ const FALLBACK: SiteSettings = {
 
 const GLOBAL_POPULATE = {
   Metadatos: true,
-  Marca: {
-    populate: {
-      Imagotipo: { fields: ['url', 'alternativeText', 'width', 'height'] },
-      Isotipo: { fields: ['url', 'alternativeText', 'width', 'height'] },
-    },
-  },
   CarruselBanner: {
     populate: {
       Imagen: { fields: ['url', 'alternativeText', 'width', 'height'] },
@@ -75,14 +63,11 @@ const GLOBAL_POPULATE = {
 
 function mapGlobal(entity: Global): SiteSettings {
   const meta = entity.Metadatos
-  const marca = entity.Marca
 
   return {
     siteName: meta?.TituloCorto?.trim() || FALLBACK.siteName,
     titleLong: meta?.TituloLargo?.trim() || FALLBACK.titleLong,
     description: meta?.Descripcion?.trim() || FALLBACK.description,
-    logoUrl: marca?.Imagotipo?.url || FALLBACK.logoUrl,
-    isotipoUrl: marca?.Isotipo?.url ?? null,
     bannerSlides: mapBannerSlides(entity),
     socialProfiles: mapSocialProfiles(entity.RedesSociales),
     announcement: mapAnnouncement(entity),

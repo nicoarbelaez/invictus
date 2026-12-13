@@ -23,21 +23,14 @@ export const iconButtonClass = 'size-10'
 interface NavDesktopProps {
   categories: NavCategory[]
   siteName: string
-  logoUrl: string
   currentPath: string
   className?: string
 }
 
-export function NavDesktop({
-  categories,
-  siteName,
-  logoUrl,
-  currentPath,
-  className,
-}: NavDesktopProps) {
+export function NavDesktop({ categories, siteName, currentPath, className }: NavDesktopProps) {
   return (
     <div className={cn('mx-auto h-18 w-full max-w-7xl items-center gap-10 px-6', className)}>
-      <NavBrand className="h-11" siteName={siteName} logoUrl={logoUrl} />
+      <NavBrand siteName={siteName} variant="desktop" />
 
       <nav aria-label="Categorías" className="flex-1">
         <ul className="flex items-center gap-7">

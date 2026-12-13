@@ -1,26 +1,30 @@
+import { BRAND } from '@/lib/brand'
 import { cn } from '@/lib/utils'
 
 interface NavBrandProps {
   className?: string
   siteName: string
-  logoUrl: string
+  variant: 'desktop' | 'mobile'
 }
 
-export function NavBrand({ className, siteName, logoUrl }: NavBrandProps) {
+export function NavBrand({ className, siteName, variant }: NavBrandProps) {
+  const { width, height } = BRAND.logo[variant]
   return (
     <a
       href="/"
       className={cn(
-        'focus-visible:ring-ring flex h-14 shrink-0 items-center rounded-sm outline-none focus-visible:ring-2',
+        'focus-visible:ring-ring flex shrink-0 items-center rounded-sm outline-none focus-visible:ring-2',
         className
       )}
       aria-label={siteName}
     >
       <img
-        src={logoUrl}
+        src={BRAND.logo.src}
         alt={siteName}
-        className="h-full w-auto object-contain"
+        width={width}
+        height={height}
         loading="eager"
+        fetchPriority="high"
         decoding="async"
       />
     </a>
