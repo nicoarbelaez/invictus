@@ -88,7 +88,6 @@ const footerCategories = categories.map(toNavCategory)
     <NavBar
       categories={navCategories}
       siteName={site.siteName}
-      logoUrl={site.logoUrl}
       currentPath={Astro.url.pathname.replace(/\/$/, '') || '/'}
       client:idle={{ timeout: 200 }}
     />

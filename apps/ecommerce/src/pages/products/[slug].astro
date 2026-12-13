@@ -71,7 +71,10 @@ const categoryHref = product.category ? `/category/${product.category}` : null
     {
       related.length > 0 && (
         <section aria-labelledby="related-title" class="mt-14 md:mt-24">
-          <h2 id="related-title" class="font-heading mb-8 text-[28px] leading-tight md:text-4xl">
+          <h2
+            id="related-title"
+            class="font-heading mb-8 text-[28px] leading-tight font-medium md:text-4xl"
+          >
             También te puede gustar
           </h2>
           <ProductList products={related} client:visible={{ rootMargin: '200px' }} />

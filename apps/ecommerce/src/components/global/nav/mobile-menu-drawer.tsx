@@ -24,19 +24,13 @@ import {
 interface MobileMenuDrawerProps {
   categories: NavCategory[]
   siteName: string
-  logoUrl: string
   currentPath: string
 }
 
 const drawerLinkClass =
-  'flex h-12 items-center rounded-md px-3 font-heading text-xl text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:underline decoration-gold underline-offset-[6px]'
+  'flex h-12 items-center rounded-md px-3 font-sans font-medium text-xl text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:underline decoration-gold underline-offset-[6px]'
 
-export function MobileMenuDrawer({
-  categories,
-  siteName,
-  logoUrl,
-  currentPath,
-}: MobileMenuDrawerProps) {
+export function MobileMenuDrawer({ categories, siteName, currentPath }: MobileMenuDrawerProps) {
   const wishlistCount = useWishlistStore((state) => state.ids.length)
 
   const cartCount = useCartStore((state) =>
@@ -61,7 +55,7 @@ export function MobileMenuDrawer({
       >
         <SheetHeader className="flex-row items-center justify-between border-b px-3 py-3">
           <SheetTitle className="sr-only">Menú de navegación</SheetTitle>
-          <NavBrand className="h-10 px-1" siteName={siteName} logoUrl={logoUrl} />
+          <NavBrand className="px-1" siteName={siteName} variant="mobile" />
           <SheetClose asChild>
             <Button
               variant="ghost"

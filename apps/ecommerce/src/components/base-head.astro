@@ -9,6 +9,7 @@ import {
   DEFAULT_COUNTRY,
 } from '@/config/site'
 import type { SiteSettings } from '@/lib/cms'
+import { BRAND } from '@/lib/brand'
 import { buildSiteSchema } from '@/lib/seo/site-schema'
 
 const DEFAULT_IMAGE =
@@ -149,7 +150,7 @@ const siteSchema = buildSiteSchema({
   siteName: SITE_NAME,
   description: cleanText(site.description) ?? '',
   image: DEFAULT_IMAGE,
-  logoUrl: site.logoUrl,
+  logoUrl: `${SITE_URL}${BRAND.schemaLogo}`,
   phone: PHONE,
   whatsappNumber: WHATSAPP_NUMBER,
   city,

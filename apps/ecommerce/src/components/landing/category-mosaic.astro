@@ -37,7 +37,7 @@ const tiles = [featured, ...all.filter((c) => c !== featured)].filter(Boolean)
               class="absolute inset-0 size-full object-cover transition-transform duration-250 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             />
             <span
-              class={`font-heading bg-background decoration-gold absolute bottom-0 left-0 px-3 py-1.5 leading-tight decoration-1 underline-offset-4 group-hover:underline group-focus-visible:underline ${i === 0 ? 'text-2xl' : 'text-lg'}`}
+              class={`bg-background decoration-gold absolute bottom-0 left-0 px-3 py-1.5 leading-tight font-medium decoration-1 underline-offset-4 group-hover:underline group-focus-visible:underline ${i === 0 ? 'font-heading text-2xl' : 'font-sans text-lg'}`}
             >
               {category.label}
             </span>

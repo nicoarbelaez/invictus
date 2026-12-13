@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildSiteSchema, type SiteSchemaInput } from './site-schema'
+import { BRAND } from '@/lib/brand'
 
 const input: SiteSchemaInput = {
   siteUrl: 'https://staging.example.test',
@@ -72,5 +73,14 @@ describe('buildSiteSchema', () => {
       { '@type': 'City', name: 'Cali' },
       { '@type': 'Country', name: 'Colombia' },
     ])
+  })
+})
+
+describe('local brand logo', () => {
+  it('points to a PNG under /brand built from the site url', () => {
+    expect(BRAND.schemaLogo).toBe('/brand/imagotipo-horizontal-color-1024.png')
+    expect(new URL(BRAND.schemaLogo, 'https://staging.example.test').href).toBe(
+      'https://staging.example.test/brand/imagotipo-horizontal-color-1024.png'
+    )
   })
 })

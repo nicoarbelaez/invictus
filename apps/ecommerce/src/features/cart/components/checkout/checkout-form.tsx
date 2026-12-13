@@ -24,7 +24,10 @@ function FormSection({
 }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-5">
-      <h2 id={id} className="font-heading text-xl md:text-2xl">
+      <h2
+        id={id}
+        className="md:font-heading font-sans text-xl font-medium md:text-2xl md:font-medium"
+      >
         {title}
       </h2>
       {children}

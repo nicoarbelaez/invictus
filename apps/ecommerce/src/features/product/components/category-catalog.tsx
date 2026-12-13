@@ -158,7 +158,7 @@ export function CategoryCatalog({ products }: { products: Product[] }) {
             className="bg-surface max-h-[85dvh] overflow-y-auto rounded-t-2xl"
           >
             <SheetHeader className="px-4 pt-5">
-              <SheetTitle className="font-heading text-2xl font-normal">Filtrar</SheetTitle>
+              <SheetTitle className="font-heading text-2xl font-medium">Filtrar</SheetTitle>
               <SheetDescription className="sr-only">
                 Filtra las piezas por color del oro y precio.
               </SheetDescription>
@@ -197,14 +197,14 @@ export function CategoryCatalog({ products }: { products: Product[] }) {
         <ProductGrid products={visible} />
       ) : products.length === 0 ? (
         <div className="border-border flex flex-col items-center gap-3 border-y py-16 text-center">
-          <p className="font-heading text-2xl">Aún no hay piezas en esta categoría</p>
+          <p className="font-heading text-2xl font-medium">Aún no hay piezas en esta categoría</p>
           <Button variant="link" asChild>
             <a href="/catalogo">Ver todas las joyas</a>
           </Button>
         </div>
       ) : (
         <div className="border-border flex flex-col items-center gap-3 border-y py-16 text-center">
-          <p className="font-heading text-2xl">No hay piezas con estos filtros</p>
+          <p className="font-heading text-2xl font-medium">No hay piezas con estos filtros</p>
           <Button variant="link" onClick={reset}>
             Limpiar filtros
           </Button>

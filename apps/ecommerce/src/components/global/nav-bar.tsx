@@ -6,12 +6,11 @@ import { NavbarMotion, NavDesktop, NavMobile, type NavCategory } from '@/compone
 interface NavBarProps {
   categories: NavCategory[]
   siteName: string
-  logoUrl: string
   currentPath: string
 }
 
-export function NavBar({ categories, siteName, logoUrl, currentPath }: NavBarProps) {
-  const props = { categories, siteName, logoUrl, currentPath }
+export function NavBar({ categories, siteName, currentPath }: NavBarProps) {
+  const props = { categories, siteName, currentPath }
 
   return (
     <>

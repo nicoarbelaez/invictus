@@ -122,7 +122,7 @@ function Slide({ slide, first }: { slide: BannerSlide; first: boolean }) {
             <div className="md:mx-auto md:max-w-7xl md:px-6 md:pb-12 lg:pb-14">
               <div className="md:max-w-xl">
                 {slide.title && (
-                  <h2 className="font-heading line-clamp-2 text-[28px] leading-tight font-normal text-balance md:text-[40px] md:leading-[1.08] lg:text-5xl">
+                  <h2 className="font-heading line-clamp-2 text-[28px] leading-tight font-medium text-balance md:text-[40px] md:leading-[1.08] lg:text-5xl">
                     {slide.title}
                   </h2>
                 )}

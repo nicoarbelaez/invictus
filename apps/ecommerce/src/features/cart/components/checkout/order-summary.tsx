@@ -10,7 +10,7 @@ export function OrderSummary() {
 
   return (
     <section aria-labelledby="order-summary-title" className="flex flex-col">
-      <h2 id="order-summary-title" className="font-heading text-2xl">
+      <h2 id="order-summary-title" className="font-heading text-2xl font-medium">
         Tu pedido
       </h2>
 

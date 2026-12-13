@@ -37,14 +37,14 @@ Sin modo oscuro en v1.
 
 ### Tipografía
 
-- **Display (h1, h2, títulos de sección):** serif variable `Newsreader` vía `@fontsource-variable/newsreader`, solo subset latin, peso 400–500. Excepción aprobada a la regla "Una familia tipográfica" de AGENTS.md (E6). Se aplica con el token `font-heading`.
+- **Display (h1, h2, títulos de sección):** serif variable `Cormorant Garamond` vía `@fontsource-variable/cormorant-garamond`, solo subset latin, peso 500 (`font-medium`). Se usa **solo en tamaños de 22 px o más**; por debajo (títulos de tarjeta, diálogos, drawers, enlaces del menú móvil, etiquetas de categoría pequeñas) se usa Geist `font-medium`, porque la Cormorant es frágil en tamaños chicos. Excepción aprobada a la regla "Una familia tipográfica" de AGENTS.md (E6). Se aplica con el token `font-heading`. Marcellus existe únicamente dentro del logo (no se carga como fuente web).
 - **Texto y datos:** `Geist Variable` (ya instalada), con `tnum` para precios y gramos.
 
 | Rol | Fuente | Tamaño desktop / móvil | Peso |
 |---|---|---|---|
-| h1 hero | Display | 56 / 36 | 400 |
-| h2 sección | Display | 36 / 28 | 400 |
-| h1 ficha | Display | 32 / 26 | 400 |
+| h1 hero | Display | 56 / 36 | 500 |
+| h2 sección | Display | 36 / 28 | 500 |
+| h1 ficha | Display | 32 / 26 | 500 |
 | Nombre en tarjeta | Geist | 15 / 14 | 500 |
 | Metadatos (peso · ley) | Geist | 13 / 13 | 400, `--muted-foreground` |
 | Precio tarjeta | Geist | 16 / 15 | 600, tabular |
@@ -187,6 +187,8 @@ Reglas:
 
 ## Log
 
+- 2026-12-12 — Marca final aplicada al storefront: logo del header local (`public/brand/logotipo.svg`, sin depender del CMS), favicons y manifest nuevos, y tipografía de títulos cambia de Newsreader a Cormorant Garamond 500 solo desde 22 px (por debajo, Geist 500).
+- 2026-12-12 — Referencias de alto peso registradas como pendientes de revisar: Harry Winston (HW), Tiffany & Co. (TF), Embrell (EM). Ver `design/references/SYNTHESIS.md`. Prueba del logo en el navbar en `branding/pruebas/navbar-logo.png`.
 - 2026-12-09 — Referencia nueva Platería Ramírez (PR). Categorías: bento compacto 1+6 + secundarias en enlaces. Envíos pasa a franja blanca sin h2 visible; footer arena (`--muted`) con redes oficiales. Causa del "continuo": Envíos y footer compartían `bg-background` y solo los separaba un borde `#E4DDD0` casi invisible.
 
 - 2026-12-02 — E6: serif aprobada para títulos (Newsreader). Pedido: sistema de componentes tipo shadcn/ReUI modificable, con diseño propio. Tokens y `Button` re-tematizados.

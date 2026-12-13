@@ -59,7 +59,7 @@ const shareImage = image ? new URL(image, Astro.site).href : undefined
     </Breadcrumb>
 
     <header class="mb-8 flex items-baseline gap-4 md:mb-10">
-      <h1 class="font-heading text-[36px] leading-none md:text-[56px]">{label}</h1>
+      <h1 class="font-heading text-[36px] leading-none font-medium md:text-[56px]">{label}</h1>
       <p class="text-muted-foreground text-sm tabular-nums">
         {products.length}
         {products.length === 1 ? 'pieza' : 'piezas'}
@@ -71,7 +71,10 @@ const shareImage = image ? new URL(image, Astro.site).href : undefined
     {
       suggested.length > 0 && (
         <section aria-labelledby="suggested-title" class="mt-14 md:mt-24">
-          <h2 id="suggested-title" class="font-heading mb-8 text-[28px] leading-tight md:text-4xl">
+          <h2
+            id="suggested-title"
+            class="font-heading mb-8 text-[28px] leading-tight font-medium md:text-4xl"
+          >
             Quizás te pueda interesar
           </h2>
           <ProductList products={suggested} client:visible={{ rootMargin: '200px' }} />
