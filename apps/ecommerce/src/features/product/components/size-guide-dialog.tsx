@@ -35,7 +35,7 @@ export function SizeGuideDialog({
       </DialogTrigger>
       <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-heading text-xl font-normal">{guide.title}</DialogTitle>
+          <DialogTitle className="text-xl font-medium">{guide.title}</DialogTitle>
           {guide.description && (
             <DialogDescription className="text-muted-foreground">
               {guide.description}

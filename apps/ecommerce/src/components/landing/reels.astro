@@ -30,12 +30,12 @@ const panels = socialProfiles.map((profile) => ({
                   alt=""
                   width="80"
                   height="80"
-                  class="border-border bg-surface size-16 shrink-0 rounded-full border object-contain p-1.5 md:size-20"
+                  class="border-border bg-surface size-16 shrink-0 rounded-full border object-contain p-2 md:size-20"
                 />
                 <div class="min-w-0 flex-1">
                   <h3
                     id={`social-${profile.network}-name`}
-                    class="font-heading text-xl leading-tight"
+                    class="font-sans text-xl leading-tight font-medium"
                   >
                     {profile.name ?? label}
                   </h3>

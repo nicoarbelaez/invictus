@@ -73,7 +73,10 @@ export function RecommendedProducts({
         aria-labelledby={`recs-${source}`}
         className="mx-auto w-full max-w-7xl px-4 pb-16 md:px-6 md:pb-24"
       >
-        <h2 id={`recs-${source}`} className="font-heading mb-6 text-[26px] md:mb-8 md:text-[32px]">
+        <h2
+          id={`recs-${source}`}
+          className="font-heading mb-6 text-[26px] font-medium md:mb-8 md:text-[32px]"
+        >
           {HEADING[source]}
         </h2>
         <ProductGrid products={picks} />
@@ -99,7 +102,7 @@ function RecommendedDrawer({ products }: { products: Product[] }) {
       <DrawerContent className="bg-surface max-h-[85dvh] gap-0 md:hidden">
         <DrawerHeader className="flex-row items-start justify-between gap-4 px-4 pt-3 pb-3 text-left group-data-[vaul-drawer-direction=bottom]/drawer-content:text-left">
           <div>
-            <DrawerTitle className="font-heading text-xl font-normal">{HEADING.cart}</DrawerTitle>
+            <DrawerTitle className="text-xl font-medium">{HEADING.cart}</DrawerTitle>
             <DrawerDescription className="text-[13px]">
               Lo que otros clientes como tú se llevan junto con este pedido.
             </DrawerDescription>

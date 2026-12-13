@@ -20,7 +20,7 @@ export function CartCheckoutView({ siteName }: { siteName: string }) {
 
   return (
     <div className="py-10 md:py-16">
-      <h1 className="font-heading text-[26px] md:text-[32px]">Finalizar pedido</h1>
+      <h1 className="font-heading text-[26px] font-medium md:text-[32px]">Finalizar pedido</h1>
       <p className="text-muted-foreground mt-2 max-w-xl text-[15px] leading-relaxed md:text-base">
         Completa tus datos y te enviamos el pedido por WhatsApp para confirmar disponibilidad, envío
         y pago.

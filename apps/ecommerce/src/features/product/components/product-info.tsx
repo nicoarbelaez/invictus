@@ -206,7 +206,7 @@ export function ProductInfo() {
     <div className="space-y-6">
       <div ref={blockRef} className="space-y-6">
         <div className="space-y-2">
-          <h1 className="font-heading text-[26px] leading-tight font-normal md:text-[32px]">
+          <h1 className="font-heading text-[26px] leading-tight font-medium md:text-[32px]">
             {product.title}
           </h1>
           <p className="text-muted-foreground text-[13px]">{formatProductMeta(selected)}</p>

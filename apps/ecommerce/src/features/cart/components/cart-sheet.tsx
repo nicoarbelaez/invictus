@@ -44,7 +44,7 @@ export function CartSheet() {
 
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 px-8 text-center">
-            <p className="font-heading text-2xl">Tu carrito está vacío</p>
+            <p className="font-heading text-2xl font-medium">Tu carrito está vacío</p>
             <p className="text-muted-foreground max-w-xs text-[15px] leading-relaxed">
               Cuando agregues una pieza, la verás aquí con su peso y precio.
             </p>
