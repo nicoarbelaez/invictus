@@ -179,6 +179,17 @@ export interface ComponentesCarruselDeBanner {
   Enlace: ComponentesEnlace | null
 }
 
+export interface ComponentesBusquedaPopular {
+  id: number
+  Texto: string
+}
+
+export interface ComponentesSinonimoBusqueda {
+  id: number
+  Palabra: string
+  Equivale: string
+}
+
 export interface ComponentesRedSocial {
   id: number
   Red: 'Instagram' | 'TikTok'
@@ -212,10 +223,12 @@ export interface Global {
   id: number
   documentId: string
   AnnouncementBar: string | null
+  BusquedasPopulares: ComponentesBusquedaPopular[] | null
   CarruselBanner: ComponentesCarruselDeBanner[] | null
   Marca: ComponentesMarca | null
   Metadatos: ComponentesMetadatos | null
   RedesSociales: ComponentesRedSocial[] | null
+  SinonimosBusqueda: ComponentesSinonimoBusqueda[] | null
   createdAt: string
   updatedAt: string
   publishedAt: string | null
