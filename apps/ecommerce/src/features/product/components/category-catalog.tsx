@@ -210,7 +210,7 @@ export function CategoryCatalog({ products }: { products: Product[] }) {
         <div className="border-border flex flex-col items-center gap-3 border-y py-16 text-center">
           <p className="font-heading text-2xl font-medium">Aún no hay piezas en esta categoría</p>
           <Button variant="link" asChild>
-            <a href="/catalogo">Ver todas las joyas</a>
+            <a href="/catalog">Ver todas las joyas</a>
           </Button>
         </div>
       ) : (

@@ -12,7 +12,7 @@ import {
 import { toCardProduct } from '@/features/product/domain'
 import { productRepository } from '@/features/product/repository'
 
-// shortcut: getProducts caps at 100 products (same as /catalogo); paginate past that
+// shortcut: getProducts caps at 100 products (same as /catalog); paginate past that
 const products = (await productRepository.getProducts()).map(toCardProduct)
 ---
 

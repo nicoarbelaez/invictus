@@ -19,7 +19,7 @@ const featured = [
   class="mx-auto max-w-7xl scroll-mt-24 px-4 py-14 md:px-6 md:py-24"
 >
   <SectionHeading id="destacados-title" title="Lo más vendido">
-    <a href="/catalogo" class={buttonVariants({ variant: 'link' })}>Ver todo</a>
+    <a href="/catalog" class={buttonVariants({ variant: 'link' })}>Ver todo</a>
   </SectionHeading>
   <ProductGrid products={featured.map(toCardProduct)} client:visible={{ rootMargin: '200px' }} />
 </section>

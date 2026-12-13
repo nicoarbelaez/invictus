@@ -36,7 +36,7 @@ Qué vive dentro del repositorio (y por lo tanto viaja en cada commit) y qué es
 | Dominio de cada entorno (`SITE_URL`) | `apps/ecommerce/.env` en local; variable o build arg en cada deploy (ver `.env.example`) | Ya no está en el código: canonical, sitemap, datos estructurados y links del pedido de WhatsApp usan el dominio del entorno. Es obligatorio y debe ser una URL http(s) |
 | Usuario de Instagram (`invictusjoyas`) | `lib/reels.ts` | Solo como enlace de respaldo de un reel sin Url. Las redes de los datos estructurados salen de Global > Redes sociales |
 | Horario de atención | `components/global/footer.astro` | Lunes a viernes 9:00 a 18:00, sábados 9:00 a 13:00 |
-| Textos de Envíos, Oro 18K certificado, "Compramos tu oro" y el hero de respaldo | `components/landing/*.astro`, `pages/compramos-tu-oro.astro` | Copy escrito en el código |
+| Textos de Envíos, Oro 18K certificado, "Compramos tu oro" y el hero de respaldo | `components/landing/*.astro`, `pages/sell-your-gold.astro` | Copy escrito en el código |
 | Textos de respaldo del sitio y de los perfiles sociales (se usan solo si el CMS no responde) | `lib/cms/site-settings.ts` | Nombre, descripción SEO, barra de anuncios, bio de Instagram y TikTok |
 
 ## 4. Pendientes: contenido de prueba que no debería llegar a producción

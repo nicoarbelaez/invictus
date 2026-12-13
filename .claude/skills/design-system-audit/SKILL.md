@@ -41,7 +41,7 @@ Cada coincidencia se abre y se confirma: un match no es un hallazgo.
 ## 3. Revisión visual (solo si ya hay un servidor)
 - `curl -s -o /dev/null -w '%{http_code}' http://localhost:4321`. Si no da 200, auditar solo el código y decirlo en "Alcance". No iniciar ni detener servidores.
 - Capturas con `@playwright/test` del proyecto (script en el scratchpad; `chromium.launch({ channel: 'msedge' })` si falta Chromium).
-- Viewports 1440x900 y 390x844. Páginas: `/`, `/catalogo`, una `/category/*`, una `/products/*`, `/cart`, `/search?q=anillo`, `/search?q=zzzz`, panel de búsqueda vacío y con texto, más las vistas de la feature nueva.
+- Viewports 1440x900 y 390x844. Páginas: `/`, `/catalog`, una `/category/*`, una `/products/*`, `/cart`, `/search?q=anillo`, `/search?q=zzzz`, panel de búsqueda vacío y con texto, más las vistas de la feature nueva.
 - Aplicar `audit-ai-design-slop` (prueba de remoción) y `ui-taste`. Un estilo que aparece una sola vez es sospechoso.
 
 ## 4. Severidad

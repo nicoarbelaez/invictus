@@ -25,7 +25,7 @@ describe('CategoryCatalog empty states', () => {
     render(<CategoryCatalog products={[]} />)
     expect(screen.getByRole('link', { name: /ver todas las joyas/i })).toHaveAttribute(
       'href',
-      '/catalogo'
+      '/catalog'
     )
   })
 
@@ -51,7 +51,7 @@ describe('CategoryCatalog url state', () => {
   const two = [make('a', 500_000), make('b', 2_500_000)]
 
   it('reads initial filters from the URL', async () => {
-    window.history.replaceState(null, '', '/catalogo?precio=over-2m')
+    window.history.replaceState(null, '', '/catalog?precio=over-2m')
     render(<CategoryCatalog products={two} />)
     await waitFor(() => expect(screen.queryByText('Pieza a')).not.toBeInTheDocument())
     expect(screen.getByText('Pieza b')).toBeInTheDocument()

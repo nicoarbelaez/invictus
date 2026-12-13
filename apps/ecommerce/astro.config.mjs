@@ -71,6 +71,11 @@ export default defineConfig({
       },
     ],
   },
+  // Old Spanish routes (already shared or indexed) keep working.
+  redirects: {
+    '/catalogo': '/catalog',
+    '/compramos-tu-oro': '/sell-your-gold',
+  },
   // Same value as the SITE_URL env var, read here because `site` is needed before Astro loads .env.
   site: process.env.SITE_URL,
   // /search is noindex: it only renders in the browser from ?q=.
