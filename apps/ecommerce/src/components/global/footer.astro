@@ -6,10 +6,13 @@ import {
   ABOUT_HREF,
   CATALOG_HREF,
   GOLD_BUYING_HREF,
+  WISHLIST_HREF,
   type NavCategory,
 } from '@/components/global/nav'
 import { PHONE, WHATSAPP_NUMBER } from '@/config/site'
+import { BRAND } from '@/lib/brand'
 import SocialGlyph from '@/components/landing/social-glyph.astro'
+import ThemeSwitch from '@/components/global/theme-switch.astro'
 import type { SocialProfile } from '@/lib/cms/social-profiles'
 
 interface Props {
@@ -32,53 +35,72 @@ const openingHours = [
   'Sábados, 9:00 a. m. a 1:00 p. m.',
 ]
 
+const companyLinks = [
+  { label: 'Compramos tu oro', href: GOLD_BUYING_HREF },
+  { label: 'Sobre nosotros', href: ABOUT_HREF },
+  { label: 'Favoritos', href: WISHLIST_HREF },
+]
+
 const linkClass = cn(
   buttonVariants({ variant: 'subtle' }),
   'h-auto justify-start px-0 text-sm font-normal whitespace-normal'
 )
-const headingClass = 'text-foreground text-sm font-medium'
+const headingClass = 'text-foreground text-[13px] font-medium tracking-[0.12em] uppercase'
+const { imagotipo } = BRAND
 ---
 
-<footer class="bg-muted border-border border-t">
+<footer class="bg-muted border-border border-t" data-site-footer>
   <div
-    class="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-12 md:grid-cols-12 md:px-6 md:py-16"
+    class="mx-auto grid max-w-7xl grid-cols-2 gap-x-8 gap-y-10 px-4 py-12 md:grid-cols-12 md:px-6 md:py-16"
   >
-    <div class="col-span-2 md:col-span-5">
-      <p class="font-heading text-2xl font-medium">{siteName}</p>
-      <p class="text-muted-foreground mt-3 max-w-xs text-[15px] leading-relaxed">
+    <div class="col-span-2 md:col-span-3">
+      <a href="/" class="focus-ring inline-block rounded-sm" aria-label={siteName}>
+        <img
+          src={imagotipo.src}
+          alt={siteName}
+          width={imagotipo.width}
+          height={imagotipo.height}
+          loading="lazy"
+          decoding="async"
+          class="dark:hidden"
+        />
+        <img
+          src={imagotipo.dark.src}
+          alt={siteName}
+          width={imagotipo.dark.width}
+          height={imagotipo.dark.height}
+          loading="lazy"
+          decoding="async"
+          class="hidden dark:block"
+        />
+      </a>
+      <p class="text-muted-foreground mt-5 max-w-xs text-[15px] leading-relaxed">
         Joyería en oro 18K certificado. Te asesoramos de forma personalizada por WhatsApp.
       </p>
-      <a
-        href={whatsappHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        class={cn(buttonVariants({ variant: 'link' }), 'mt-5')}
-      >
-        <MessageCircle className="text-gold" strokeWidth={1.5} aria-hidden="true" />
-        Escribir por WhatsApp
-      </a>
-      <ul class="mt-4 -ml-2 flex gap-1">
-        {
-          socialProfiles.map((profile) => (
-            <li>
-              <a
-                href={profile.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Invictus en ${NETWORK_LABEL[profile.network]}`}
-                class="focus-ring flex size-11 items-center justify-center rounded-full"
-              >
-                <SocialGlyph network={profile.network} size={28} />
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+      {
+        socialProfiles.length > 0 && (
+          <ul class="mt-5 flex gap-2" aria-label="Redes sociales">
+            {socialProfiles.map((profile) => (
+              <li>
+                <a
+                  href={profile.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Invictus en ${NETWORK_LABEL[profile.network]}`}
+                  class="focus-ring border-border text-foreground hover:border-gold hover:text-gold flex size-11 items-center justify-center rounded-full border transition-colors"
+                >
+                  <SocialGlyph network={profile.network} size={20} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
     </div>
 
-    <nav aria-label="Tienda" class="md:col-span-3">
-      <h2 class={headingClass}>Tienda</h2>
-      <ul class="mt-4 space-y-3 text-sm">
+    <nav aria-label="Joyas" class="col-span-2 md:col-span-4">
+      <h2 class={headingClass}>Joyas</h2>
+      <ul class="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
         {
           categories.map((category) => (
             <li>
@@ -88,36 +110,53 @@ const headingClass = 'text-foreground text-sm font-medium'
             </li>
           ))
         }
-        <li>
-          <a href={CATALOG_HREF} class={linkClass}>Ver todas las joyas</a>
-        </li>
-        <li>
-          <a href={GOLD_BUYING_HREF} class={linkClass}>Compramos tu oro</a>
-        </li>
-        <li>
-          <a href={ABOUT_HREF} class={linkClass}>Sobre nosotros</a>
+        <li class="col-span-2">
+          <a href={CATALOG_HREF} class={cn(buttonVariants({ variant: 'link' }), 'text-sm')}>
+            Ver todas las joyas
+          </a>
         </li>
       </ul>
     </nav>
 
-    <div class="md:col-span-4">
-      <h2 class={headingClass}>Ayuda</h2>
-      <ul class="text-muted-foreground mt-4 space-y-1 text-sm">
+    <nav aria-label="Invictus" class="col-span-2 md:col-span-2">
+      <h2 class={headingClass}>Invictus</h2>
+      <ul class="mt-4 space-y-3 text-sm">
+        {
+          companyLinks.map((link) => (
+            <li>
+              <a href={link.href} class={linkClass}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="col-span-2 md:col-span-3">
+      <h2 class={headingClass}>Atención</h2>
+      <ul class="text-muted-foreground mt-4 space-y-1 text-sm leading-relaxed">
         {openingHours.map((line) => <li>{line}</li>)}
       </ul>
-      <p class="mt-4 text-sm">
-        <a href={whatsappHref} target="_blank" rel="noopener noreferrer" class={linkClass}>
-          WhatsApp {phoneLabel}
-        </a>
-      </p>
+      <a
+        data-footer-whatsapp
+        href={whatsappHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        class={cn(buttonVariants({ variant: 'link' }), 'mt-4 text-sm')}
+      >
+        <MessageCircle className="text-gold" strokeWidth={1.5} aria-hidden="true" />
+        WhatsApp {phoneLabel}
+      </a>
     </div>
   </div>
 
   <div class="border-border border-t">
     <div
-      class="text-muted-foreground mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs md:flex-row md:justify-between md:px-6"
+      class="text-muted-foreground mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 text-xs md:flex-row md:items-center md:justify-between md:px-6"
     >
       <p>© {year} {siteName}. Oro 18K certificado.</p>
+      <ThemeSwitch />
       <p>
         Diseño y desarrollo:
         <a
