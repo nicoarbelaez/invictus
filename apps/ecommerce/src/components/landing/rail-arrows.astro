@@ -1,0 +1,40 @@
+---
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+
+interface Props {
+  /** id of the scroll container the arrows drive (aria-controls). */
+  controls: string
+  prevLabel: string
+  nextLabel: string
+  /** data-* attribute names that `bindRail` queries for. */
+  prevHook: string
+  nextHook: string
+  class?: string
+}
+const { controls, prevLabel, nextLabel, prevHook, nextHook, class: className } = Astro.props
+const arrowClass = cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'size-11')
+---
+
+<div class={cn('gap-2', className)}>
+  <button
+    type="button"
+    class={arrowClass}
+    aria-label={prevLabel}
+    aria-controls={controls}
+    {...{ [prevHook]: true }}
+    disabled
+  >
+    <ChevronLeft aria-hidden="true" />
+  </button>
+  <button
+    type="button"
+    class={arrowClass}
+    aria-label={nextLabel}
+    aria-controls={controls}
+    {...{ [nextHook]: true }}
+  >
+    <ChevronRight aria-hidden="true" />
+  </button>
+</div>

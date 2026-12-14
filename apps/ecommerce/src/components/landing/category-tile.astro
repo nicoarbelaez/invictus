@@ -1,0 +1,42 @@
+---
+import type { ProductCategoryInfo } from '@/features/product/domain'
+import { cn } from '@/lib/utils'
+
+interface Props {
+  category: ProductCategoryInfo
+  /** Aspect / size classes for the photo frame. */
+  frameClass: string
+  sizes: string
+  /** Larger label on the lead tile. */
+  lead?: boolean
+}
+const { category, frameClass, sizes, lead = false } = Astro.props
+const image = category.image
+---
+
+<a href={`/category/${category.slug}`} class="group focus-ring block h-full">
+  <span class={cn('bg-surface relative block overflow-hidden', frameClass)}>
+    <img
+      src={image}
+      srcset={image && `${image.replace('-800', '-400')} 400w, ${image} 800w`}
+      sizes={sizes}
+      width="800"
+      height="1000"
+      alt=""
+      loading="lazy"
+      decoding="async"
+      class="size-full object-cover transition-transform duration-250 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+    />
+    <!-- Never text straight on the photo: a solid plate at the bottom left. -->
+    <span
+      data-category-label
+      class={cn(
+        'bg-background link-underline absolute bottom-0 left-0 px-3 py-1.5 group-hover:underline group-focus-visible:underline',
+        // Current sizes kept: lead 28 everywhere, the rest 22 then 24 (type-label alone would be 28 from md).
+        lead ? 'type-label max-md:text-[28px]' : 'type-label md:text-2xl'
+      )}
+    >
+      {category.label}
+    </span>
+  </span>
+</a>
