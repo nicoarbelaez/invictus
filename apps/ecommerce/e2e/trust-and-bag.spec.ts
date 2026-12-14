@@ -82,14 +82,42 @@ test.describe('the cart is called "Mi bolsa"; paths stay /cart', () => {
     await expect(page).toHaveTitle(/^Mi bolsa \|/)
   })
 
-  test('the bag trigger opens with the Space key, like a button', async ({ page }) => {
+  test('the bag trigger is a native button that falls back to /cart without JS', async ({
+    page,
+    request,
+  }) => {
+    const html = await (await request.get('/')).text()
+    // Server HTML: a submit button wired to a GET form whose action is /cart; no role="button" hacks.
+    expect(html).toMatch(/<form[^>]*action="\/cart"[^>]*method="get"/)
+    expect(html).toMatch(/<button[^>]*type="submit"[^>]*aria-label="Mi bolsa"/)
+    expect(html).not.toMatch(/role="button"[^>]*aria-label="Mi bolsa"/)
     await page.goto('/')
-    const sheet = page.getByRole('dialog', { name: 'Mi bolsa' })
-    await expect(async () => {
-      await page.getByRole('button', { name: 'Mi bolsa' }).first().focus()
-      await page.keyboard.press('Space')
-      await expect(sheet).toBeVisible({ timeout: 1000 })
-    }).toPass()
+    const trigger = page.locator('button[aria-label^="Mi bolsa"]').first()
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
+  })
+
+  test('without JavaScript the bag trigger still takes you to /cart', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false })
+    const page = await context.newPage()
+    await page.goto('/')
+    await page.locator('button[aria-label^="Mi bolsa"]:visible').first().click()
+    await expect(page).toHaveURL(/\/cart/)
+    await context.close()
+  })
+
+  test('once hydrated, the bag trigger opens the sheet with the Space key, like any button', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    // Wait for the nav island to hydrate (Astro drops `ssr`); before that, Space submits to /cart.
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('button[aria-label^="Mi bolsa"]')].some(
+        (b) => b.checkVisibility() && !b.closest('astro-island')?.hasAttribute('ssr')
+      )
+    )
+    await page.locator('button[aria-label^="Mi bolsa"]:visible').first().focus()
+    await page.keyboard.press('Space')
+    await expect(page.getByRole('dialog', { name: 'Mi bolsa' })).toBeVisible()
     await expect(page).toHaveURL(/\/$/)
   })
 

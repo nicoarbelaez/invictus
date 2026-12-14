@@ -150,8 +150,8 @@ test('cart page still opens the recommendations drawer on mobile', async ({ page
 
 test('tapping "Mi bolsa" the instant the page loads is never a dead click', async ({ page }) => {
   await page.goto('/', { waitUntil: 'commit' })
-  const bag = page.getByRole('button', { name: /^Mi bolsa/ }).first()
-  await expect(bag).toHaveAttribute('href', '/cart')
+  // A link before hydration, a button after: find it by its name, whichever it is right now.
+  const bag = page.locator('[aria-label^="Mi bolsa"]:visible').first()
   await bag.click()
   // Before hydration it navigates; after, it opens the sheet. Either way something happens.
   await expect(async () => {
@@ -159,4 +159,23 @@ test('tapping "Mi bolsa" the instant the page loads is never a dead click', asyn
     const sheet = await page.getByRole('dialog', { name: 'Mi bolsa' }).isVisible()
     expect(onCart || sheet).toBe(true)
   }).toPass()
+})
+
+test('the Joyas panel lists categories in Cormorant at 22 px (never below the display minimum)', async ({
+  page,
+}) => {
+  test.skip(test.info().project.name !== 'desktop', 'desktop menu')
+  await page.goto('/')
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Joyas' }).first().click()
+    await expect(page.locator('a[href="/category/anillos"]:visible').first()).toBeVisible({
+      timeout: 1000,
+    })
+  }).toPass()
+  const style = await page
+    .locator('a[href="/category/anillos"]:visible')
+    .first()
+    .evaluate((a) => [getComputedStyle(a).fontSize, getComputedStyle(a).fontFamily])
+  expect(style[0]).toBe('22px')
+  expect(style[1]).toMatch(/Cormorant/)
 })
