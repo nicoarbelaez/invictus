@@ -1,5 +1,5 @@
 import type { Product, ProductCategoryInfo } from '@/features/product/domain'
-import { formatGold, formatProductMeta } from '@/features/product/components/product-meta'
+import { formatGold, productMetaParts } from '@/features/product/components/product-meta'
 
 /** What the browser needs to find and show one product; built at `astro build`. */
 export interface SearchDoc {
@@ -9,8 +9,8 @@ export interface SearchDoc {
   categoryLabel: string
   /** Secondary words: material, gem, tags, short description. */
   text: string
-  /** "3,2 g · Oro amarillo 18K" */
-  meta: string
+  /** ["3,2 g", "Oro amarillo 18K"] */
+  meta: string[]
   image: string
   price: number
   discount?: number
@@ -48,8 +48,8 @@ export function toSearchDoc(product: Product, categories: ProductCategoryInfo[])
       product.shortDescription,
     ]
       .filter(Boolean)
-      .join(' · '),
-    meta: formatProductMeta(product),
+      .join(' '),
+    meta: productMetaParts(product),
     image: product.images[0].src,
     price: product.price,
     discount: product.discount,

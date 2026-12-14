@@ -1,5 +1,6 @@
 'use client'
 
+import { MetaLine } from '@/components/share/meta-line'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 
@@ -9,7 +10,7 @@ import {
   ProductCardPrice,
   ProductLikeButton,
 } from '@/features/product/components'
-import { formatProductMeta, productBadge } from './product-meta'
+import { productBadge, productMetaParts } from './product-meta'
 import { ProductCardProps } from '@/features/product/domain'
 import { useShare, useProductActions } from '@/features/product/hooks'
 import { ProductCardProvider } from '@/features/product/context'
@@ -59,7 +60,10 @@ export function ProductCard({
             <h3 className="line-clamp-2 min-h-[2.75em] text-sm leading-snug font-medium md:text-[15px]">
               {product.title}
             </h3>
-            <p className="text-muted-foreground text-[13px]">{formatProductMeta(product)}</p>
+            <MetaLine
+              parts={productMetaParts(product)}
+              className="text-muted-foreground text-[13px]"
+            />
             <ProductCardPrice className="pt-1" />
           </div>
         </a>
@@ -78,7 +82,7 @@ export function ProductCard({
               disabled={soldOut}
               onClick={() => addToCart(1)}
             >
-              {soldOut ? 'Agotado' : 'Añadir al carrito'}
+              {soldOut ? 'Agotado' : 'Añadir a la bolsa'}
             </Button>
           )}
         </div>

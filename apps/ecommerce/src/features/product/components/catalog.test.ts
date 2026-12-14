@@ -7,7 +7,13 @@ import {
   relatedProducts,
   suggestFromOtherCategories,
 } from './catalog'
-import { formatProductMeta, priceDisplay, productBadge, withVariant } from './product-meta'
+import {
+  formatProductMeta,
+  priceDisplay,
+  productBadge,
+  productMetaParts,
+  withVariant,
+} from './product-meta'
 
 const make = (
   id: string,
@@ -67,7 +73,9 @@ describe('applyCatalogFilters', () => {
 
 describe('product meta', () => {
   it('formats weight and gold with a Spanish decimal comma', () => {
-    expect(formatProductMeta(products[0])).toBe('3,2 g · Oro amarillo 18K')
+    expect(productMetaParts(products[0])).toEqual(['3,2 g', 'Oro amarillo 18K'])
+    // Plain text (WhatsApp): no middle dot.
+    expect(formatProductMeta(products[0])).toBe('3,2 g - Oro amarillo 18K')
   })
 
   it('shows one badge, sold out first', () => {
@@ -82,7 +90,7 @@ describe('product meta', () => {
 
   it('gives each variant its own cart id, title and price', () => {
     const v = withVariant(products[0], { id: '45', name: '45 cm', price: 1_100_000 })
-    expect(v).toMatchObject({ id: 'a:45', title: 'a · 45 cm', price: 1_100_000, slug: 'a' })
+    expect(v).toMatchObject({ id: 'a:45', title: 'a, 45 cm', price: 1_100_000, slug: 'a' })
     expect(withVariant(products[0], { id: '50', name: '50 cm' }).price).toBe(1_500_000)
   })
 

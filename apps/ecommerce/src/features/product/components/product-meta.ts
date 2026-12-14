@@ -36,10 +36,15 @@ const formatGrams = (grams: number) => `${grams.toLocaleString('es-CO')} g`
 const weightOf = (product: Pick<Product, 'metal' | 'weightGrams'>) =>
   product.weightGrams ?? product.metal?.weightGrams
 
-/** "3,2 g · Oro amarillo 18K" */
-export function formatProductMeta(product: Pick<Product, 'metal' | 'weightGrams'>): string {
+/** ["3,2 g", "Oro amarillo 18K"]: shown with `MetaLine`. */
+export function productMetaParts(product: Pick<Product, 'metal' | 'weightGrams'>): string[] {
   const grams = weightOf(product)
-  return [grams ? formatGrams(grams) : null, formatGold(product)].filter(Boolean).join(' · ')
+  return [grams ? formatGrams(grams) : null, formatGold(product)].filter((p): p is string => !!p)
+}
+
+/** "3,2 g - Oro amarillo 18K": plain text for messages (WhatsApp). */
+export function formatProductMeta(product: Pick<Product, 'metal' | 'weightGrams'>): string {
+  return productMetaParts(product).join(' - ')
 }
 
 /** Spec table rows for a product (pass the result of `withVariant` for the selected one). */
@@ -85,7 +90,7 @@ export function withVariant(product: Product, variant?: ProductVariant): Product
   return {
     ...product,
     id: `${product.id}:${variant.id}`,
-    title: `${product.title} · ${variant.name}`,
+    title: `${product.title}, ${variant.name}`,
     price: variant.price ?? product.price,
     discount: variant.discount ?? product.discount,
     images: variant.images?.length ? variant.images : product.images,
