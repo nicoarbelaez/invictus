@@ -1,53 +1,95 @@
 ---
-import SectionHeading from '@/components/landing/section-heading.astro'
 import { buttonVariants } from '@/components/ui/button'
 import { productRepository } from '@/features/product/repository'
+import CategoryTile from '@/components/landing/category-tile.astro'
+import RailArrows from '@/components/landing/rail-arrows.astro'
 
 const all = await productRepository.getCategories()
-// Featured tile is picked by slug; the registry order (nav) is untouched. All categories get a tile (Baymard).
-const featured = all.find((c) => c.slug === 'cadenas') ?? all[0]
-const tiles = [featured, ...all.filter((c) => c !== featured)].filter(Boolean)
+// The bento is picked by slug; the registry order (nav) is untouched. Every category gets a tile (Baymard).
+const BENTO = ['cadenas', 'anillos', 'aretes']
+const bento = BENTO.map((slug) => all.find((c) => c.slug === slug)).filter((c) => c !== undefined)
+// Cadenas leads next to a short statement; Anillos and Aretes open the rail.
+const [lead, ...pair] = bento
+const rail = all.filter((c) => !bento.includes(c))
 ---
 
 <section
   id="categorias"
   aria-labelledby="categorias-title"
-  class="mx-auto max-w-7xl scroll-mt-24 px-4 pt-14 md:px-6 md:pt-24"
+  class="mx-auto max-w-7xl scroll-mt-24 px-4 pt-14 md:px-6 md:pt-16"
 >
-  <SectionHeading id="categorias-title" title="Categorías" />
-  <ul class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4 lg:grid-rows-3">
+  <h2 id="categorias-title" class="sr-only">Categorías</h2>
+
+  <ul
+    data-category-bento
+    class="grid gap-6 md:grid-cols-2 md:gap-0 lg:h-[30rem] lg:grid-cols-12 lg:grid-rows-1"
+  >
     {
-      tiles.map((category, i) => (
-        <li class={i === 0 ? 'col-span-2 md:col-span-4 lg:col-span-2 lg:row-span-2' : ''}>
-          <a
-            href={`/category/${category.slug}`}
-            class={`group bg-surface focus-ring relative block overflow-hidden ${i === 0 ? 'aspect-[16/10] md:aspect-[21/9] lg:aspect-auto lg:h-full' : 'aspect-square lg:aspect-[4/3]'}`}
-          >
-            <img
-              src={category.image ?? `/mock/piece-${(i % 4) + 1}.svg`}
-              srcset={
-                category.image &&
-                `${category.image.replace('-800', '-400')} 400w, ${category.image} 800w`
-              }
-              sizes={i === 0 ? '(min-width:1024px) 50vw, 100vw' : '(min-width:1024px) 25vw, 50vw'}
-              width="800"
-              height="800"
-              alt=""
-              loading="lazy"
-              decoding="async"
-              class="absolute inset-0 size-full object-cover transition-transform duration-250 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-            />
-            <span
-              class={`bg-background decoration-gold absolute bottom-0 left-0 px-3 py-1.5 leading-tight font-medium decoration-1 underline-offset-4 group-hover:underline group-focus-visible:underline ${i === 0 ? 'font-heading text-2xl' : 'font-sans text-lg'}`}
-            >
-              {category.label}
-            </span>
-          </a>
+      lead && (
+        <li class="lg:col-span-6">
+          <CategoryTile
+            category={lead}
+            lead
+            frameClass="aspect-[4/3] md:aspect-[4/5] lg:aspect-auto lg:h-full"
+            sizes="(min-width:1024px) 50vw, (min-width:768px) 50vw, 100vw"
+          />
+        </li>
+      )
+    }
+    <!-- Text first on mobile (above Cadenas); beside it, centred, from md. -->
+    <li
+      data-category-editorial
+      class="-order-1 md:order-none md:flex md:items-center md:pl-10 lg:col-span-6 lg:pl-16"
+    >
+      <div>
+        <p class="font-heading text-3xl leading-tight font-medium text-balance lg:text-5xl">
+          Oro 18K para llevar toda la vida.
+        </p>
+        <p class="text-muted-foreground mt-3 max-w-md text-[15px] leading-relaxed">
+          Cadenas, anillos y aretes para el uso diario. Cada pieza con su certificado y garantía de
+          por vida.
+        </p>
+      </div>
+    </li>
+  </ul>
+
+  <!-- Bleeds to the screen edge on mobile so the next card peeks in; native scroll-snap, no carousel library. -->
+  <ul
+    id="category-rail"
+    data-category-rail
+    class="-mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-3 overflow-x-auto scroll-smooth px-4 pb-1 motion-reduce:scroll-auto md:mx-0 md:mt-10 md:scroll-px-0 md:gap-4 md:px-0 [&::-webkit-scrollbar]:hidden"
+  >
+    {
+      [...pair, ...rail].map((category) => (
+        <li class="w-[42%] shrink-0 snap-start last:snap-end md:w-48 lg:w-60">
+          <CategoryTile
+            category={category}
+            frameClass="aspect-[4/5]"
+            sizes="(min-width:1024px) 240px, (min-width:768px) 192px, 42vw"
+          />
         </li>
       ))
     }
   </ul>
-  <p class="mt-4 text-right">
+
+  <div class="mt-6 flex items-center justify-between gap-4">
     <a href="/catalog" class={buttonVariants({ variant: 'link' })}>Ver todas las joyas</a>
-  </p>
+    <RailArrows
+      class="hidden md:flex"
+      controls="category-rail"
+      prevLabel="Anteriores"
+      nextLabel="Siguientes"
+      prevHook="data-rail-prev"
+      nextHook="data-rail-next"
+    />
+  </div>
 </section>
+
+<script>
+  import { bindRail } from '@/lib/rail'
+
+  const rail = document.querySelector<HTMLElement>('[data-category-rail]')
+  const prev = document.querySelector<HTMLButtonElement>('[data-rail-prev]')
+  const next = document.querySelector<HTMLButtonElement>('[data-rail-next]')
+  if (rail && prev && next) bindRail(rail, prev, next)
+</script>

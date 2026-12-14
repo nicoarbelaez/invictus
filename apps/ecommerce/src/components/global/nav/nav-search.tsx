@@ -16,7 +16,7 @@ const SearchPanel = lazy(() =>
       default: () => (
         <p className="px-4 py-3 text-sm md:px-6">
           No pudimos cargar el buscador.{' '}
-          <a href="/search" className="underline underline-offset-4">
+          <a href="/search" className="link-underline underline">
             Ir a la página de búsqueda
           </a>
         </p>

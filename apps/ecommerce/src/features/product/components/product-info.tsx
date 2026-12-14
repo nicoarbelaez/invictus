@@ -2,6 +2,7 @@ import * as React from 'react'
 import { createPortal } from 'react-dom'
 import { Award, ChevronUp, MessageCircle, Minus, Plus, ShieldCheck, Truck } from 'lucide-react'
 
+import { MetaLine } from '@/components/share/meta-line'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
@@ -22,7 +23,7 @@ import { SizeGuideDialog } from './size-guide-dialog'
 import { getSizeGuide } from '@/features/product/size-guides'
 import { useProductActions } from '@/features/product/hooks'
 import type { Product } from '@/features/product/domain'
-import { formatProductMeta, specRows, variantLabel, whatsAppProductMessage } from './product-meta'
+import { productMetaParts, specRows, variantLabel, whatsAppProductMessage } from './product-meta'
 
 function Specs({ product }: { product: Product }) {
   const rows = specRows(product)
@@ -115,7 +116,7 @@ export function ProductInfo() {
       disabled={soldOut}
       onClick={() => onAddToCart(1)}
     >
-      {soldOut ? 'Agotado' : 'Añadir al carrito'}
+      {soldOut ? 'Agotado' : 'Añadir a la bolsa'}
     </Button>
   )
 
@@ -204,12 +205,11 @@ export function ProductInfo() {
       <div ref={blockRef} className="space-y-6">
         <div className="space-y-2">
           <h1 className="type-product">{product.title}</h1>
-          <p className="text-muted-foreground text-[13px]">{formatProductMeta(selected)}</p>
-          <ProductCardPrice
-            product={selected}
-            className="pt-1"
-            priceClassName="text-[22px] md:text-2xl"
+          <MetaLine
+            parts={productMetaParts(selected)}
+            className="text-muted-foreground text-[13px]"
           />
+          <ProductCardPrice product={selected} className="pt-1" priceClassName="type-price!" />
         </div>
 
         {variants.length > 0 && (

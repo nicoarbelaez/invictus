@@ -10,7 +10,7 @@ const doc: SearchDoc = {
   title: 'Anillo Sol',
   categoryLabel: 'Anillos',
   text: '',
-  meta: '3,2 g · Oro amarillo 18K',
+  meta: ['3,2 g', 'Oro amarillo 18K'],
   image: '',
   price: 1000000,
   bestSeller: true,

@@ -20,10 +20,10 @@ const buttonVariants = cva(
         destructive:
           'bg-destructive/10 text-destructive hover:bg-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 ',
         // Text link with the brand gold underline (DESIGN.md §3 motion).
-        link: 'h-auto px-0 text-foreground underline decoration-gold/60 underline-offset-4 hover:decoration-gold',
+        link: 'h-auto px-0 text-foreground underline link-underline',
         // Secondary text action: quiet until hovered.
         subtle:
-          'h-auto px-0 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline',
+          'h-auto px-0 text-muted-foreground link-underline hover:text-foreground hover:underline',
       },
       size: {
         default:

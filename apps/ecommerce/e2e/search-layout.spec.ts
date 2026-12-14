@@ -99,3 +99,23 @@ for (const query of ['', 'anillo', 'zxqvbn']) {
     expect(box!.y - (input!.y + input!.height)).toBeGreaterThanOrEqual(12)
   })
 }
+
+test('row meta ellipsizes instead of sticking out of the row', async ({ page }) => {
+  await page.setViewportSize({ width: 300, height: 700 })
+  await openSearch(page, 'anillo')
+  const rows = await page.evaluate(() =>
+    [...document.querySelectorAll('[cmdk-item] [data-part]')].map((el) => {
+      const line = el.parentElement!.getBoundingClientRect()
+      const r = el.getBoundingClientRect()
+      return {
+        ellipsis: getComputedStyle(el).textOverflow,
+        inside: r.right <= line.right + 1,
+      }
+    })
+  )
+  expect(rows.length).toBeGreaterThan(0)
+  for (const row of rows) {
+    expect(row.ellipsis).toBe('ellipsis')
+    expect(row.inside).toBe(true)
+  }
+})

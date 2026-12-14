@@ -1,93 +1,108 @@
 ---
 import SectionHeading from '@/components/landing/section-heading.astro'
-import { Rating } from '@/components/reui/rating'
-import { productRepository } from '@/features/product/repository'
+import RailArrows from '@/components/landing/rail-arrows.astro'
+import { cn } from '@/lib/utils'
 
-// MOCK reviews: placeholders until real customer reviews and their source are confirmed (DESIGN.md §9).
-// `productSlug` is optional and must match a catalog slug.
-const MOCK_REVIEWS = [
+// MOCK testimonials: placeholders until the client sends real ones (DESIGN.md §9).
+// Photos are the category shots of what each customer bought.
+const MOCK_TESTIMONIALS = [
   {
     quote:
       'La cadena llegó a Bogotá en dos días, con su certificado y el peso exacto que me indicaron.',
     name: 'Laura M.',
-    source: 'Google',
-    rating: 5,
-    productSlug: 'cadena-rolo-rosa',
+    image: '/categories/cadenas-800.webp',
   },
   {
     quote:
       'Me respondieron por WhatsApp todas las dudas sobre la talla del anillo antes de comprar.',
     name: 'Andrés R.',
-    source: 'Google',
-    rating: 5,
-    productSlug: 'anillo-solitario-clasico',
+    image: '/categories/anillos-800.webp',
   },
   {
     quote: 'Compré un regalo. El acabado es muy fino y el empaque llegó impecable.',
     name: 'Carolina G.',
-    source: 'Google',
-    rating: 5,
-    productSlug: undefined,
+    image: '/categories/aretes-800.webp',
   },
 ]
-
-const products = await productRepository.getProducts()
-const reviews = MOCK_REVIEWS.map((review) => ({
-  ...review,
-  product: products.find((p) => p.slug === review.productSlug),
-}))
 ---
 
-<section aria-labelledby="resenas" class="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-24">
-  <SectionHeading id="resenas" title="Lo que dicen nuestros clientes" />
-  <ul class="grid gap-6 md:grid-cols-3">
+<section aria-labelledby="testimonios" class="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-24">
+  <SectionHeading id="testimonios" title="Testimonios de clientes">
+    <RailArrows
+      class="flex shrink-0 lg:hidden"
+      controls="testimonials-track"
+      prevLabel="Testimonio anterior"
+      nextLabel="Testimonio siguiente"
+      prevHook="data-testimonials-prev"
+      nextHook="data-testimonials-next"
+    />
+  </SectionHeading>
+
+  <!-- Mobile: swipe through all three, the next one peeking in. Desktop: two, fixed, mirrored and staggered. -->
+  <ul
+    id="testimonials-track"
+    data-testimonials
+    tabindex="0"
+    aria-label="Testimonios"
+    class="focus-ring -mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-4 overflow-x-auto scroll-smooth px-4 motion-reduce:scroll-auto md:-mx-6 md:scroll-px-6 md:px-6 lg:mx-0 lg:grid lg:snap-none lg:grid-cols-2 lg:gap-16 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
+  >
     {
-      reviews.map((review) => (
-        <li>
-          <figure class="border-border bg-surface flex h-full flex-col gap-5 border p-6 md:p-8">
-            <div class="flex items-center gap-3">
+      MOCK_TESTIMONIALS.map(({ quote, name, image }, i) => (
+        <li
+          class={cn(
+            'w-[85%] shrink-0 snap-start md:w-[60%] lg:w-auto',
+            i === 1 && 'lg:mt-28',
+            i === 2 && 'lg:hidden'
+          )}
+        >
+          <figure class="flex flex-col">
+            <img
+              src={image}
+              srcset={`${image.replace('-800', '-400')} 400w, ${image} 800w`}
+              sizes="(min-width:1024px) 40vw, 72vw"
+              width="800"
+              height="1000"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              class={cn(
+                'bg-surface ml-auto aspect-[4/5] w-[85%] object-cover lg:aspect-square',
+                i === 1 && 'lg:mr-auto lg:ml-0'
+              )}
+            />
+            <div
+              data-testimonial-card
+              class={cn(
+                'bg-surface relative -mt-28 mr-6 p-6 lg:-mt-40 lg:p-10',
+                i === 1 ? 'lg:mr-0 lg:ml-16' : 'lg:mr-16'
+              )}
+            >
               <span
                 aria-hidden="true"
-                class="bg-muted text-foreground flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-medium"
+                class="font-heading text-gold/50 block h-10 text-8xl leading-none md:h-14"
               >
-                {review.name.charAt(0)}
+                “
               </span>
-              <figcaption class="min-w-0 text-sm">
-                <span class="text-foreground block font-medium">{review.name}</span>
-                <span class="text-muted-foreground block">Reseña en {review.source}</span>
+              <blockquote class="font-heading text-2xl leading-snug font-medium">
+                {quote}
+              </blockquote>
+              <figcaption class="mt-6 flex items-center gap-3 text-[15px] font-medium">
+                <span aria-hidden="true" class="border-gold w-8 border-t" />
+                {name}
               </figcaption>
             </div>
-            {/* Presentational: rendered at build time, no hydration. Gold instead of the default yellow. */}
-            <Rating
-              rating={review.rating}
-              size="sm"
-              aria-label={`${review.rating} de 5 estrellas`}
-              role="img"
-              className="[&_[data-slot=rating-star-filled]]:fill-gold [&_[data-slot=rating-star-filled]]:text-gold"
-            />
-            <blockquote class="grow text-base leading-relaxed">“{review.quote}”</blockquote>
-            {review.product && (
-              <a
-                href={`/products/${review.product.slug}`}
-                class="border-border hover:border-gold focus-ring flex items-center gap-3 border p-2 pr-3"
-              >
-                <img
-                  src={review.product.images[0].src}
-                  alt=""
-                  width="48"
-                  height="48"
-                  loading="lazy"
-                  class="bg-background size-12 shrink-0 object-cover"
-                />
-                <span class="min-w-0 text-sm">
-                  <span class="text-muted-foreground block text-xs">Producto comprado</span>
-                  <span class="block truncate font-medium">{review.product.title}</span>
-                </span>
-              </a>
-            )}
           </figure>
         </li>
       ))
     }
   </ul>
 </section>
+
+<script>
+  import { bindRail } from '@/lib/rail'
+
+  const track = document.querySelector<HTMLElement>('[data-testimonials]')
+  const prev = document.querySelector<HTMLButtonElement>('[data-testimonials-prev]')
+  const next = document.querySelector<HTMLButtonElement>('[data-testimonials-next]')
+  if (track && prev && next) bindRail(track, prev, next, 0.85)
+</script>

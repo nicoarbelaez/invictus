@@ -2,12 +2,12 @@ import { ProductThumbnail } from '@/components/ui/product-thumbnail'
 import { priceDisplay } from '@/features/product/components/product-meta'
 import { formatCurrency } from '@/utils/formatters/currency'
 import type { SearchDoc } from '@/features/search/domain/search-doc'
+import { MetaLine } from '@/components/share/meta-line'
 import { Highlight } from './highlight'
 
 /** Compact preview: 48px image, name with matches marked, category, meta and price. No cart action. */
 export function SearchProductRow({ doc, terms }: { doc: SearchDoc; terms: string[] }) {
   const price = priceDisplay(doc)
-  const sub = [doc.categoryLabel, doc.meta].filter(Boolean).join(' · ')
   return (
     <div className="flex w-full max-w-2xl items-center gap-3">
       <ProductThumbnail src={doc.image} alt="" size="sm" className="bg-surface" />
@@ -15,7 +15,10 @@ export function SearchProductRow({ doc, terms }: { doc: SearchDoc; terms: string
         <p className="truncate text-sm">
           <Highlight text={doc.title} terms={terms} />
         </p>
-        {sub && <p className="text-muted-foreground truncate text-xs">{sub}</p>}
+        <MetaLine
+          parts={[doc.categoryLabel, ...doc.meta]}
+          className="text-muted-foreground flex-nowrap text-xs [&>span]:min-w-0 [&>span]:truncate"
+        />
       </div>
       <p
         data-testid="search-price"

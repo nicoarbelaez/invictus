@@ -4,7 +4,8 @@ import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { QuantitySelector } from '@/components/share/quantity-selector'
 import { formatCurrency } from '@/utils/formatters/currency'
-import { type CartLine, formatLineMeta } from '@/features/cart/utils/checkout-utils'
+import { MetaLine } from '@/components/share/meta-line'
+import { type CartLine, lineMetaParts } from '@/features/cart/utils/checkout-utils'
 
 interface CartItemRowProps {
   item: CartLine
@@ -13,7 +14,6 @@ interface CartItemRowProps {
 }
 
 export function CartItemRow({ item, onRemove, onQuantityChange }: CartItemRowProps) {
-  const meta = formatLineMeta(item)
   const href = item.slug ? `/products/${item.slug}` : undefined
 
   return (
@@ -22,7 +22,7 @@ export function CartItemRow({ item, onRemove, onQuantityChange }: CartItemRowPro
         href={href}
         tabIndex={-1}
         aria-hidden="true"
-        className="bg-surface border-border aspect-4/5 w-20 shrink-0 overflow-hidden border"
+        className="bg-surface border-border aspect-4/5 w-20 shrink-0 self-start overflow-hidden border"
       >
         {item.image && <img src={item.image} alt="" className="size-full object-cover" />}
       </a>
@@ -33,7 +33,7 @@ export function CartItemRow({ item, onRemove, onQuantityChange }: CartItemRowPro
             {href ? (
               <a
                 href={href}
-                className="decoration-gold focus-ring line-clamp-2 rounded-sm text-[15px] font-medium underline-offset-4 hover:underline"
+                className="link-underline focus-ring line-clamp-2 rounded-sm text-[15px] font-medium hover:underline"
               >
                 {item.title}
               </a>
@@ -43,7 +43,10 @@ export function CartItemRow({ item, onRemove, onQuantityChange }: CartItemRowPro
             {item.variant && (
               <p className="text-muted-foreground mt-0.5 text-[13px]">{item.variant}</p>
             )}
-            {meta && <p className="text-muted-foreground mt-0.5 text-[13px]">{meta}</p>}
+            <MetaLine
+              parts={lineMetaParts(item)}
+              className="text-muted-foreground mt-0.5 text-[13px]"
+            />
             <p className="text-muted-foreground mt-0.5 text-[13px] tabular-nums">
               {formatCurrency(item.price)} c/u
             </p>
@@ -54,7 +57,7 @@ export function CartItemRow({ item, onRemove, onQuantityChange }: CartItemRowPro
             size="icon-lg"
             className="text-muted-foreground hover:text-foreground -mt-1 -mr-1"
             onClick={onRemove}
-            aria-label={`Eliminar ${item.title} del carrito`}
+            aria-label={`Eliminar ${item.title} de la bolsa`}
           >
             <X />
           </Button>

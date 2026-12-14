@@ -18,13 +18,12 @@ export type CartLine = CartItem & {
   karat?: number
 }
 
-/** "3,2 g · Oro 18K", or undefined when the line carries neither field. */
-export function formatLineMeta(line: CartLine): string | undefined {
-  const parts = [
+/** ["3,2 g", "Oro 18K"]: shown with `MetaLine`; empty when the line carries neither field. */
+export function lineMetaParts(line: CartLine): string[] {
+  return [
     line.weightGrams ? `${line.weightGrams.toLocaleString('es-CO')} g` : undefined,
     line.karat ? `Oro ${line.karat}K` : undefined,
-  ].filter(Boolean)
-  return parts.length ? parts.join(' · ') : undefined
+  ].filter((p): p is string => !!p)
 }
 
 function getCurrentPageUrl() {

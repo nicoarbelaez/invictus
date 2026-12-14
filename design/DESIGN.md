@@ -7,7 +7,7 @@ Sistema de diseño del storefront (`apps/ecommerce`). Fuente de verdad para cual
 - **E1 — Negocio:** compra y venta de oro. El e-commerce **solo vende** joyería en oro 18K, gama media-alta. Precio siempre visible.
 - **E2 — Compra de oro:** página pequeña "Compramos tu oro" que explica el proceso y cierra por WhatsApp. **Sin precio del gramo ni calculadora.**
 - **E3 — Dirección visual:** "Joyero de confianza": marfil cálido, serif sobria en títulos, sans para datos, un solo dorado de acento, CTA oscuro.
-- **E4 — Conversión:** carrito → WhatsApp. CTA principal "Añadir al carrito"; secundario "Preguntar por WhatsApp". El carrito arma un único mensaje con piezas, variantes, precios y URLs (reutiliza el checkout existente).
+- **E4 — Conversión:** carrito → WhatsApp. CTA principal "Añadir a la bolsa" (antes "Añadir al carrito"; 2026-12-13 la interfaz dice "bolsa" / "Mi bolsa", las rutas siguen en `/cart`); secundario "Preguntar por WhatsApp". El carrito arma un único mensaje con piezas, variantes, precios y URLs (reutiliza el checkout existente).
 - **E5 — Confianza real:** garantía/certificado 18K, envíos a domicilio, envío nacional e internacional, reseñas de clientes. **No hay local físico**: no diseñar secciones de tienda, mapa ni "cómo llegar".
 
 ## 2. Principios
@@ -82,6 +82,8 @@ Mínimo absoluto: 12 px (nunca el menú de 12 px en mayúsculas de VIP).
 | `type-page` | h1 de catálogo, categoría, búsqueda, favoritos, carrito, 404 | 28 / 40 |
 | `type-section` | h2 de sección | 28 / 36 |
 | `type-product` | h1 de ficha | 26 / 32 |
+| `type-label` | títulos de la franja de confianza y placa de las categorías | 22 / 28 |
+| `type-price` | precio grande (total de la bolsa, ficha); Geist 600 tabular, no Cormorant | 22 / 24 |
 
 Todas: `font-heading font-medium leading-tight`. Por debajo de 22 px, Geist `font-medium`.
 
@@ -101,10 +103,10 @@ Todas: `font-heading font-medium leading-tight`. Por debajo de 22 px, Geist `fon
 1. **Barra de anuncio** (36 px): un solo mensaje estático, "Envíos a todo Colombia y al exterior" (E5, VIP sin el carrusel).
 2. **Header** (72 px, fondo marfil, borde inferior `--border`; rediseño 2026-12-13): grilla de 3 columnas (2026-12-13: logo centrado, mismo tamaño 142 px): a la izquierda "Joyas" y "Servicios" (NavigationMenu de shadcn, `viewport={false}`: tarjeta compacta marfil bajo su botón, no panel a todo el ancho; decisión del usuario 2026-12-13) y el enlace "Sobre nosotros"; al centro el logo; a la derecha búsqueda, favoritos y carrito. Tarjeta Joyas: las 9 categorías en dos columnas (Cormorant `text-lg`) + "Ver todas las joyas" y una sola foto 4:5 de 160 px que cambia con la categoría en hover (400w/800w, se carga al abrir). Panel Servicios: lista de `SERVICES` (`nav/nav-links.ts`) con descripción. Abierto o página actual: subrayado dorado, sin pastilla. Sticky al subir el scroll. Móvil: hamburguesa + búsqueda, logo centrado, carrito. Menú lateral: cabecera con el imagotipo (lobo + INVICTUS JOYERÍA, `/brand/imagotipo-horizontal.svg`, 164 × 69 px, elegido entre 140, 164 y 188: el texto (~100 px) queda apenas por debajo del logo de la barra móvil (115 px) y respeta el mínimo de 140 px del manual; se carga al abrir); acordeón de shadcn (single) con Joyas abierto al abrir, que se cierra de forma normal; abrir otra sección cierra la anterior. Filas sueltas: "Favoritos" (con el contador) y "Sobre nosotros". Abajo, solo el botón Carrito. Header: se esconde al bajar con una transición CSS (sin framer-motion).
 3. **Hero:** dos columnas (texto 5/12, foto 7/12). Título display, una línea de apoyo, **un** CTA "Ver colección". Móvil (2026-12-09, feedback del usuario: el alto variaba según la imagen y dejaba un vacío enorme): alto fijo `aspect-4/5` (máx. 85svh) para todos los slides, el texto va SOBRE la foto con scrim inferior (título, texto, CTA pill marfil sin ancho completo), puntos siempre abajo al centro bajo el CTA. El slide acepta imagen o video (mp4 en bucle, sin sonido, sin controles; con movimiento reducido solo se ve el póster).
-4. **Categorías (bento compacto, 2026-12-09):** ver §5 "Bento de categorías". 1 tile grande + 8 pequeños (las 9 categorías, Baymard) y enlace a `/catalog`. Reemplaza la fila de 7 tarjetas (el usuario la vio "muy simple"; VIP muestra 14 fotos en 3 columnas ≈ 4 viewports, anti-patrón; PR resuelve muchas categorías en dos niveles).
+4. **Categorías (bento y riel, 2026-12-13):** ver §5 "Bento de categorías". Sin título visible. Bento de 3 (Cadenas, Anillos, Aretes) + riel horizontal con las 8 restantes (Anillos y Aretes primero) y enlace a `/catalog`; celdas cercanas a las fotos 4:5. Reemplaza el bento de 9 tiles (≈1050 px, se veía como un e-commerce común; decisión del usuario, propuesta B).
+3b. **Oro 18K certificado (franja bajo el hero, 2026-12-13/14):** dos promesas tipográficas de igual peso, separadas por un filete `divide-gold/40` (arriba en móvil): "Oro 18K certificado" ("Cada pieza llega con su certificado. Peso, ley y precio a la vista antes de decidir.") y "Garantía de por vida" ("En todas nuestras joyas de oro 18K."), `type-label` (Cormorant 22 / 28). Un ícono lucide dorado por promesa (`BadgeCheck`, `ShieldCheck`; el usuario rechazó la grilla de íconos por genérica), sin el número 750 (el cliente no lo reconoce) y **sin detallar la cobertura**: qué cubre y qué no (material sí; daño, roturas y desgaste no) va en los términos, no en la home (decisión del usuario 2026-12-14). Archivo `landing/trust-strip.astro`.
 5. **Destacados:** 4 productos (N, VIP) + enlace "Ver todo".
-6. **Oro 18K certificado:** bloque explicativo en dos columnas: qué significa 18K (75 % oro), certificado y garantía por pieza (E5, VIP). Íconos en dorado.
-7. **Reseñas:** 3 reseñas reales con nombre y fuente (E5). Sin estrellas inventadas ni promedios sin fuente.
+7. **Testimonios de clientes (2026-12-14, referencia: Platería Ramírez):** `h2` visible. Cada testimonio: foto y encima una tarjeta `bg-surface` desplazada, con comillas Cormorant doradas grandes, la cita en Cormorant 24 y el nombre tras un filete dorado. Sin estrellas, sin "Reseña en Google", sin avatar con inicial. **Desktop `lg+`:** 2 testimonios fijos, sin scroll ni flechas, en espejo (foto a la derecha y tarjeta a la izquierda, luego al revés) y escalonados (el segundo 7 rem más abajo); el tercero se oculta (decisión del usuario: 3 en una fila quedaban apretados). **Móvil y tablet:** los 3 deslizables con scroll-snap, tarjeta al 85 % (60 % en tablet), así asoma la siguiente; flechas "Testimonio anterior/siguiente" junto al título (`lib/rail.ts`). Textos MOCK hasta tener testimonios reales; foto = categoría de lo que compró. Pruebas `e2e/testimonials.spec.ts`.
 8. **Compramos tu oro:** banda con fondo `--foreground`, texto claro, un CTA "Cotizar por WhatsApp" (E2).
 9. **Envíos (franja, 2026-12-09):** franja compacta de 3 ítems (Cali, nacional, internacional) con tiempo estimado, **sin h2 visible** (h2 `sr-only` "Envíos"), fondo `--surface` con `border-y`, `py-10 md:py-12`. Patrón de franja de beneficios de VIP justo antes del footer. Datos mock hasta confirmar.
 10. **Footer (2026-12-09):** fondo `--muted` (`#EFE8DC`, tono arena) distinto del marfil de la página y del blanco de la franja de Envíos: la separación es el cambio de tono (PR) más `border-t`. Ver §5 "Footer". Sin sección de tienda física ni medios de pago (no hay pago en línea).
@@ -115,7 +117,7 @@ Todas: `font-heading font-medium leading-tight`. Por debajo de 22 px, Geist `fon
 - Imagen 4:5 sobre `--surface`; segunda imagen (pieza en uso) al hacer hover en desktop (N, VIP).
 - Nombre (máx. 2 líneas), metadatos "3,2 g · Oro amarillo 18K" (N), precio.
 - Máximo un badge sobre la imagen: "Nuevo" o "Agotado". Con descuento: precio final, precio original tachado en `--muted-foreground` y **un** badge neutro pequeño "-15 %" junto al precio (nunca rojo, nunca urgencia).
-- Imagen y nombre enlazan a la ficha. Debajo del precio, un botón `outline` `sm` a todo el ancho: "Añadir al carrito" (reutiliza `useProductActions`); en productos con variantes "Elegir opciones" (enlaza a la ficha); agotado: "Agotado" deshabilitado. Sin vista rápida. Corazón de favorito arriba a la derecha (único ícono sobre la imagen).
+- Imagen y nombre enlazan a la ficha. Debajo del precio, un botón `outline` `sm` a todo el ancho: "Añadir a la bolsa" (reutiliza `useProductActions`); en productos con variantes "Elegir opciones" (enlaza a la ficha); agotado: "Agotado" deshabilitado. Sin vista rápida. Corazón de favorito arriba a la derecha (único ícono sobre la imagen).
 - Grilla: 4 columnas desktop, 3 tablet, 2 móvil; gap 24 / 16 px.
 
 ### Listado de categoría
@@ -123,21 +125,19 @@ Todas: `font-heading font-medium leading-tight`. Por debajo de 22 px, Geist `fon
 
 ### Ficha de producto
 - Desktop dos columnas (galería 7/12, compra 5/12, sticky). Galería con miniaturas debajo; incluye al menos una foto en uso (VIP).
-- Bloque de compra en este orden: título display → metadatos (peso, ley, color) → precio → variantes en píldoras (talla/largo) (VIP) → **"Añadir al carrito"** (CTA oscuro, ancho completo) → enlace "Preguntar por WhatsApp" con mensaje precargado con nombre, variante y URL (EG) → 3 garantías con ícono: certificado 18K, garantía, envío nacional e internacional (N).
+- Bloque de compra en este orden: título display → metadatos (peso, ley, color) → precio → variantes en píldoras (talla/largo) (VIP) → **"Añadir a la bolsa"** (CTA oscuro, ancho completo) → enlace "Preguntar por WhatsApp" con mensaje precargado con nombre, variante y URL (EG) → 3 garantías con ícono: certificado 18K, garantía, envío nacional e internacional (N).
 - Debajo: acordeón "Especificaciones", "Cuidados", "Envíos y garantía" (N), luego "También te puede gustar" (4 productos).
-- Móvil: barra fija inferior con precio + "Añadir al carrito" (VIP).
-- Desktop: cuando el bloque de compra queda menos de 50 % visible al hacer scroll, aparece una tarjeta fija arriba a la derecha (miniatura, título, precio final y "+"); el "+" despliega variantes, "Añadir al carrito" y favorito. Se oculta al volver el bloque a la vista. Una sola transición de 200 ms; sin animación con `prefers-reduced-motion`.
+- Móvil: barra fija inferior con precio + "Añadir a la bolsa" (VIP).
+- Desktop: cuando el bloque de compra queda menos de 50 % visible al hacer scroll, aparece una tarjeta fija arriba a la derecha (miniatura, título, precio final y "+"); el "+" despliega variantes, "Añadir a la bolsa" y favorito. Se oculta al volver el bloque a la vista. Una sola transición de 200 ms; sin animación con `prefers-reduced-motion`.
 
 ### Bento de categorías
-- **Por qué (2026-12-09):** Baymard (investigación de navegación de e-commerce) recomienda mostrar todas las categorías de primer nivel en la home y ofrecer un "Ver todo"; ocultar Broches y Otros detrás de un texto las hacía casi invisibles. Decisión del usuario: las 9 categorías (7 principales + Broches + Otros) como tiles del bento, más la página `/catalog`.
-- **Desktop `lg+`:** `grid grid-cols-4 grid-rows-3 gap-4` dentro de `max-w-7xl`. Cadenas (elegida por slug, no por orden) es grande: `col-span-2 row-span-2`; los 8 restantes `aspect-square` (~296 px) llenan exactamente las 12 celdas, sin huecos. Altura del bloque con título ≈ 1050 px a 1440 (más de un viewport; aceptado a cambio de mostrar todo).
-- **Tablet `md`:** `grid-cols-4`; grande `col-span-4 aspect-[21/9]`; 8 pequeños `aspect-square` (2 filas de 4, sin huecos).
-- **Móvil:** `grid grid-cols-2 gap-3`; grande `col-span-2 aspect-[16/10]`; 8 pequeños `aspect-square` (4 filas). Sin carrusel.
-- **Etiqueta:** dentro del tile, abajo a la izquierda, sobre una placa sólida `bg-background` (`px-3 py-1.5`, radio 0) con nombre en Geist `font-medium text-lg` (grande: `font-heading text-2xl`). **Nunca texto directo sobre la foto**. Sin "Conoce más" ni descripción.
-- **Sin foto (Broches, Otros):** imagen mock de reserva hasta que el CMS tenga imagen.
-- **Ver todo:** debajo del bento, a la derecha, enlace `text-sm` "Ver todas las joyas" a `/catalog`. También en Destacados ("Ver todo"), en el nav y en la columna Joyas del footer.
-- Hover: zoom 1.03 de la imagen (250 ms) y subrayado dorado de la etiqueta; `motion-reduce` sin zoom. Foco visible en el tile.
-- Fondo de imagen `--surface`; `object-cover`; `sizes` grande `(min-width:1024px) 50vw, 100vw`, pequeños `(min-width:1024px) 25vw, 50vw`.
+- **Por qué (2026-12-13):** el bento de 9 tiles iguales medía ≈1050 px y se leía como un e-commerce común. Propuesta B elegida por el usuario: jerarquía de dos niveles (PR) con las 3 categorías principales a la vista y el resto en un riel. Baymard: todas las categorías de primer nivel siguen en la home (también están en el nav y el footer, así que ninguna depende solo del riel); los carruseles fallan en el 46 % de los sitios, por eso el riel no rota solo, se desliza, tiene flechas en desktop y deja asomar la siguiente tarjeta.
+- **Sin título visible:** `h2` "Categorías" en `sr-only`; la sección conserva su nombre accesible (`region`).
+- **Bloque principal (`data-category-bento`, 2026-12-14, propuesta A elegida por el usuario):** Cadenas (elegida por slug) + un texto editorial, sin foto: "Oro 18K para llevar toda la vida." (Cormorant `text-3xl` / `lg:text-5xl`, `text-balance`) y una línea de apoyo. **Móvil:** el texto arriba y Cadenas debajo (`aspect-[4/3]`). **Tablet `md`:** dos columnas, Cadenas `aspect-[4/5]` y el texto centrado en vertical con `pl-10`. **Desktop `lg+`:** `grid-cols-12 h-[30rem]`, Cadenas `col-span-6` y el texto centrado en vertical con `pl-16`. Las fotos son 4:5: ninguna celda pasa de 1,45 : 1 y el bloque no pasa de 560 px de alto (probado). Se descartaron (capturas comparadas): texto con foto 1:1, 4:3, 3:4 o ancha, y Anillos y Aretes en el bento.
+- **Flechas** "Anteriores" / "Siguientes" (44 px, outline) debajo del riel, en la misma fila que **"Ver todas las joyas"** (enlace a `/catalog`, a la izquierda; las flechas a la derecha), solo en `md+`; se deshabilitan en cada extremo. Marcado compartido con los testimonios en `landing/rail-arrows.astro`; la lógica de scroll en `lib/rail.ts` (`bindRail`).
+- **Riel (`data-category-rail`):** las 8 restantes, Anillos y Aretes primero, el resto en orden del registro (todos los tamaños). `scroll-snap` nativo (`snap-x snap-mandatory`, la última `snap-end` para que se vea entera), sin librería, sin barra visible, `scroll-smooth` y `scroll-auto` con movimiento reducido. Tarjetas 4:5: `w-60` en desktop, `42 %` en móvil (asoma la tercera). En móvil sangra hasta el borde de la pantalla (`-mx-4 px-4`). Al recibir foco, la tarjeta se lleva a la vista (los navegadores no desplazan una tarjeta medio visible).
+- **Etiqueta:** dentro de la foto, abajo a la izquierda, sobre una placa sólida `bg-background` (`px-3 py-1.5`, radio 0); **siempre Cormorant** (pedido del usuario 2026-12-14): Cadenas 28 px, el riel 22 px en móvil y 24 px desde `md`; subrayado dorado en hover y foco. Nunca texto directo sobre la foto. Componente `landing/category-tile.astro`.
+- **Pruebas:** `apps/ecommerce/e2e/category-section.spec.ts` (9 categorías una vez, título oculto, bento y riel, sin desborde de página, asoma la siguiente, foco por teclado, flechas, altura < 900 px, movimiento reducido). Contraste: `e2e/theme.spec.ts` en los dos temas.
 
 ### Catálogo (`/catalog`)
 - Página estática (SSG): migas Inicio / Catálogo, h1 "Todas las joyas" + conteo, fila de chips con las 9 categorías (enlaces a `/category/{slug}`; "Todas" activo) y el mismo listado que la página de categoría (`CategoryCatalog`, `client:visible`) con todos los productos.
@@ -151,7 +151,9 @@ Todas: `font-heading font-medium leading-tight`. Por debajo de 22 px, Geist `fon
 - Barra inferior con `border-t`: ©, **switch "Modo oscuro"** y crédito, `text-xs`.
 - Sin boletín ni sellos de pago.
 
-### Carrito
+### Bolsa (ruta `/cart`)
+- **Nombre (2026-12-13, decisión del usuario):** en toda la interfaz "bolsa": botón del header "Mi bolsa (n)", sheet "Mi bolsa", "Tu bolsa está vacía", toast "Agregado a tu bolsa" / "Ver bolsa", título de página "Mi bolsa | …". Rutas, slugs y código siguen en inglés (`/cart`, `cart-sheet.tsx`).
+- **Sheet:** título Cormorant `text-2xl`; vacío con ícono de bolsa dorado y "Ver colección" → `/catalog`; pie: subtotal, nota de envío y una línea sin íconos "Cada pieza con certificado de ley 18K y garantía de por vida." (`bag-assurance.tsx`, también al pie del resumen en `/cart`), "Finalizar pedido" y "Seguir comprando".
 - Reutiliza el carrito existente. CTA único "Finalizar pedido por WhatsApp"; el mensaje lista pieza, variante, precio, URL y total.
 
 ### Búsqueda (aprobada 2026-12-13)
@@ -185,7 +187,11 @@ Fuentes: `design/references/search-ux.md` (MJ Mejuri, MS Missoma, GJ Gorjana, AP
 
 ### Patrones estandarizados (auditoría 2026-12-13)
 - **Chip** (`ui/chip.tsx`, píldora, `text-sm`, borde `--border`, `focus-ring`): `link` (navegación por categorías; hover borde `--gold`; alto 36), `filter` (toggle con `aria-pressed`; seleccionado `border-foreground ring-1 ring-foreground`; hover `border-foreground/40`), `media` (foto 32 px circular + etiqueta; alto 40). No escribir clases de chip a mano.
-- **Enlaces de texto** (`Button`): `link` = acción de texto principal ("Ver todo", "Preguntar por WhatsApp", guía de tallas), subrayado `decoration-gold/60` → `decoration-gold`. `subtle` = acción secundaria ("Borrar", "Borrar recientes"), `text-muted-foreground`, subrayado solo al hover. Solo esos dos.
+- **Enlaces de texto** (`Button`): `link` = acción de texto principal ("Ver todo", "Preguntar por WhatsApp", guía de tallas), subrayado dorado `link-underline` (1 px, offset 4; `@utility` en `global.css`, también para enlaces del nav y de la bolsa: nunca `decoration-gold`/`underline-offset-*` a mano). `subtle` = acción secundaria ("Borrar", "Borrar recientes"), `text-muted-foreground`, subrayado solo al hover. Solo esos dos.
+- **`MetaLine`** (`share/meta-line.tsx`): único patrón de metadatos ("Anillos", "3,2 g", "Oro 18K") separados por el ícono lucide `Dot`, nunca el carácter "·"; clave por índice, así que acepta partes iguales. En la fila de búsqueda cada parte se recorta con elipsis.
+- **Riel con flechas:** `lib/rail.ts` (`bindRail`) + `landing/rail-arrows.astro` (props: `controls`, etiquetas, `prevHook`, `nextHook`); botones outline de 44 px.
+- **Placa de categoría** (`landing/category-tile.astro`): foto 4:5 con la etiqueta en Cormorant sobre placa sólida abajo a la izquierda (`type-label`; 28 en la principal, 22/24 en el riel).
+- **Bolsa en el nav:** enlace `/cart` renderizado en el servidor (`role="button"`); ya hidratado abre el sheet, antes de hidratar navega a `/cart`.
 - **Fila compacta de producto:** miniatura `rounded-none`, nombre Geist `text-sm`, metadatos `text-xs` gris, precio `font-semibold tabular-nums` a la derecha con el mismo borde derecho en todas las filas; toda la fila enlaza a la ficha; sin CTA.
 - **Panel de dos columnas:** navegación (texto) a la izquierda + productos a la derecha; títulos de grupo `text-xs text-muted-foreground`; opción activa `bg-muted`.
 - **Resaltado de coincidencias:** `<mark>` sin fondo, `font-semibold`.
@@ -269,3 +275,10 @@ Reglas:
 - 2026-12-02 — Entrevista E1–E5 y síntesis de referencias (`design/references/SYNTHESIS.md`). Documento inicial.
 - 2026-12-13 — Rediseño del nav y del menú lateral: Joyas / Servicios / Sobre nosotros (Baymard: categorías en el primer nivel del menú móvil; joyerías de lujo: panel amplio con una imagen). Rutas en inglés: `/catalog`, `/sell-your-gold`, `/about`; las rutas en español redirigen. Ver `odd/tasks/nav-redesign.md`.
 - 2026-12-13 — Footer reorganizado (Joyas en 2 columnas, Invictus y Atención aparte), íconos sociales planos y tema oscuro opcional con switch en el footer y `?theme=`. Ver `odd/tasks/footer-dark-theme.md`.
+- 2026-12-13 — Categorías de la home: bento de 3 + riel horizontal con las 6 restantes, sin título visible (propuesta B). Ver §5 "Bento de categorías".
+- 2026-12-13 — Franja "Oro 18K certificado" bajo el hero con el sello 750 (reemplaza la sección de 3 íconos; garantía de por vida por decisión del usuario) y la interfaz del carrito pasa a "Mi bolsa" sin cambiar rutas. Ver `odd/tasks/trust-strip-bag.md`.
+- 2026-12-14 — Auditoría del sistema: 5 desvíos abiertos (0 alta, 3 media, 2 baja), resueltos 10, nuevos 4 (D17-D20). Ver design/audits/2026-12-14-design-system.md.
+- 2026-12-14 — Franja de confianza sin 750 ni cobertura (va en términos); bento 8/4 de 45rem para no recortar las fotos 4:5; testimonios con foto y tarjeta superpuesta (sin Google ni estrellas); flechas de rieles compartidas en `lib/rail.ts`.
+- 2026-12-14 — Separadores de metadatos: ícono `Dot` de lucide vía `components/share/meta-line.tsx` (tarjeta, ficha, bolsa, buscador); ningún "·" en la interfaz. Texto plano (WhatsApp) usa " - ". Miniatura de la bolsa con `self-start` para conservar el 4:5 de la tarjeta.
+- 2026-12-14 — Auditoría del sistema (ronda 2): 8 desvíos abiertos (0 alta, 3 media, 5 baja), resueltos 0, nuevos 3 (D21-D23), 3 sin verificar. Ver design/audits/2026-12-14-design-system-2.md.
+- 2026-12-14 — Auditoría ronda 2: resueltos D3, D11, D12, D16, D17, D18, D20, D21, D22, D23 (`link-underline`, `type-label`, `type-price`, `rail-arrows.astro`, `MetaLine` por índice, bolsa como enlace `/cart`, panel Joyas a 22 px). Abiertos: D19 (otro escritor), `/garantia`.

@@ -3,6 +3,7 @@
 import { formatCurrency } from '@/utils/formatters/currency'
 import { useCartStore } from '@/features/cart/store'
 import { CartItemRow } from '@/features/cart/components/cart-item-row'
+import { BagAssurance } from '@/features/cart/components/bag-assurance'
 
 export function OrderSummary() {
   const { items, remove, updateQuantity } = useCartStore()
@@ -36,11 +37,10 @@ export function OrderSummary() {
         </div>
         <div className="border-border mt-3 flex items-baseline justify-between border-t pt-4">
           <dt className="font-medium">Total estimado</dt>
-          <dd className="text-[22px] font-semibold tabular-nums md:text-2xl">
-            {formatCurrency(subtotal)}
-          </dd>
+          <dd className="type-price">{formatCurrency(subtotal)}</dd>
         </div>
       </dl>
+      <BagAssurance className="border-border mt-5 border-t pt-4" />
     </section>
   )
 }
