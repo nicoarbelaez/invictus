@@ -317,6 +317,34 @@
   }
 }
 
+/* Display label (DESIGN.md §3): strip titles and the label plate on photos. */
+@utility type-label {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+  font-size: 22px;
+  @media (min-width: 48rem) {
+    font-size: 28px;
+  }
+}
+
+/* Large price figure: the body sans, semibold, never Cormorant. */
+@utility type-price {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+  @media (min-width: 48rem) {
+    font-size: 24px;
+  }
+}
+
+/* Gold underline for links; pair with `underline` or a `hover:underline` variant. */
+@utility link-underline {
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
 /* Single focus style for controls: 2px ring with a 2px background gap (box-shadow keeps rounded corners). */
 @utility focus-ring {
   outline: none;
