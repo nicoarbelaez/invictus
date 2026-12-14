@@ -274,7 +274,7 @@ Dónde se sube: CMS, Global, campo **Redes sociales** (máximo 2: Instagram y Ti
 
 No se muestran cifras de seguidores, publicaciones ni "me gusta". La foto del perfil no se carga: el círculo usa el isotipo de la marca.
 
-Íconos de red (Instagram y TikTok oficiales): archivos del repositorio `apps/ecommerce/public/brand/instagram-icon-{48,96}.png` y `tiktok-icon-{48,96}.png`. Solo se redimensionaron los kits oficiales; no se editan ni se recolorean.
+Íconos de red (Instagram y TikTok): planos, de un solo color, dibujados en el código (`apps/ecommerce/src/components/landing/social-glyph.astro`). Toman el color del texto, así que siguen el tema claro u oscuro. No se suben archivos.
 
 ### Logos de marca
 

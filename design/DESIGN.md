@@ -33,7 +33,27 @@ Sistema de diseño del storefront (`apps/ecommerce`). Fuente de verdad para cual
 | `--primary-foreground` | `#F7F3EC` | Texto sobre CTA oscuro |
 | `--destructive` | `#9B2C2C` | Solo errores de formulario. Nunca para promociones |
 
-Sin modo oscuro en v1.
+### Tema oscuro (2026-12-13)
+
+Opcional, con la paleta del manual (`branding/README.md`). Tokens en `.dark` de `global.css`; nada de colores sueltos en componentes, salvo los overlays sobre fotos y video (blanco y negro fijos).
+
+| Token | Valor | Contraste |
+|---|---|---|
+| `--background` | `#14110F` (negro cálido) | Página |
+| `--surface`, `--card`, `--popover` | `#1E1A17` | Paneles e inputs |
+| `--muted`, `--secondary`, `--accent` | `#26211D` | Footer, chips, hover |
+| `--foreground` | `#F5F3EF` (hueso) | 17:1 sobre la página |
+| `--muted-foreground` | `#A89F92` | 7,2:1 página, 6,1:1 sobre `--muted` |
+| `--gold`, `--ring`, `--primary` | `#C29B40` (oro de marca) | 7,2:1: el CTA es dorado con texto `#14110F` |
+| `--border` / `--input` | `#3A332C` / `#4A4239` | Divisores |
+| `--destructive` | `#E5877B` | 7,2:1 |
+
+- **Cómo se elige:** `?theme=dark` o `?theme=light` en la URL (solo esa carga, no se guarda) > el switch del footer (`localStorage` `invictus-theme`) > claro. Un script inline en `base-head.astro` pone `.dark` en `<html>` antes de pintar; el switch nunca cambia la URL.
+- **Logos:** en oscuro, las versiones `-color-oscuro` del manual (`logotipo-oscuro.svg`, `imagotipo-horizontal-oscuro.svg`), nunca el logo recoloreado. Van como segunda `<img>` `hidden dark:block` con `loading="lazy"`: el tema claro no las descarga.
+- **Texto sobre fotos y video:** `ink` (`#14110F`) y `paper` (`#F5F3EF`), colores fijos que no cambian con el tema (scrim del hero, reels).
+- Franja de anuncio: carbón en claro, dorado con texto `ink` en oscuro.
+- **Burbuja de WhatsApp** (2026-12-13): colores del CTA (`bg-primary`/`text-primary-foreground`): carbón con ícono marfil en claro, dorado con ícono negro en oscuro; sin el verde `#25D366`, la forma del ícono basta para reconocerla. Entra a 1 s con fundido (nada con movimiento reducido), se oculta con un panel abierto (`body[data-scroll-locked]`) y mientras se ve el enlace de WhatsApp del footer (`inert` para sacarla del tab). Pruebas: `e2e/whatsapp-bubble.spec.ts` (contraste no textual 3:1 en ambos temas, área de 56 px, ocultamientos).
+- Verificación: `e2e/theme.spec.ts` corre axe (WCAG 2.2 AA, contraste incluido) en todas las páginas, en los dos temas y en los tres anchos.
 
 ### Tipografía
 
@@ -115,7 +135,7 @@ Todas: `font-heading font-medium leading-tight`. Por debajo de 22 px, Geist `fon
 - **Móvil:** `grid grid-cols-2 gap-3`; grande `col-span-2 aspect-[16/10]`; 8 pequeños `aspect-square` (4 filas). Sin carrusel.
 - **Etiqueta:** dentro del tile, abajo a la izquierda, sobre una placa sólida `bg-background` (`px-3 py-1.5`, radio 0) con nombre en Geist `font-medium text-lg` (grande: `font-heading text-2xl`). **Nunca texto directo sobre la foto**. Sin "Conoce más" ni descripción.
 - **Sin foto (Broches, Otros):** imagen mock de reserva hasta que el CMS tenga imagen.
-- **Ver todo:** debajo del bento, a la derecha, enlace `text-sm` "Ver todas las joyas" a `/catalog`. También en Destacados ("Ver todo"), en el nav y en la columna Tienda del footer.
+- **Ver todo:** debajo del bento, a la derecha, enlace `text-sm` "Ver todas las joyas" a `/catalog`. También en Destacados ("Ver todo"), en el nav y en la columna Joyas del footer.
 - Hover: zoom 1.03 de la imagen (250 ms) y subrayado dorado de la etiqueta; `motion-reduce` sin zoom. Foco visible en el tile.
 - Fondo de imagen `--surface`; `object-cover`; `sizes` grande `(min-width:1024px) 50vw, 100vw`, pequeños `(min-width:1024px) 25vw, 50vw`.
 
@@ -124,12 +144,12 @@ Todas: `font-heading font-medium leading-tight`. Por debajo de 22 px, Geist `fon
 - Nav (2026-12-13): las 9 categorías viven en el panel Joyas (desktop) y en la sección Joyas del menú lateral (móvil), siempre con "Ver todas las joyas" a `/catalog`.
 
 ### Footer
-- Fondo `bg-muted` + `border-t`; texto `--foreground`, secundarios `--muted-foreground` (4,8:1 sobre arena, AA).
-- Desktop `md:grid-cols-12`, en este orden: **Marca** (`col-span-4`: nombre en `font-heading text-2xl`, una línea de descripción, fila de redes) · **Tienda** (`col-span-2`: categorías principales + "Compramos tu oro" + "Ver todo") · **Ayuda** (`col-span-3`: horario, WhatsApp con número, "Envíos, cambios y garantía") · **Legales** (`col-span-3`: términos, privacidad).
-- **Redes:** de `site.socialProfiles` (CMS `Global.RedesSociales`), íconos oficiales con `social-glyph.astro` a 28 px dentro de un enlace de 44×44 px, `aria-label="Invictus en Instagram"` / `"… en TikTok"`, `target="_blank" rel="noopener noreferrer"`. Nunca recolorear los íconos oficiales (PR los usa a color).
-- Móvil: Marca a todo el ancho; Tienda | Ayuda en 2 columnas; Legales a todo el ancho.
-- Barra inferior con `border-t`: © y crédito, `text-xs`.
-- Sin boletín (no hay herramienta de email; PR lo tiene, se pospone) ni sellos de pago.
+- Fondo `bg-muted` + `border-t`: la separación es el cambio de tono (PR, VIP, HW). Títulos de columna en versalitas `text-[13px] tracking-[0.12em]`.
+- Desktop `md:grid-cols-12`: **Marca** (`col-span-3`: imagotipo con lobo, una línea de descripción, redes) · **Joyas** (`col-span-4`: categorías en **2 columnas** + "Ver todas las joyas") · **Invictus** (`col-span-2`: Compramos tu oro, Sobre nosotros, Favoritos) · **Atención** (`col-span-3`: horario y WhatsApp con número). Ninguna columna pasa de ~6 filas (la columna única de 12 enlaces se veía larga).
+- **Redes:** íconos planos de un color (Simple Icons, `fill="currentColor"`) en `social-glyph.astro`, dentro de un círculo de 44×44 px con borde; hover dorado. Siguen el tema. Decisión del cliente 2026-12-13: reemplaza la regla anterior de íconos oficiales a color.
+- Móvil: todo apilado; Joyas mantiene sus 2 columnas.
+- Barra inferior con `border-t`: ©, **switch "Modo oscuro"** y crédito, `text-xs`.
+- Sin boletín ni sellos de pago.
 
 ### Carrito
 - Reutiliza el carrito existente. CTA único "Finalizar pedido por WhatsApp"; el mensaje lista pieza, variante, precio, URL y total.
@@ -248,3 +268,4 @@ Reglas:
 - 2026-12-02 — E6: serif aprobada para títulos (Newsreader). Pedido: sistema de componentes tipo shadcn/ReUI modificable, con diseño propio. Tokens y `Button` re-tematizados.
 - 2026-12-02 — Entrevista E1–E5 y síntesis de referencias (`design/references/SYNTHESIS.md`). Documento inicial.
 - 2026-12-13 — Rediseño del nav y del menú lateral: Joyas / Servicios / Sobre nosotros (Baymard: categorías en el primer nivel del menú móvil; joyerías de lujo: panel amplio con una imagen). Rutas en inglés: `/catalog`, `/sell-your-gold`, `/about`; las rutas en español redirigen. Ver `odd/tasks/nav-redesign.md`.
+- 2026-12-13 — Footer reorganizado (Joyas en 2 columnas, Invictus y Atención aparte), íconos sociales planos y tema oscuro opcional con switch en el footer y `?theme=`. Ver `odd/tasks/footer-dark-theme.md`.
