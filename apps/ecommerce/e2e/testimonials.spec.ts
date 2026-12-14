@@ -63,6 +63,10 @@ test.describe('desktop', () => {
     await expect(section(page).getByRole('button', { name: 'Testimonio siguiente' })).toBeHidden()
   })
 
+  test('the fixed list is not a tab stop (nothing to scroll)', async ({ page }) => {
+    await expect(track(page)).not.toHaveAttribute('tabindex', /.*/)
+  })
+
   test('the two are mirrored and staggered', async ({ page }) => {
     const [card1, photo1] = [
       await box(page, 0, '[data-testimonial-card]'),
@@ -80,6 +84,10 @@ test.describe('desktop', () => {
 
 test.describe('mobile', () => {
   test.beforeEach(() => test.skip(test.info().project.name === 'desktop', 'mobile layout'))
+
+  test('the scrolling track is a tab stop so keyboard users can scroll it', async ({ page }) => {
+    await expect(track(page)).toHaveAttribute('tabindex', '0')
+  })
 
   test('the next testimonial peeks in, so it reads as more than one', async ({ page }) => {
     const rail = (await track(page).boundingBox())!

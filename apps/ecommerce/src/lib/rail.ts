@@ -9,9 +9,16 @@ export function bindRail(
   next: HTMLButtonElement,
   step = 0.8
 ) {
+  // A rail without focusable children (data-scroll-focus) is a tab stop only while it scrolls (axe
+  // scrollable-region-focusable); a fixed layout (testimonials on desktop) is not.
+  const scrollFocus = rail.hasAttribute('data-scroll-focus')
   const update = () => {
     prev.disabled = rail.scrollLeft <= 1
     next.disabled = rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1
+    if (scrollFocus) {
+      if (rail.scrollWidth > rail.clientWidth + 1) rail.tabIndex = 0
+      else rail.removeAttribute('tabindex')
+    }
   }
   const page = (dir: number) => rail.scrollBy({ left: dir * rail.clientWidth * step })
   prev.addEventListener('click', () => page(-1))
