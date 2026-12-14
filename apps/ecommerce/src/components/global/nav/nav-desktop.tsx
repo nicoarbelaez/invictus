@@ -24,7 +24,7 @@ import {
 } from '@/components/global/nav'
 
 export const navLinkClass =
-  'text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground decoration-gold rounded-sm text-sm font-medium underline-offset-[6px] transition-colors focus-ring hover:underline focus-visible:underline aria-[current=page]:underline'
+  'text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground link-underline rounded-sm text-sm font-medium transition-colors focus-ring hover:underline focus-visible:underline aria-[current=page]:underline'
 
 // shortcut: Button size="icon" is 32px; header icons need a 40px target. Move to a cva size if reused.
 export const iconButtonClass = 'size-10'
@@ -97,7 +97,7 @@ export function NavDesktop({ categories, siteName, currentPath, className }: Nav
                           href={service.href}
                           aria-current={currentPath === service.href ? 'page' : undefined}
                         >
-                          <span className="font-heading decoration-gold flex items-center gap-2 text-xl font-medium underline-offset-[6px] group-hover/service:underline">
+                          <span className="font-heading link-underline flex items-center gap-2 text-[22px] font-medium group-hover/service:underline">
                             {service.label}
                             <ArrowRight className="size-4" strokeWidth={1.5} aria-hidden />
                           </span>
@@ -158,7 +158,7 @@ function JewelryPanel({
             <li key={category.href}>
               <NavigationMenuLink
                 asChild
-                className="font-heading decoration-gold aria-[current=page]:text-foreground text-foreground/80 hover:text-foreground block rounded-sm px-0 py-0.5 text-lg font-medium underline-offset-[6px] hover:bg-transparent hover:underline focus:bg-transparent aria-[current=page]:underline"
+                className="font-heading link-underline aria-[current=page]:text-foreground text-foreground/80 hover:text-foreground block rounded-sm px-0 py-0.5 text-[22px] leading-tight font-medium hover:bg-transparent hover:underline focus:bg-transparent aria-[current=page]:underline"
               >
                 <a
                   href={category.href}
@@ -174,7 +174,7 @@ function JewelryPanel({
         </ul>
         <NavigationMenuLink
           asChild
-          className="decoration-gold mt-5 inline-flex items-center gap-2 rounded-sm px-0 text-sm font-medium underline underline-offset-[6px] hover:bg-transparent focus:bg-transparent"
+          className="link-underline mt-5 inline-flex items-center gap-2 rounded-sm px-0 text-sm font-medium underline hover:bg-transparent focus:bg-transparent"
         >
           <a href={CATALOG_HREF}>
             Ver todas las joyas

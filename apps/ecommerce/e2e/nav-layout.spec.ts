@@ -137,13 +137,26 @@ test('cart page still opens the recommendations drawer on mobile', async ({ page
   await page.goto('/catalog')
   await expect(async () => {
     await page
-      .getByRole('button', { name: /añadir al carrito/i })
+      .getByRole('button', { name: /añadir a la bolsa/i })
       .first()
       .click()
-    await expect(page.getByRole('button', { name: /Carrito \(1\)/ }).first()).toBeAttached({
+    await expect(page.getByRole('button', { name: /Mi bolsa \(1\)/ }).first()).toBeAttached({
       timeout: 1000,
     })
   }).toPass()
   await page.goto('/cart')
   await expect(page.getByRole('dialog', { name: 'Complementa tu pedido' })).toBeVisible()
+})
+
+test('tapping "Mi bolsa" the instant the page loads is never a dead click', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'commit' })
+  const bag = page.getByRole('button', { name: /^Mi bolsa/ }).first()
+  await expect(bag).toHaveAttribute('href', '/cart')
+  await bag.click()
+  // Before hydration it navigates; after, it opens the sheet. Either way something happens.
+  await expect(async () => {
+    const onCart = new URL(page.url()).pathname === '/cart'
+    const sheet = await page.getByRole('dialog', { name: 'Mi bolsa' }).isVisible()
+    expect(onCart || sheet).toBe(true)
+  }).toPass()
 })

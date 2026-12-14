@@ -47,10 +47,36 @@ export function NavActions({ className, cartOnly = false }: NavActionsProps) {
           variant="ghost"
           size="icon"
           className={iconButtonClass}
-          aria-label={`Carrito${cartCount > 0 ? ` (${cartCount})` : ''}`}
-          onClick={openSheet}
+          aria-label={`Mi bolsa${cartCount > 0 ? ` (${cartCount})` : ''}`}
+          asChild
         >
-          <ShoppingBag className="size-5" strokeWidth={1.5} />
+          {/* Server-rendered link to /cart: a tap before hydration still lands somewhere.
+              Once hydrated, a plain click opens the sheet instead; role=button because that is what it does then. */}
+          <a
+            href="/cart"
+            role="button"
+            onClick={(e) => {
+              if (
+                e.defaultPrevented ||
+                e.button !== 0 ||
+                e.metaKey ||
+                e.ctrlKey ||
+                e.shiftKey ||
+                e.altKey
+              )
+                return
+              e.preventDefault()
+              openSheet()
+            }}
+            onKeyDown={(e) => {
+              // role=button promises Space too; links only react to Enter.
+              if (e.key !== ' ') return
+              e.preventDefault()
+              openSheet()
+            }}
+          >
+            <ShoppingBag className="size-5" strokeWidth={1.5} />
+          </a>
         </Button>
 
         <CountBadge count={cartCount} floating className="top-0.5 right-0.5" />

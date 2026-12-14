@@ -42,7 +42,7 @@ const sectionClass =
   'flex w-full items-center rounded-sm py-4 font-heading text-2xl font-medium text-foreground focus-ring hover:no-underline'
 
 const itemClass =
-  'flex min-h-11 items-center rounded-sm text-base text-foreground/80 focus-ring transition-colors hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:underline decoration-gold underline-offset-[6px]'
+  'flex min-h-11 items-center rounded-sm text-base text-foreground/80 focus-ring transition-colors hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:underline link-underline'
 
 // Joyas starts open; it closes like any section (single accordion: opening another closes it).
 const DEFAULT_SECTION = 'joyas'
@@ -160,7 +160,7 @@ export function MobileMenuDrawer({ categories, siteName, currentPath }: MobileMe
               onClick={openSheet}
             >
               <ShoppingBag strokeWidth={1.5} />
-              <span>Carrito</span>
+              <span>Mi bolsa</span>
               <CountBadge count={cartCount} className="shrink-0" />
             </Button>
           </SheetClose>
