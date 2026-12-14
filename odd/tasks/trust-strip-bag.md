@@ -5,6 +5,7 @@ Branch: develop. Delivery: ask-on-risk. Runners: vitest (unit), Playwright `PW_C
 - S1. Redesign the "Oro 18K certificado" section "para que se ponga abajo del hero y se mejor". User items: "Certificado, Garantia de por vida, ...". Source copy: "Vendemos solo joyería en oro 18K. Cada pieza indica su peso, su ley y su precio antes de que decidas." / "75 % oro puro" / "Certificado por pieza" / "Garantía de 12 meses" (now de por vida, per user). Assumption: lifetime warranty keeps the same coverage text (manufacturing defects in clasps, solders and settings).
 - S2. "rediseñes el sheet del card y el /cart si es necesario, para que no diga carrito diga bolsa (Mi bolsa) pero los path y slug si cart".
 - S4. "ese bento como resolvemos las imagenes ... la relacion de aspecto? Y me gustaria cambiar los testimonios para que tengan este diseño [Platería Ramírez] (No sean de google)".
+- S5. "Ajusta los pendientes de: foco en desktop, bloque principal, las dos respuestas repsondelas segun las mejores practicas y reocmendaiocnes y sugerencias de foros de internet".
 - S3. Run `/design-system-audit` after S1-S2.
 
 ## Tasks
@@ -13,6 +14,8 @@ Branch: develop. Delivery: ask-on-risk. Runners: vitest (unit), Playwright `PW_C
 - T3 (S3) inline: audit report in design/audits, DESIGN.md log. Status: done (design/audits/2026-12-14-design-system.md).
 
 - T4 (S4) inline: testimonials redesign + bento photo ratio. Status: done (e2e/testimonials.spec.ts, category ratio test). Uncommitted.
+
+- T5 (S5) inline: PR #14 follow-ups (testimonials focus, lead fallback, type-label variants + tailwind-merge, bag trigger as form submit button). Status: done, uncommitted.
 
 ## Log
 - L1 (2026-12-13, user): "Hace un rediseño de esto [Oro 18K certificado ...] para que se ponga abajo del hero y se mejor. Certificado, Garantia de por vida, ... Y ademas quiero que rediseñes el sheet del card y el /cart si es necesario, para que no diga carrito diga bolsa (Mi bolsa) pero los path y slug si cart /design-system-audit"
