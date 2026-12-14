@@ -28,7 +28,10 @@ export function ProductLikeButton({ ariaLabel, className, ...rest }: Props) {
       type="button"
       variant="ghost"
       size="icon-lg"
-      className={cn('bg-background/90 hover:bg-background rounded-full', className)}
+      className={cn(
+        'bg-background/90 hover:bg-background dark:hover:bg-background rounded-full',
+        className
+      )}
       onClick={() => toggle(product.id)}
       aria-label={ariaLabel ?? `Guardar ${product.title} en favoritos`}
       aria-pressed={liked}

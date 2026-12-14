@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Autoplay from 'embla-carousel-autoplay'
 
 import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import {
   Carousel,
   CarouselContent,
@@ -113,11 +114,11 @@ function Slide({ slide, first }: { slide: BannerSlide; first: boolean }) {
           <div
             data-slot="banner-scrim"
             aria-hidden="true"
-            className="from-foreground/80 via-foreground/70 absolute inset-x-0 bottom-0 h-[20rem] max-h-full bg-linear-to-t via-60% to-transparent md:h-[32rem]"
+            className="from-ink/80 via-ink/70 absolute inset-x-0 bottom-0 h-[20rem] max-h-full bg-linear-to-t via-60% to-transparent md:h-[32rem]"
           />
           <div
             data-slot="banner-text"
-            className="text-primary-foreground absolute inset-x-0 bottom-0 px-4 pb-14 md:p-0"
+            className="text-paper absolute inset-x-0 bottom-0 px-4 pb-14 md:p-0"
           >
             <div className="md:mx-auto md:max-w-7xl md:px-6 md:pb-12 lg:pb-14">
               <div className="md:max-w-xl">
@@ -135,10 +136,10 @@ function Slide({ slide, first }: { slide: BannerSlide; first: boolean }) {
                   <a
                     href={slide.href}
                     {...(slide.openInNewTab && { target: '_blank', rel: 'noopener' })}
-                    className={buttonVariants({
-                      size: 'lg',
-                      className: 'bg-background text-foreground hover:bg-surface mt-5 md:mt-6',
-                    })}
+                    className={cn(
+                      buttonVariants({ size: 'lg' }),
+                      'bg-paper text-ink hover:bg-paper/90 mt-5 md:mt-6'
+                    )}
                   >
                     {slide.ctaLabel}
                   </a>
@@ -153,7 +154,7 @@ function Slide({ slide, first }: { slide: BannerSlide; first: boolean }) {
 }
 
 const arrowClass =
-  'size-11 border-0 bg-background/90 text-foreground hover:bg-background hidden md:inline-flex pointer-coarse:hidden opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity duration-200 motion-reduce:transition-none'
+  'size-11 border-0 bg-background/90 text-foreground hover:bg-background dark:bg-background/90 dark:hover:bg-background hidden md:inline-flex pointer-coarse:hidden opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity duration-200 motion-reduce:transition-none'
 
 function BannerCarousel({ slides }: { slides: BannerSlide[] }) {
   const [api, setApi] = useState<CarouselApi>()
