@@ -330,6 +330,27 @@ const schemaOrg = JSON.stringify({
 
 <meta name="theme-color" content="#F7F3EC" />
 
+<!--
+  Theme before first paint (no flash). Order: ?theme=dark|light (temporary, never stored)
+  > the footer switch choice (localStorage, see src/lib/theme.ts) > light. Keep it this small.
+-->
+<script is:inline>
+  ;(() => {
+    let theme = new URLSearchParams(location.search).get('theme')
+    if (theme !== 'dark' && theme !== 'light') {
+      try {
+        theme = localStorage.getItem('invictus-theme')
+      } catch {
+        // Site data blocked: fall back to light.
+      }
+    }
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark')
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', '#14110F')
+    }
+  })()
+</script>
+
 <meta name="msapplication-TileColor" content="#F7F3EC" />
 
 <!-- ========================================================================= -->

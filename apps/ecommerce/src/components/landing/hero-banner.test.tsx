@@ -128,7 +128,7 @@ describe('HeroBanner mobile layout and video', () => {
   it('overlays the text on the photo with a fixed mobile height', () => {
     const { container } = render(<HeroBanner slides={[withText]} />)
     const text = screen.getByRole('heading', { level: 2 }).closest('[data-slot="banner-text"]')
-    expect(text).toHaveClass('absolute', 'text-primary-foreground')
+    expect(text).toHaveClass('absolute', 'text-paper')
     expect(container.querySelector('[data-slot="banner-scrim"]')).not.toHaveClass('hidden')
     expect(container.firstElementChild).toHaveClass('aspect-4/5')
   })

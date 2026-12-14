@@ -64,6 +64,7 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
+  color-scheme: light;
   --radius: 0.5rem; /* inputs 8px; buttons are rounded-full, images 0 */
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
@@ -80,6 +81,9 @@
   --font-sans: 'Geist Variable', sans-serif;
   --color-surface: var(--surface);
   --color-gold: var(--gold);
+  /* Fixed brand ink and paper for text over photos and video: they do not flip with the theme. */
+  --color-ink: #14110f;
+  --color-paper: #f5f3ef;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -120,38 +124,39 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 /* ---break---  */
+/* Dark theme (opt-in from the footer switch or ?theme=dark). Brand manual colours: Negro cálido #14110F
+   page, Hueso #F5F3EF text, Oro #C29B40 as the highlight. Contrast on the page: text 17:1, muted 7.2:1,
+   gold 7.2:1, so gold may carry short labels here (never in the light theme). */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  color-scheme: dark;
+  --background: #14110f;
+  --foreground: #f5f3ef;
+  --surface: #1e1a17;
+  --gold: #c29b40;
+  --card: #1e1a17;
+  --card-foreground: #f5f3ef;
+  --popover: #1e1a17;
+  --popover-foreground: #f5f3ef;
+  --primary: #c29b40; /* gold CTA with warm-black text, 7.2:1 */
+  --primary-foreground: #14110f;
+  --secondary: #26211d;
+  --secondary-foreground: #f5f3ef;
+  --muted: #26211d;
+  --muted-foreground: #a89f92; /* 6.1:1 on muted, 7.2:1 on the page */
+  --accent: #26211d;
+  --accent-foreground: #f5f3ef;
+  --destructive: #e5877b;
+  --border: #3a332c;
+  --input: #4a4239;
+  --ring: #c29b40;
+  --sidebar: #1e1a17;
+  --sidebar-foreground: #f5f3ef;
+  --sidebar-primary: #c29b40;
+  --sidebar-primary-foreground: #14110f;
+  --sidebar-accent: #26211d;
+  --sidebar-accent-foreground: #f5f3ef;
+  --sidebar-border: #3a332c;
+  --sidebar-ring: #c29b40;
 }
 /* ---break---  */
 @layer base {

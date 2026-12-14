@@ -66,7 +66,7 @@ describe('MobileMenuDrawer', () => {
 
   it('shows the wolf logo in the header', () => {
     openMenu()
-    expect(screen.getByRole('img', { name: 'Invictus' })).toHaveAttribute(
+    expect(screen.getAllByRole('img', { name: 'Invictus' })[0]).toHaveAttribute(
       'src',
       '/brand/imagotipo-horizontal.svg'
     )

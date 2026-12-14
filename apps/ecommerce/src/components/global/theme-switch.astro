@@ -1,0 +1,65 @@
+---
+import { Moon, Sun } from 'lucide-react'
+---
+
+<!--
+  Two-state theme switch: light (default) and dark. It never touches the URL; ?theme= only
+  sets the theme for the page load it is on. The look follows the .dark class on <html>, so
+  it is right before the script runs and needs no React island.
+-->
+<div class="flex items-center gap-3">
+  <label for="theme-switch" class="text-muted-foreground cursor-pointer text-sm">
+    Modo oscuro
+  </label>
+  <button
+    id="theme-switch"
+    type="button"
+    role="switch"
+    aria-checked="false"
+    data-theme-switch
+    class="focus-ring border-muted-foreground bg-muted-foreground/25 dark:border-gold dark:bg-gold relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors duration-200 motion-reduce:transition-none"
+  >
+    <span
+      aria-hidden="true"
+      class="bg-muted-foreground text-surface dark:bg-ink dark:text-gold pointer-events-none flex size-5 translate-x-[3px] items-center justify-center rounded-full shadow-sm transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none dark:translate-x-[23px]"
+    >
+      <Sun className="size-3 dark:hidden" strokeWidth={2} />
+      <Moon className="hidden size-3 dark:block" strokeWidth={2} />
+    </span>
+  </button>
+</div>
+
+<script>
+  import { applyTheme, currentTheme, saveTheme, THEME_STORAGE_KEY } from '@/lib/theme'
+
+  const toggle = document.querySelector<HTMLButtonElement>('[data-theme-switch]')
+  const sync = () => toggle?.setAttribute('aria-checked', String(currentTheme() === 'dark'))
+
+  sync()
+  toggle?.addEventListener('click', () => {
+    const next = currentTheme() === 'dark' ? 'light' : 'dark'
+    applyTheme(next)
+    saveTheme(next)
+    sync()
+  })
+  // Back/forward cache restores the old page: re-read the choice (?theme= still wins).
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return
+    let theme = new URLSearchParams(location.search).get('theme')
+    if (theme !== 'dark' && theme !== 'light') {
+      try {
+        theme = localStorage.getItem(THEME_STORAGE_KEY)
+      } catch {
+        return
+      }
+    }
+    applyTheme(theme === 'dark' ? 'dark' : 'light')
+    sync()
+  })
+  // Another tab moved its switch: follow it.
+  window.addEventListener('storage', (event) => {
+    if (event.key !== THEME_STORAGE_KEY) return
+    applyTheme(event.newValue === 'dark' ? 'dark' : 'light')
+    sync()
+  })
+</script>

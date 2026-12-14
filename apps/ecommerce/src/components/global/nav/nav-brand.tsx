@@ -10,9 +10,11 @@ interface NavBrandProps {
 export function NavBrand({ className, siteName, variant }: NavBrandProps) {
   // The sidebar shows the wolf; the header bars keep the wordmark (LCP: eager, high priority).
   const drawer = variant === 'drawer'
-  const { src, width, height } = drawer
-    ? BRAND.imagotipo
-    : { src: BRAND.logo.src, ...BRAND.logo[variant] }
+  const light = drawer ? BRAND.imagotipo : { src: BRAND.logo.src, ...BRAND.logo[variant] }
+  // Brand rule: dark backgrounds use the `-color-oscuro` file, never a recoloured logo.
+  const dark = drawer
+    ? BRAND.imagotipo.dark
+    : { src: BRAND.logo.dark.src, ...BRAND.logo.dark[variant] }
   return (
     <a
       href="/"
@@ -20,13 +22,24 @@ export function NavBrand({ className, siteName, variant }: NavBrandProps) {
       aria-label={siteName}
     >
       <img
-        src={src}
+        src={light.src}
         alt={siteName}
-        width={width}
-        height={height}
+        width={light.width}
+        height={light.height}
         loading="eager"
         fetchPriority={drawer ? 'auto' : 'high'}
         decoding="async"
+        className="dark:hidden"
+      />
+      {/* Lazy + display:none: browsers skip it until the dark theme shows it. */}
+      <img
+        src={dark.src}
+        alt={siteName}
+        width={dark.width}
+        height={dark.height}
+        loading="lazy"
+        decoding="async"
+        className="hidden dark:block"
       />
     </a>
   )

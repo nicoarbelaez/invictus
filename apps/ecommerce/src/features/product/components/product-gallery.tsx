@@ -82,8 +82,8 @@ export function ProductGallery({ className }: ProductGalleryProps) {
 
         {slides > 1 && (
           <>
-            <CarouselPrevious className="left-3 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none" />
-            <CarouselNext className="right-3 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none" />
+            <CarouselPrevious className="dark:bg-background/90 dark:hover:bg-background left-3 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none" />
+            <CarouselNext className="dark:bg-background/90 dark:hover:bg-background right-3 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none" />
           </>
         )}
       </Carousel>
