@@ -1,0 +1,37 @@
+---
+import { BadgeCheck, ShieldCheck } from 'lucide-react'
+// Two promises the client stands behind. What the warranty covers belongs in the terms, not here.
+---
+
+<section aria-labelledby="oro-18k" class="bg-surface border-border border-b">
+  <div
+    class="divide-gold/40 mx-auto grid max-w-7xl divide-y px-4 md:grid-cols-2 md:divide-x md:divide-y-0 md:px-6"
+  >
+    <div class="flex items-start gap-4 py-6 md:justify-center md:py-9 md:pr-10">
+      <BadgeCheck
+        className="text-gold mt-0.5 size-7 shrink-0"
+        strokeWidth={1.25}
+        aria-hidden="true"
+      />
+      <div>
+        <h2 id="oro-18k" class="type-label">Oro 18K certificado</h2>
+        <p class="text-muted-foreground mt-1 max-w-sm text-[15px] leading-relaxed">
+          Cada pieza llega con su certificado. Peso, ley y precio a la vista antes de decidir.
+        </p>
+      </div>
+    </div>
+    <div class="flex items-start gap-4 py-6 md:justify-center md:py-9 md:pl-10">
+      <ShieldCheck
+        className="text-gold mt-0.5 size-7 shrink-0"
+        strokeWidth={1.25}
+        aria-hidden="true"
+      />
+      <div>
+        <h3 class="type-label">Garantía de por vida</h3>
+        <p class="text-muted-foreground mt-1 max-w-sm text-[15px] leading-relaxed">
+          En todas nuestras joyas de oro 18K.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

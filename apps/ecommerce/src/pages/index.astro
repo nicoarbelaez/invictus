@@ -3,10 +3,10 @@ import BaseLayout from '@/layouts/base-layout.astro'
 import Hero from '@/components/landing/hero.astro'
 import { HeroBanner } from '@/components/landing/hero-banner'
 import { getSiteSettings } from '@/lib/cms'
+import TrustStrip from '@/components/landing/trust-strip.astro'
 import CategoryMosaic from '@/components/landing/category-mosaic.astro'
 import FeaturedProducts from '@/components/landing/featured-products.astro'
 import Reels from '@/components/landing/reels.astro'
-import GoldCertified from '@/components/landing/gold-certified.astro'
 import Reviews from '@/components/landing/reviews.astro'
 import SellGoldBand from '@/components/landing/sell-gold-band.astro'
 import Shipping from '@/components/landing/shipping.astro'
@@ -28,10 +28,10 @@ const { bannerSlides } = await getSiteSettings()
       </>
     )
   }
+  <TrustStrip />
   <CategoryMosaic />
   <FeaturedProducts />
   <Reels />
-  <GoldCertified />
   <Reviews />
   <SellGoldBand />
   <Shipping />
