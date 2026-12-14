@@ -328,6 +328,21 @@
   }
 }
 
+/* Fixed-size variants of type-label: small labels (rail plates, menu) and the lead plate. */
+@utility type-label-sm {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+  font-size: 22px;
+}
+
+@utility type-label-lg {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+  font-size: 28px;
+}
+
 /* Large price figure: the body sans, semibold, never Cormorant. */
 @utility type-price {
   font-weight: 600;

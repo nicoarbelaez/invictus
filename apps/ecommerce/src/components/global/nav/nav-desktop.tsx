@@ -97,7 +97,7 @@ export function NavDesktop({ categories, siteName, currentPath, className }: Nav
                           href={service.href}
                           aria-current={currentPath === service.href ? 'page' : undefined}
                         >
-                          <span className="font-heading link-underline flex items-center gap-2 text-[22px] font-medium group-hover/service:underline">
+                          <span className="type-label-sm link-underline flex items-center gap-2 group-hover/service:underline">
                             {service.label}
                             <ArrowRight className="size-4" strokeWidth={1.5} aria-hidden />
                           </span>
@@ -158,7 +158,7 @@ function JewelryPanel({
             <li key={category.href}>
               <NavigationMenuLink
                 asChild
-                className="font-heading link-underline aria-[current=page]:text-foreground text-foreground/80 hover:text-foreground block rounded-sm px-0 py-0.5 text-[22px] leading-tight font-medium hover:bg-transparent hover:underline focus:bg-transparent aria-[current=page]:underline"
+                className="type-label-sm link-underline aria-[current=page]:text-foreground text-foreground/80 hover:text-foreground block rounded-sm px-0 py-0.5 hover:bg-transparent hover:underline focus:bg-transparent aria-[current=page]:underline"
               >
                 <a
                   href={category.href}
