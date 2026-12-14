@@ -3,14 +3,11 @@ import { buttonVariants } from '@/components/ui/button'
 import { productRepository } from '@/features/product/repository'
 import CategoryTile from '@/components/landing/category-tile.astro'
 import RailArrows from '@/components/landing/rail-arrows.astro'
+import { homeCategoryOrder } from '@/components/landing/category-order'
 
 const all = await productRepository.getCategories()
-// The bento is picked by slug; the registry order (nav) is untouched. Every category gets a tile (Baymard).
-const BENTO = ['cadenas', 'anillos', 'aretes']
-const bento = BENTO.map((slug) => all.find((c) => c.slug === slug)).filter((c) => c !== undefined)
-// Cadenas leads next to a short statement; Anillos and Aretes open the rail.
-const [lead, ...pair] = bento
-const rail = all.filter((c) => !bento.includes(c))
+// Every category gets a tile (Baymard); the registry order (nav) is untouched.
+const { lead, rail } = homeCategoryOrder(all)
 ---
 
 <section
@@ -60,7 +57,7 @@ const rail = all.filter((c) => !bento.includes(c))
     class="-mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-3 overflow-x-auto scroll-smooth px-4 pb-1 motion-reduce:scroll-auto md:mx-0 md:mt-10 md:scroll-px-0 md:gap-4 md:px-0 [&::-webkit-scrollbar]:hidden"
   >
     {
-      [...pair, ...rail].map((category) => (
+      rail.map((category) => (
         <li class="w-[42%] shrink-0 snap-start last:snap-end md:w-48 lg:w-60">
           <CategoryTile
             category={category}
