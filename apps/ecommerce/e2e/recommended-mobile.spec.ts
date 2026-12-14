@@ -35,7 +35,9 @@ test.describe('mobile', () => {
     await expect(inline.getByRole('heading', { name: HEADING })).toBeVisible()
     expect(await inline.locator('a[href^="/products/"]').count()).toBeGreaterThanOrEqual(2)
 
-    const formBottom = await page.locator('form').evaluate((f) => f.getBoundingClientRect().bottom)
+    const formBottom = await page
+      .locator('form:not([hidden])')
+      .evaluate((f) => f.getBoundingClientRect().bottom)
     const inlineTop = await inline.evaluate((s) => s.getBoundingClientRect().top)
     expect(inlineTop).toBeGreaterThanOrEqual(formBottom)
   })

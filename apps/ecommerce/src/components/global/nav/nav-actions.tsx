@@ -1,5 +1,6 @@
 'use client'
 
+import { useId } from 'react'
 import { Heart, ShoppingBag } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -21,6 +22,7 @@ export function NavActions({ className, cartOnly = false }: NavActionsProps) {
   )
 
   const openSheet = useCartUIStore((state) => state.openSheet)
+  const bagFormId = useId()
 
   return (
     <div className={cn('flex items-center gap-1', className)}>
@@ -50,35 +52,22 @@ export function NavActions({ className, cartOnly = false }: NavActionsProps) {
           aria-label={`Mi bolsa${cartCount > 0 ? ` (${cartCount})` : ''}`}
           asChild
         >
-          {/* Server-rendered link to /cart: a tap before hydration still lands somewhere.
-              Once hydrated, a plain click opens the sheet instead; role=button because that is what it does then. */}
-          <a
-            href="/cart"
-            role="button"
+          {/* Progressive enhancement without swapping elements: a native submit button in a GET form
+              to /cart works before hydration and without JS; once hydrated it opens the sheet instead. */}
+          <button
+            type="submit"
+            form={bagFormId}
+            aria-haspopup="dialog"
             onClick={(e) => {
-              if (
-                e.defaultPrevented ||
-                e.button !== 0 ||
-                e.metaKey ||
-                e.ctrlKey ||
-                e.shiftKey ||
-                e.altKey
-              )
-                return
-              e.preventDefault()
-              openSheet()
-            }}
-            onKeyDown={(e) => {
-              // role=button promises Space too; links only react to Enter.
-              if (e.key !== ' ') return
               e.preventDefault()
               openSheet()
             }}
           >
             <ShoppingBag className="size-5" strokeWidth={1.5} />
-          </a>
+          </button>
         </Button>
 
+        <form id={bagFormId} action="/cart" method="get" hidden />
         <CountBadge count={cartCount} floating className="top-0.5 right-0.5" />
       </div>
     </div>
