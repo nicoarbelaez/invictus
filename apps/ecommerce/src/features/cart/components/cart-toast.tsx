@@ -25,7 +25,7 @@ function CartToast({ title, price, quantity, image }: CartToastProps) {
       <div className="min-w-0 flex-1">
         <p className="text-muted-foreground flex items-center gap-1.5 text-[13px]">
           <Check className="text-gold size-3.5" aria-hidden="true" />
-          Agregado al carrito
+          Agregado a tu bolsa
         </p>
         <p className="truncate text-sm font-medium">{title}</p>
         <p className="text-muted-foreground text-[13px] tabular-nums">
@@ -35,7 +35,7 @@ function CartToast({ title, price, quantity, image }: CartToastProps) {
       </div>
 
       <Button variant="outline" size="sm" onClick={openSheet}>
-        Ver carrito
+        Ver bolsa
       </Button>
     </div>
   )

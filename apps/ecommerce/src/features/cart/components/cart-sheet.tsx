@@ -1,6 +1,6 @@
 'use client'
 
-import { X } from 'lucide-react'
+import { ShoppingBag, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/sheet'
 import { formatCurrency } from '@/utils/formatters/currency'
 import { useCartStore, useCartUIStore } from '@/features/cart/store'
+import { BagAssurance } from './bag-assurance'
 import { CartItemRow } from './cart-item-row'
 
 export function CartSheet() {
@@ -30,13 +31,13 @@ export function CartSheet() {
       >
         <SheetHeader className="border-border flex-row items-center justify-between gap-4 border-b px-6 py-5">
           <div className="flex items-baseline gap-3">
-            <SheetTitle className="text-2xl font-normal">Tu carrito</SheetTitle>
+            <SheetTitle className="font-heading text-2xl font-medium">Mi bolsa</SheetTitle>
             <SheetDescription className="text-[13px] tabular-nums">
               {pieces === 1 ? '1 pieza' : `${pieces} piezas`}
             </SheetDescription>
           </div>
           <SheetClose asChild>
-            <Button variant="ghost" size="icon-lg" className="-mr-2" aria-label="Cerrar carrito">
+            <Button variant="ghost" size="icon-lg" className="-mr-2" aria-label="Cerrar bolsa">
               <X />
             </Button>
           </SheetClose>
@@ -44,13 +45,14 @@ export function CartSheet() {
 
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 px-8 text-center">
-            <p className="font-heading text-2xl font-medium">Tu carrito está vacío</p>
+            <ShoppingBag className="text-gold size-8" strokeWidth={1.25} aria-hidden="true" />
+            <p className="font-heading text-2xl font-medium">Tu bolsa está vacía</p>
             <p className="text-muted-foreground max-w-xs text-[15px] leading-relaxed">
               Cuando agregues una pieza, la verás aquí con su peso y precio.
             </p>
             <SheetClose asChild>
               <Button variant="outline" className="mt-3" asChild>
-                <a href="/">Ver colección</a>
+                <a href="/catalog">Ver colección</a>
               </Button>
             </SheetClose>
           </div>
@@ -79,6 +81,7 @@ export function CartSheet() {
               <p className="text-muted-foreground mt-1 text-[13px]">
                 El envío se confirma contigo por WhatsApp.
               </p>
+              <BagAssurance className="border-border mt-4 border-t pt-4" />
 
               <SheetClose asChild>
                 <Button asChild size="lg" className="mt-5 w-full">
