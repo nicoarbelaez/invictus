@@ -1,20 +1,25 @@
-import { BRAND } from '@/lib/brand'
+import { BRAND, type BrandAssets } from '@/lib/brand'
 import { cn } from '@/lib/utils'
 
 interface NavBrandProps {
   className?: string
   siteName: string
   variant: 'desktop' | 'mobile' | 'drawer'
+  /** Resolved at build on the Astro side (seasons); the client never decides by date. */
+  imagotipo?: BrandAssets['imagotipo']
 }
 
-export function NavBrand({ className, siteName, variant }: NavBrandProps) {
+export function NavBrand({
+  className,
+  siteName,
+  variant,
+  imagotipo = BRAND.imagotipo,
+}: NavBrandProps) {
   // The sidebar shows the wolf; the header bars keep the wordmark (LCP: eager, high priority).
   const drawer = variant === 'drawer'
-  const light = drawer ? BRAND.imagotipo : { src: BRAND.logo.src, ...BRAND.logo[variant] }
+  const light = drawer ? imagotipo : { src: BRAND.logo.src, ...BRAND.logo[variant] }
   // Brand rule: dark backgrounds use the `-color-oscuro` file, never a recoloured logo.
-  const dark = drawer
-    ? BRAND.imagotipo.dark
-    : { src: BRAND.logo.dark.src, ...BRAND.logo.dark[variant] }
+  const dark = drawer ? imagotipo.dark : { src: BRAND.logo.dark.src, ...BRAND.logo.dark[variant] }
   return (
     <a
       href="/"

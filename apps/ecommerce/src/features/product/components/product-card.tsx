@@ -57,7 +57,10 @@ export function ProductCard({
         shareFeedback,
       }}
     >
-      <article className={cn('group/card relative flex h-full w-full flex-col', className)}>
+      <article
+        data-snow-surface
+        className={cn('group/card relative flex h-full w-full flex-col', className)}
+      >
         <a href={href} className="focus-ring flex flex-1 flex-col">
           <ProductCardImage />
           <div className="flex-1 space-y-1 pt-3">

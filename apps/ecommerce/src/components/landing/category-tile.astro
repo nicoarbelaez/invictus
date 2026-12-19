@@ -14,7 +14,7 @@ const { category, frameClass, sizes, lead = false } = Astro.props
 const image = category.image
 ---
 
-<a href={`/category/${category.slug}`} class="group focus-ring block h-full">
+<a href={`/category/${category.slug}`} data-snow-surface class="group focus-ring block h-full">
   <span class={cn('bg-surface relative block overflow-hidden', frameClass)}>
     <img
       src={image}

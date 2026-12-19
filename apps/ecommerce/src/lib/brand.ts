@@ -27,3 +27,31 @@ export const BRAND = {
   /** Schema.org logo: 1024x433 PNG, well above Google's 112 px minimum. Prefix with SITE_URL. */
   schemaLogo: '/brand/imagotipo-horizontal-color-1024.png',
 } as const
+
+interface ImagotipoAsset {
+  src: string
+  width: number
+  height: number
+}
+
+/** Every file that shows the wolf. A season may swap any of them (see `Season.theme.brand`). */
+export interface BrandAssets {
+  /** Wolf on a white rounded square: the SVG favicon and the reel phone avatar. */
+  isotipo: string
+  /** Horizontal imagotipo (footer, mobile sidebar); `dark` is the `-oscuro` file. */
+  imagotipo: ImagotipoAsset & { dark: ImagotipoAsset }
+  /** Vertical imagotipo: the social profile avatar. */
+  imagotipoVertical: string
+  favicons: { png16: string; png32: string; appleTouch: string }
+}
+
+export const DEFAULT_BRAND_ASSETS: BrandAssets = {
+  isotipo: '/icon.svg',
+  imagotipo: BRAND.imagotipo,
+  imagotipoVertical: '/brand/imagotipo-vertical.svg',
+  favicons: {
+    png16: '/favicon-16x16.png',
+    png32: '/favicon-32x32.png',
+    appleTouch: '/apple-touch-icon.png',
+  },
+}

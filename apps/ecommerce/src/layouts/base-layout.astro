@@ -4,9 +4,12 @@ import WhatsappBubble from '@/components/global/whatsapp-bubble.astro'
 import Footer from '@/components/global/footer.astro'
 import { NavBar } from '@/components/global/nav-bar'
 import { Toaster } from '@/components/ui/sonner'
+import { currentBrand } from '@/features/seasons/domain/season-brand'
 import { cn } from '@/lib/utils'
 import { getSiteSettings } from '@/lib/cms'
 import { productRepository } from '@/features/product/repository'
+import { resolveBuildSeason } from '@/features/seasons/domain/seasons'
+import SnowEffect from '@/features/seasons/effects/snow/snow-effect.astro'
 
 interface Props {
   title?: string
@@ -38,6 +41,9 @@ const {
   noIndex,
 } = Astro.props
 
+// Build time only: the season is frozen into the HTML, nothing is decided in the browser.
+const season = resolveBuildSeason()
+
 const [categories, site] = await Promise.all([productRepository.getCategories(), getSiteSettings()])
 
 const toNavCategory = (c: (typeof categories)[number]) => ({
@@ -49,7 +55,7 @@ const navCategories = categories.map((c) => ({ ...toNavCategory(c), image: c.ima
 const footerCategories = categories.map(toNavCategory)
 ---
 
-<html lang="es">
+<html lang="es" class="dark" data-season={season?.id} style={season?.theme?.tokens}>
   <head>
     <BaseHead
       title={title}
@@ -91,10 +97,12 @@ const footerCategories = categories.map(toNavCategory)
     <NavBar
       categories={navCategories}
       siteName={site.siteName}
+      imagotipo={currentBrand().imagotipo}
       currentPath={Astro.url.pathname.replace(/\/$/, '') || '/'}
       client:idle={{ timeout: 200 }}
     />
     <WhatsappBubble />
+    {season?.effects.includes('snow') && <SnowEffect />}
     <Toaster position="bottom-right" richColors client:idle />
 
     <div class="flex min-h-dvh flex-col">
@@ -106,7 +114,11 @@ const footerCategories = categories.map(toNavCategory)
         categories={footerCategories}
         siteName={site.siteName}
         socialProfiles={site.socialProfiles}
+        seasonEffects={season?.effects ?? []}
       />
     </div>
+    <script>
+      import '@/features/preferences/dark-mode'
+    </script>
   </body>
 </html>
