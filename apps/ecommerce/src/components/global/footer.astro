@@ -133,7 +133,7 @@ const { imagotipo } = BRAND
       </ul>
     </nav>
 
-    <div class="col-span-2 md:col-span-3">
+    <div class="col-span-2 min-w-0 md:col-span-3">
       <h2 class={headingClass}>Atención</h2>
       <ul class="text-muted-foreground mt-4 space-y-1 text-sm leading-relaxed">
         {openingHours.map((line) => <li>{line}</li>)}
@@ -143,7 +143,7 @@ const { imagotipo } = BRAND
         href={whatsappHref}
         target="_blank"
         rel="noopener noreferrer"
-        class={cn(buttonVariants({ variant: 'link' }), 'mt-4 text-sm')}
+        class={cn(buttonVariants({ variant: 'link' }), 'mt-4 text-sm whitespace-normal')}
       >
         <MessageCircle className="text-gold" strokeWidth={1.5} aria-hidden="true" />
         WhatsApp {phoneLabel}
