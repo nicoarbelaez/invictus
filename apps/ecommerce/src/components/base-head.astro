@@ -10,7 +10,10 @@ import {
 } from '@/config/site'
 import type { SiteSettings } from '@/lib/cms'
 import { BRAND } from '@/lib/brand'
+import { currentBrand } from '@/features/seasons/domain/season-brand'
 import { buildSiteSchema } from '@/lib/seo/site-schema'
+
+const brand = currentBrand()
 
 const DEFAULT_IMAGE =
   'https://res.cloudinary.com/dv8ipi5yp/image/upload/v1778564491/621444437_18549015094046948_4636023548870792242_n_p9dfd7.png'
@@ -314,13 +317,13 @@ const schemaOrg = JSON.stringify({
 
 <link rel="icon" href="/favicon.ico" sizes="any" />
 
-<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="icon" href={brand.isotipo} type="image/svg+xml" />
 
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+<link rel="icon" type="image/png" sizes="16x16" href={brand.favicons.png16} />
 
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+<link rel="icon" type="image/png" sizes="32x32" href={brand.favicons.png32} />
 
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<link rel="apple-touch-icon" sizes="180x180" href={brand.favicons.appleTouch} />
 
 <link rel="manifest" href="/manifest.webmanifest" />
 
@@ -328,30 +331,35 @@ const schemaOrg = JSON.stringify({
 <!-- Theme -->
 <!-- ========================================================================= -->
 
-<meta name="theme-color" content="#F7F3EC" />
+<meta name="theme-color" content="#14110F" />
 
 <!--
-  Theme before first paint (no flash). Order: ?theme=dark|light (temporary, never stored)
-  > the footer switch choice (localStorage, see src/lib/theme.ts) > light. Keep it this small.
+  Theme before first paint (no flash). Order: ?theme=dark|light (this load only, never stored)
+  > the darkMode preference (localStorage 'invictus-preferences', see src/features/preferences) > dark.
+  The static HTML is dark (<html class="dark">), so this only ever switches to light.
+  Mirrors resolveInitialTheme in src/lib/theme.ts (tested in theme.test.ts): keep it this small.
 -->
 <script is:inline>
   ;(() => {
-    let theme = new URLSearchParams(location.search).get('theme')
-    if (theme !== 'dark' && theme !== 'light') {
-      try {
-        theme = localStorage.getItem('invictus-theme')
-      } catch {
-        // Site data blocked: fall back to light.
-      }
+    let light = false
+    try {
+      // Legacy theme key: it only ever held 'dark', which is now the default.
+      localStorage.removeItem('invictus-theme')
+      const stored = JSON.parse(localStorage.getItem('invictus-preferences') || '{}')
+      light = stored.state.values.darkMode === false
+    } catch {
+      // Site data blocked or no preference stored: stay dark.
     }
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark')
-      document.querySelector('meta[name="theme-color"]').setAttribute('content', '#14110F')
+    const query = new URLSearchParams(location.search).get('theme')
+    if (query === 'light' || query === 'dark') light = query === 'light'
+    if (light) {
+      document.documentElement.classList.remove('dark')
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F7F3EC')
     }
   })()
 </script>
 
-<meta name="msapplication-TileColor" content="#F7F3EC" />
+<meta name="msapplication-TileColor" content="#14110F" />
 
 <!-- ========================================================================= -->
 <!-- Performance: Cloudinary media + local Geist (via global.css) -->
