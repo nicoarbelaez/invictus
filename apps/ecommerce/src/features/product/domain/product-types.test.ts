@@ -27,9 +27,14 @@ describe('product types', () => {
     expect(categoryOf(undefined).slug).toBe('otros')
   })
 
-  it('keeps only broches and otros out of the main menu', () => {
+  it('keeps only otros out of the main menu', () => {
     const secondary = CATEGORIES.filter((c) => c.isMain === false).map((c) => c.slug)
-    expect(secondary).toEqual(['broches', 'otros'])
+    expect(secondary).toEqual(['otros'])
+  })
+
+  it('has no Broches category: brooch pieces (a CMS type) fall into Otros', () => {
+    expect(CATEGORIES.map((c) => c.slug)).not.toContain('broches')
+    expect(categoryOf('broche').slug).toBe('otros')
   })
 
   it('shows the selected variant values and inherits the rest', () => {
