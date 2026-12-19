@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { homeCategoryOrder } from './category-order'
+import { homeCategoryOrder, homeShelves } from './category-order'
 
 const cat = (slug: string) => ({ slug })
 const slugs = (list: { slug: string }[]) => list.map((c) => c.slug)
@@ -27,5 +27,31 @@ describe('homeCategoryOrder', () => {
 
   it('returns no lead for an empty catalog', () => {
     expect(homeCategoryOrder([])).toEqual({ lead: undefined, rail: [] })
+  })
+})
+
+describe('homeShelves', () => {
+  const cats = [
+    { slug: 'cadenas', isMain: true },
+    { slug: 'anillos', isMain: true },
+    { slug: 'aretes', isMain: true },
+    { slug: 'broches', isMain: false },
+  ]
+  const piece = (id: number, category: string) => ({ id: String(id), category })
+
+  it('fills one shelf per main category, in registry order, capped at 7 pieces', () => {
+    const products = [
+      ...Array.from({ length: 10 }, (_, i) => piece(i, 'anillos')),
+      piece(20, 'cadenas'),
+    ]
+    const shelves = homeShelves(cats, products)
+    expect(shelves.map((s) => s.category.slug)).toEqual(['cadenas', 'anillos'])
+    expect(shelves[1].products).toHaveLength(7)
+    expect(shelves[1].products[0].id).toBe('0')
+  })
+
+  it('leaves out broches and categories without pieces', () => {
+    const shelves = homeShelves(cats, [piece(1, 'broches'), piece(2, 'aretes')])
+    expect(shelves.map((s) => s.category.slug)).toEqual(['aretes'])
   })
 })

@@ -6,6 +6,7 @@ import { getSiteSettings } from '@/lib/cms'
 import TrustStrip from '@/components/landing/trust-strip.astro'
 import CategoryMosaic from '@/components/landing/category-mosaic.astro'
 import FeaturedProducts from '@/components/landing/featured-products.astro'
+import CategoryShelves from '@/components/landing/category-shelves.astro'
 import Reels from '@/components/landing/reels.astro'
 import Reviews from '@/components/landing/reviews.astro'
 import SellGoldBand from '@/components/landing/sell-gold-band.astro'
@@ -31,6 +32,7 @@ const { bannerSlides } = await getSiteSettings()
   <TrustStrip />
   <CategoryMosaic />
   <FeaturedProducts />
+  <CategoryShelves />
   <Reels />
   <Reviews />
   <SellGoldBand />

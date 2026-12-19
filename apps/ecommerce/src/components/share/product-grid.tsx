@@ -7,10 +7,12 @@ import type { Product } from '@/features/product/domain'
 interface ProductGridProps {
   products: Product[]
   getLiked?: (productId: string) => boolean
+  /** Cards without price or purchase button (home). */
+  showcase?: boolean
 }
 
 /** 2 / 3 / 4 columns, gap 16 / 24 px (DESIGN.md §5). */
-export function ProductGrid({ products, getLiked }: ProductGridProps) {
+export function ProductGrid({ products, getLiked, showcase }: ProductGridProps) {
   const { toggle, isLiked } = useWishlistStore()
   const resolvedLiked = getLiked ?? isLiked
 
@@ -22,6 +24,7 @@ export function ProductGrid({ products, getLiked }: ProductGridProps) {
           product={product}
           liked={resolvedLiked(product.id)}
           onLike={() => toggle(product.id)}
+          showcase={showcase}
         />
       ))}
     </div>

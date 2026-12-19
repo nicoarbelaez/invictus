@@ -26,7 +26,11 @@ export function ProductCard({
   onShare,
   onAddToCart,
   onBuyNow,
-}: ProductCardProps) {
+  showcase = false,
+}: ProductCardProps & {
+  /** Home: image, name and attributes only; price and purchase live on the product page. */
+  showcase?: boolean
+}) {
   const href = `/products/${product.slug}`
   const { handleShare, shareFeedback } = useShare({
     title: product.title,
@@ -57,35 +61,43 @@ export function ProductCard({
         <a href={href} className="focus-ring flex flex-1 flex-col">
           <ProductCardImage />
           <div className="flex-1 space-y-1 pt-3">
-            <h3 className="line-clamp-2 min-h-[2.75em] text-sm leading-snug font-medium md:text-[15px]">
+            <h3
+              className={cn(
+                'text-sm leading-snug font-medium md:text-[15px]',
+                // Showcase rows have no price below: one line keeps the attributes close.
+                showcase ? 'truncate' : 'line-clamp-2 min-h-[2.75em]'
+              )}
+            >
               {product.title}
             </h3>
             <MetaLine
               parts={productMetaParts(product)}
               className="text-muted-foreground text-[13px]"
             />
-            <ProductCardPrice className="pt-1" />
+            {!showcase && <ProductCardPrice className="pt-1" />}
           </div>
         </a>
 
-        <div className="mt-auto pt-3">
-          {hasOptions && !soldOut ? (
-            <Button asChild variant="outline" size="sm" className="w-full">
-              <a href={href}>Elegir opciones</a>
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="w-full"
-              disabled={soldOut}
-              onClick={() => addToCart(1)}
-            >
-              {soldOut ? 'Agotado' : 'Añadir a la bolsa'}
-            </Button>
-          )}
-        </div>
+        {!showcase && (
+          <div className="mt-auto pt-3">
+            {hasOptions && !soldOut ? (
+              <Button asChild variant="outline" size="sm" className="w-full">
+                <a href={href}>Elegir opciones</a>
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="w-full"
+                disabled={soldOut}
+                onClick={() => addToCart(1)}
+              >
+                {soldOut ? 'Agotado' : 'Añadir a la bolsa'}
+              </Button>
+            )}
+          </div>
+        )}
 
         {/* Overlay controls sit on the image box, outside the link so no button is nested in it. */}
         <div className="pointer-events-none absolute inset-x-0 top-0 aspect-4/5">
