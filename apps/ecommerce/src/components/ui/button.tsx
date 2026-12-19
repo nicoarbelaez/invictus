@@ -4,7 +4,7 @@ import { Slot } from 'radix-ui'
 
 import { cn } from '@/lib/utils'
 
-const buttonVariants = cva(
+const baseButtonVariants = cva(
   // Invictus: pill buttons (DESIGN.md §3) and color-only transitions.
   "group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-colors outline-none select-none focus-ring active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
@@ -47,6 +47,10 @@ const buttonVariants = cva(
   }
 )
 
+/** Merged, so raw `class={buttonVariants(...)}` in .astro drops conflicting utilities (px-6 vs px-0). */
+const buttonVariants = (...args: Parameters<typeof baseButtonVariants>) =>
+  cn(baseButtonVariants(...args))
+
 function Button({
   className,
   variant = 'default',
@@ -64,7 +68,7 @@ function Button({
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={buttonVariants({ variant, size, className })}
       {...props}
     />
   )
