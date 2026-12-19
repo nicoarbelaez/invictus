@@ -10,18 +10,20 @@ import {
   type NavCategory,
 } from '@/components/global/nav'
 import { PHONE, WHATSAPP_NUMBER } from '@/config/site'
-import { BRAND } from '@/lib/brand'
+import { currentBrand } from '@/features/seasons/domain/season-brand'
 import SocialGlyph from '@/components/landing/social-glyph.astro'
-import ThemeSwitch from '@/components/global/theme-switch.astro'
+import { PreferencesDialog } from '@/features/preferences/components/preferences-dialog'
 import type { SocialProfile } from '@/lib/cms/social-profiles'
 
 interface Props {
   categories: NavCategory[]
   siteName: string
   socialProfiles: SocialProfile[]
+  /** Effects of the build season (e.g. ['snow']); empty off-season. */
+  seasonEffects?: readonly string[]
 }
 
-const { categories, siteName, socialProfiles } = Astro.props
+const { categories, siteName, socialProfiles, seasonEffects = [] } = Astro.props
 
 const NETWORK_LABEL = { instagram: 'Instagram', tiktok: 'TikTok' } as const
 
@@ -46,7 +48,7 @@ const linkClass = cn(
   'h-auto justify-start px-0 text-sm font-normal whitespace-normal'
 )
 const headingClass = 'text-foreground text-[13px] font-medium tracking-[0.12em] uppercase'
-const { imagotipo } = BRAND
+const { imagotipo } = currentBrand()
 ---
 
 <footer class="bg-muted border-border border-t" data-site-footer>
@@ -156,7 +158,9 @@ const { imagotipo } = BRAND
       class="text-muted-foreground mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 text-xs md:flex-row md:items-center md:justify-between md:px-6"
     >
       <p>© {year} {siteName}. Oro 18K certificado.</p>
-      <ThemeSwitch />
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <PreferencesDialog effects={seasonEffects} client:visible />
+      </div>
       <p>
         Diseño y desarrollo:
         <a
