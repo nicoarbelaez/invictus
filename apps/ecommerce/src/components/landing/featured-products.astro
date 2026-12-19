@@ -21,5 +21,9 @@ const featured = [
   <SectionHeading id="destacados-title" title="Lo más vendido">
     <a href="/catalog" class={buttonVariants({ variant: 'link' })}>Ver todo</a>
   </SectionHeading>
-  <ProductGrid products={featured.map(toCardProduct)} client:visible={{ rootMargin: '200px' }} />
+  <ProductGrid
+    products={featured.map(toCardProduct)}
+    showcase
+    client:visible={{ rootMargin: '200px' }}
+  />
 </section>

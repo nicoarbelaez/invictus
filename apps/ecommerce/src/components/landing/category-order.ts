@@ -15,3 +15,22 @@ export function homeCategoryOrder<T extends { slug: string }>(
     .filter((c): c is T => c !== undefined)
   return { lead, rail: [...first, ...rest.filter((c) => !first.includes(c))] }
 }
+
+/**
+ * Home shelves: one per main category (otros stays out, like the nav), in registry order,
+ * up to `limit` pieces so the "Ver todo" tile closes a 4 + 4 grid on desktop (3 + tile when short). Empty ones are skipped.
+ */
+export function homeShelves<
+  C extends { slug: string; isMain: boolean },
+  P extends { category?: string },
+>(categories: readonly C[], products: readonly P[], limit = 7): { category: C; products: P[] }[] {
+  return categories
+    .filter((c) => c.isMain)
+    .map((category) => {
+      const all = products.filter((p) => p.category === category.slug)
+      // Rows of 4 must close full: 7 + tile, else 3 + tile; under 3 there is nothing to trim.
+      const take = all.length >= limit ? limit : all.length >= 3 ? 3 : all.length
+      return { category, products: all.slice(0, take) }
+    })
+    .filter((shelf) => shelf.products.length > 0)
+}

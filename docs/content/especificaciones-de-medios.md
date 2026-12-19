@@ -272,7 +272,7 @@ Dónde se sube: CMS, Global, campo **Redes sociales** (máximo 2: Instagram y Ti
 | Nombre del perfil | No | Máx. 40 caracteres. |
 | Biografía corta | No | Máx. 150 caracteres. |
 
-No se muestran cifras de seguidores, publicaciones ni "me gusta". La foto del perfil no se carga: el círculo usa el isotipo de la marca.
+La cifra de seguidores (Instagram + TikTok sumados) no sale del CMS: es un valor fijo en el código (`FOLLOWERS` en `apps/ecommerce/src/components/landing/reels.astro`), hoy "20,4 mil". Para cambiarla hay que editar ese valor. No se muestran publicaciones ni "me gusta". La foto del perfil no se carga: el círculo usa el isotipo de la marca.
 
 Íconos de red (Instagram y TikTok): planos, de un solo color, dibujados en el código (`apps/ecommerce/src/components/landing/social-glyph.astro`). Toman el color del texto, así que siguen el tema claro u oscuro. No se suben archivos.
 

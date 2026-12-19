@@ -20,10 +20,10 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-test('shows the 9 categories once each, plus the link to the whole catalog', async ({ page }) => {
+test('shows the 8 categories once each, plus the link to the whole catalog', async ({ page }) => {
   const hrefs = await visibleHrefs(page, '#categorias a[href^="/category/"]')
-  expect(hrefs).toHaveLength(9)
-  expect(new Set(hrefs).size).toBe(9)
+  expect(hrefs).toHaveLength(8)
+  expect(new Set(hrefs).size).toBe(8)
   await expect(section(page).getByRole('link', { name: 'Ver todas las joyas' })).toHaveAttribute(
     'href',
     '/catalog'
@@ -37,13 +37,13 @@ test('has no visible title but keeps its accessible name', async ({ page }) => {
   expect((await heading.boundingBox())?.height ?? 0).toBeLessThanOrEqual(1)
 })
 
-test('Cadenas leads; the other 8 (Anillos and Aretes first) are in the rail', async ({ page }) => {
+test('Cadenas leads; the other 7 (Anillos and Aretes first) are in the rail', async ({ page }) => {
   expect(await visibleHrefs(page, '[data-category-bento] a[href^="/category/"]')).toEqual([
     '/category/cadenas',
   ])
   const railLinks = await visibleHrefs(page, '[data-category-rail] a')
   expect(railLinks.slice(0, 2)).toEqual(['/category/anillos', '/category/aretes'])
-  expect(railLinks).toHaveLength(8)
+  expect(railLinks).toHaveLength(7)
 })
 
 test('the editorial block is text only', async ({ page }) => {
@@ -67,7 +67,7 @@ test('every category name uses the display face (Cormorant)', async ({ page }) =
     .evaluateAll((labels) =>
       labels.filter((l) => l.checkVisibility()).map((l) => getComputedStyle(l).fontFamily)
     )
-  expect(fonts.length).toBe(9)
+  expect(fonts.length).toBe(8)
   for (const f of fonts) expect(f).toMatch(/Cormorant/)
 })
 

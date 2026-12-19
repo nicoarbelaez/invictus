@@ -1,0 +1,154 @@
+---
+import { BadgeCheck, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
+import SocialGlyph from '@/components/landing/social-glyph.astro'
+import { currentBrand } from '@/features/seasons/domain/season-brand'
+import { cldPoster, cldVideo } from '@/lib/media'
+import { reelTitle, type ReelItem } from '@/lib/reels'
+
+interface Props {
+  reel: ReelItem
+  username: string
+  index: number
+  /** feed: small phone in the section; story: full player inside the dialog. */
+  mode: 'feed' | 'story'
+}
+const { reel, username, index, mode } = Astro.props
+const { isotipo } = currentBrand()
+const NETWORK_LABEL = { instagram: 'Instagram', tiktok: 'TikTok' } as const
+const network = reel.network ? NETWORK_LABEL[reel.network] : null
+const title = reelTitle(reel.caption)
+const feed = mode === 'feed'
+const external = /^https?:/.test(reel.permalink)
+const iconButton =
+  'focus-ring grid size-10 place-items-center rounded-full bg-black/35 text-white backdrop-blur-sm transition-colors hover:bg-black/55'
+---
+
+<div class="relative size-full overflow-hidden bg-black text-white" data-reel-screen={index}>
+  {
+    reel.videoUrl ? (
+      <video
+        data-reel-video
+        src={cldVideo(reel.videoUrl)}
+        poster={cldPoster(reel.videoUrl) ?? reel.posterUrl}
+        muted
+        playsinline
+        disablepictureinpicture
+        preload="none"
+        aria-label={title || `Video de ${username}`}
+        class="size-full object-cover"
+      />
+    ) : (
+      <img src={reel.posterUrl} alt={title} loading="lazy" class="size-full object-cover" />
+    )
+  }
+  <span
+    class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.4),transparent_20%,transparent_50%,rgb(0_0_0/0.75))]"
+  ></span>
+
+  {
+    mode === 'feed' && (
+      <button
+        type="button"
+        data-reel-open={index}
+        aria-label={`Abrir video: ${title || username}`}
+        class="focus-ring absolute inset-0 cursor-pointer"
+      />
+    )
+  }
+
+  <div class="absolute inset-x-0 top-0 flex items-center justify-between p-2.5">
+    {
+      mode === 'story' ? (
+        <button type="button" data-reel-close aria-label="Cerrar videos" class={iconButton}>
+          <X className="size-5" aria-hidden="true" />
+        </button>
+      ) : (
+        <span />
+      )
+    }
+    {
+      mode === 'feed' && reel.videoUrl && (
+        <button type="button" data-reel-toggle aria-label="Pausar videos" class={iconButton}>
+          <Pause data-icon="pause" className="size-4 fill-current" aria-hidden="true" />
+          <Play data-icon="play" className="hidden size-4 fill-current" aria-hidden="true" />
+        </button>
+      )
+    }
+    {
+      mode === 'story' && (
+        <button type="button" data-reel-mute aria-label="Activar sonido" class={iconButton}>
+          <VolumeX data-icon="muted" className="size-5" aria-hidden="true" />
+          <Volume2 data-icon="sound" className="hidden size-5" aria-hidden="true" />
+        </button>
+      )
+    }
+  </div>
+
+  <div
+    class:list={[
+      'pointer-events-none absolute inset-x-0 bottom-0',
+      mode === 'story' ? 'p-5 pb-7' : 'p-3.5 pb-5',
+    ]}
+  >
+    <a
+      href={reel.permalink}
+      {...external && { target: '_blank', rel: 'noopener noreferrer' }}
+      class="focus-ring group pointer-events-auto flex items-center gap-2 rounded-full"
+    >
+      <img
+        src={isotipo}
+        data-reel-avatar
+        alt=""
+        width="32"
+        height="32"
+        class:list={[
+          'shrink-0 rounded-full bg-white object-contain p-1',
+          feed ? 'size-6' : 'size-8',
+        ]}
+      />
+      <span
+        class:list={[
+          'flex min-w-0 items-center gap-1 font-semibold',
+          feed ? 'text-[13px]' : 'text-sm',
+        ]}
+      >
+        <span class="truncate">{username}</span>
+        <BadgeCheck
+          className="size-4 shrink-0 fill-[#3897f0] text-white"
+          aria-label="Cuenta verificada"
+        />
+      </span>
+      <span
+        class:list={[
+          'ml-0.5 shrink-0 rounded-full border border-white/70 font-medium transition-colors group-hover:bg-white group-hover:text-black',
+          feed ? 'px-2.5 py-0.5 text-xs' : 'px-3 py-1 text-[13px]',
+        ]}
+      >
+        Seguir
+      </span>
+      {network && <span class="sr-only">en {network}</span>}
+      {
+        !feed && reel.network && (
+          <SocialGlyph network={reel.network} size={14} class="ml-auto shrink-0 opacity-80" />
+        )
+      }
+    </a>
+    {
+      title && (
+        <p
+          class:list={[
+            'mt-2.5 leading-snug font-medium [text-shadow:0_1px_8px_rgb(0_0_0/0.5)]',
+            feed ? 'truncate text-sm' : 'line-clamp-2 text-lg',
+          ]}
+        >
+          {title}
+        </p>
+      )
+    }
+  </div>
+
+  <span aria-hidden="true" class="absolute inset-x-0 bottom-0 h-[3px] bg-white/25">
+    <span data-reel-progress class="bg-gold block h-full origin-left" style="transform: scaleX(0)"
+    ></span>
+  </span>
+</div>

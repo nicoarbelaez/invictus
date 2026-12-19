@@ -18,13 +18,29 @@ const PAGES = [
   '/404',
 ]
 const THEMES = ['light', 'dark'] as const
-const STORAGE_KEY = 'invictus-theme'
+const STORAGE_KEY = 'invictus-preferences'
 
 const withTheme = (path: string, theme: string) => `${path}?theme=${theme}`
 const isDark = (page: Page) =>
   page.evaluate(() => document.documentElement.classList.contains('dark'))
 const themeColor = (page: Page) => page.locator('meta[name="theme-color"]').getAttribute('content')
-const stored = (page: Page) => page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)
+/** The darkMode override in the preferences store (only `false` is ever stored), or null. */
+const stored = (page: Page) =>
+  page.evaluate((key) => {
+    const raw = localStorage.getItem(key)
+    return raw ? (JSON.parse(raw).state.values.darkMode ?? null) : null
+  }, STORAGE_KEY)
+
+const openPreferences = async (page: Page) => {
+  const trigger = page.getByRole('button', { name: 'Preferencias' })
+  await trigger.scrollIntoViewIfNeeded()
+  // The island hydrates when visible: retry the click until the dialog opens.
+  await expect(async () => {
+    await trigger.click()
+    await expect(page.getByRole('dialog', { name: 'Preferencias' })).toBeVisible({ timeout: 1000 })
+  }).toPass()
+  return page.getByRole('switch', { name: /Modo oscuro/ })
+}
 
 test.describe('colour and contrast on every page', () => {
   for (const theme of THEMES) {
@@ -49,73 +65,92 @@ test.describe('colour and contrast on every page', () => {
 })
 
 test.describe('theme', () => {
-  test('defaults to light with the switch off', async ({ page }) => {
+  test('defaults to dark, with no footer switch and the dialog switch on', async ({ page }) => {
     await page.goto('/')
-    expect(await isDark(page)).toBe(false)
-    expect(await themeColor(page)).toBe('#F7F3EC')
-    await expect(page.getByRole('switch', { name: 'Modo oscuro' })).toHaveAttribute(
-      'aria-checked',
-      'false'
-    )
-  })
-
-  test('?theme=dark paints dark before any script loads and is not stored', async ({ page }) => {
-    await page.goto(withTheme('/', 'dark'), { waitUntil: 'domcontentloaded' })
     expect(await isDark(page)).toBe(true)
     expect(await themeColor(page)).toBe('#14110F')
-    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
-    expect(bg).toBe('rgb(20, 17, 15)')
-    await expect(page.getByRole('switch', { name: 'Modo oscuro' })).toHaveAttribute(
-      'aria-checked',
-      'true'
-    )
-    expect(await stored(page)).toBeNull()
-
-    // Temporary: the next page without the param is light again.
-    await page.goto('/about')
-    expect(await isDark(page)).toBe(false)
+    await expect(page.locator('[data-site-footer]').getByRole('switch')).toHaveCount(0)
+    await expect(await openPreferences(page)).toBeChecked()
   })
 
-  test('the switch turns dark, keeps the URL, survives reloads and turns back', async ({
+  test('the static HTML is dark before any script runs', async ({ request }) => {
+    const html = await (await request.get('/about')).text()
+    expect(html).toMatch(/<html[^>]*class="dark"/)
+    expect(html).toContain('<meta name="theme-color" content="#14110F"')
+  })
+
+  test('?theme=light paints light before any script loads and is not stored', async ({ page }) => {
+    await page.goto(withTheme('/', 'light'), { waitUntil: 'domcontentloaded' })
+    expect(await isDark(page)).toBe(false)
+    expect(await themeColor(page)).toBe('#F7F3EC')
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+    expect(bg).toBe('rgb(247, 243, 236)')
+    expect(await stored(page)).toBeNull()
+
+    // Temporary: the next page without the param is dark again.
+    await page.goto('/about')
+    expect(await isDark(page)).toBe(true)
+  })
+
+  test('the Modo oscuro preference turns light, keeps the URL, survives reloads and turns back', async ({
     page,
   }) => {
     await page.goto('/about')
-    const toggle = page.getByRole('switch', { name: 'Modo oscuro' })
+    const toggle = await openPreferences(page)
     await toggle.click()
-    expect(await isDark(page)).toBe(true)
-    await expect(toggle).toHaveAttribute('aria-checked', 'true')
-    expect(await themeColor(page)).toBe('#14110F')
+    expect(await isDark(page)).toBe(false)
+    await expect(toggle).not.toBeChecked()
+    expect(await themeColor(page)).toBe('#F7F3EC')
     expect(page.url()).not.toContain('theme=')
-    expect(await stored(page)).toBe('dark')
+    expect(await stored(page)).toBe(false)
 
     await page.reload()
-    expect(await isDark(page)).toBe(true)
+    expect(await isDark(page)).toBe(false)
 
     // The keyboard works too: Space on the focused switch.
-    await page.getByRole('switch', { name: 'Modo oscuro' }).focus()
+    const again = await openPreferences(page)
+    await again.focus()
     await page.keyboard.press('Space')
-    expect(await isDark(page)).toBe(false)
+    expect(await isDark(page)).toBe(true)
     expect(await stored(page)).toBeNull()
   })
 
-  test('?theme=light wins over a stored dark choice, without changing it', async ({ page }) => {
+  test('?theme=dark wins over a stored light choice, without changing it', async ({ page }) => {
     await page.goto('/about')
-    await page.evaluate((key) => localStorage.setItem(key, 'dark'), STORAGE_KEY)
-    await page.goto(withTheme('/about', 'light'))
-    expect(await isDark(page)).toBe(false)
-    expect(await stored(page)).toBe('dark')
+    await page.evaluate(
+      (key) =>
+        localStorage.setItem(
+          key,
+          JSON.stringify({ state: { values: { darkMode: false } }, version: 0 })
+        ),
+      STORAGE_KEY
+    )
+    await page.goto(withTheme('/about', 'dark'))
+    expect(await isDark(page)).toBe(true)
+    expect(await stored(page)).toBe(false)
+  })
+
+  test('the legacy invictus-theme key is cleaned up', async ({ page }) => {
+    await page.goto('/about')
+    await page.evaluate(() => localStorage.setItem('invictus-theme', 'dark'))
+    await page.reload()
+    expect(await page.evaluate(() => localStorage.getItem('invictus-theme'))).toBeNull()
+    expect(await isDark(page)).toBe(true)
   })
 
   test('an unknown ?theme= value is ignored', async ({ page }) => {
     await page.goto(withTheme('/about', 'sepia'))
-    expect(await isDark(page)).toBe(false)
+    expect(await isDark(page)).toBe(true)
   })
 
   test('dark uses the brand dark logos and never shows the light ones', async ({ page }) => {
     await page.goto(withTheme('/', 'dark'))
     const footer = page.locator('[data-site-footer]')
     await footer.scrollIntoViewIfNeeded()
-    const visibleLogos = page.locator('img[src^="/brand/"]:visible')
+    // Logos sitting on their own light plate (the social avatar) keep the colour version.
+    const visibleLogos = page.locator(
+      'img:is([src^="/brand/"], [src^="/seasons/"]):not([data-light-plate]):not([data-reel-avatar]):visible'
+    )
     await expect(visibleLogos.first()).toBeVisible()
     for (const src of await visibleLogos.evaluateAll((imgs) =>
       imgs.map((img) => (img as HTMLImageElement).getAttribute('src'))
@@ -138,7 +173,8 @@ test.describe('dark surfaces that must not turn light', () => {
 
   test('the sell-your-gold band stays dark with a gold button', async ({ page }) => {
     await page.goto(withTheme('/', 'dark'))
-    const band = page.locator('section[aria-labelledby="compramos-oro"]')
+    // The dark block is the section's only child (a contained block on the sand zone).
+    const band = page.locator('section[aria-labelledby="compramos-oro"] > div')
     expect(await band.evaluate(background)).toBe('rgb(30, 26, 23)')
     expect(await band.getByRole('link').evaluate(background)).toBe('rgb(194, 155, 64)')
   })

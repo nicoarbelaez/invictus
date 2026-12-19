@@ -1,6 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { cms } from '@/lib/cms/client'
-import { getReels, INSTAGRAM_PROFILE_URL, mapReels } from './reels'
+import {
+  getReels,
+  INSTAGRAM_PROFILE_URL,
+  mapReels,
+  pickFeedReels,
+  reelTitle,
+  type ReelItem,
+} from './reels'
 
 vi.mock('@/lib/cms/client', () => ({ cms: { reels: { find: vi.fn() } } }))
 
@@ -83,5 +90,47 @@ describe('getReels', () => {
     vi.mocked(cms.reels.find).mockRejectedValue(new Error('down'))
     expect(await getReels()).toEqual([])
     expect(console.warn).toHaveBeenCalled()
+  })
+})
+
+describe('pickFeedReels', () => {
+  const reel = (id: string, network: ReelItem['network']): ReelItem => ({
+    id,
+    caption: '',
+    posterUrl: '/p.webp',
+    videoUrl: '/v.mp4',
+    permalink: '/x',
+    network,
+  })
+
+  it('alternates Instagram and TikTok in CMS order, three at most', () => {
+    const all = [
+      reel('i1', 'instagram'),
+      reel('i2', 'instagram'),
+      reel('i3', 'instagram'),
+      reel('t1', 'tiktok'),
+      reel('t2', 'tiktok'),
+    ]
+    expect(pickFeedReels(all).map((r) => r.id)).toEqual(['i1', 't1', 'i2'])
+  })
+
+  it('fills the gaps with whatever is left, product links included', () => {
+    const all = [reel('p1', null), reel('i1', 'instagram'), reel('i2', 'instagram')]
+    expect(pickFeedReels(all).map((r) => r.id)).toEqual(['i1', 'i2', 'p1'])
+  })
+})
+
+describe('reelTitle', () => {
+  it.each([
+    ['⚜️PULSO EN ORO18K⚜️ •CON BROCHE ESPECIAL •CUBANA', 'Pulso en oro 18K'],
+    ['⚜️ANILLO RX EN ORO18K⚜️ •T8 •𝐆𝐚𝐫𝐚𝐧𝐭í𝐚 es para toda la vida', 'Anillo RX en oro 18K'],
+    ['🤩PULSO MINI MILITAR🤩 • PULSO DIAMANTADO #3', 'Pulso mini militar'],
+    ['Cadena tejido lazo', 'Cadena tejido lazo'],
+  ])('%s -> %s', (caption, title) => {
+    expect(reelTitle(caption)).toBe(title)
+  })
+
+  it('returns an empty string when nothing readable is left', () => {
+    expect(reelTitle('🔥🔥 •')).toBe('')
   })
 })

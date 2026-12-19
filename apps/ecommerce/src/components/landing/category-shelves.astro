@@ -1,0 +1,30 @@
+---
+import SectionHeading from '@/components/landing/section-heading.astro'
+import { ProductShelf } from '@/components/share/product-shelf'
+import { homeShelves } from '@/components/landing/category-order'
+import { toCardProduct } from '@/features/product/domain'
+import { productRepository } from '@/features/product/repository'
+
+const [categories, products] = await Promise.all([
+  productRepository.getCategories(),
+  productRepository.getProducts(),
+])
+const shelves = homeShelves(categories, products)
+---
+
+{
+  shelves.map(({ category, products }) => (
+    <section
+      aria-labelledby={`shelf-${category.slug}`}
+      class="mx-auto max-w-7xl px-4 py-10 md:px-6 md:py-14"
+    >
+      <SectionHeading id={`shelf-${category.slug}`} title={category.label} />
+      <ProductShelf
+        products={products.map(toCardProduct)}
+        href={`/category/${category.slug}`}
+        label={category.label}
+        client:visible={{ rootMargin: '200px' }}
+      />
+    </section>
+  ))
+}

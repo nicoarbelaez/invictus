@@ -124,7 +124,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 /* ---break---  */
-/* Dark theme (opt-in from the footer switch or ?theme=dark). Brand manual colours: Negro cálido #14110F
+/* Dark theme (the default; turned off from the Preferencias dialog, or ?theme=light for one load). Brand manual colours: Negro cálido #14110F
    page, Hueso #F5F3EF text, Oro #C29B40 as the highlight. Contrast on the page: text 17:1, muted 7.2:1,
    gold 7.2:1, so gold may carry short labels here (never in the light theme). */
 .dark {

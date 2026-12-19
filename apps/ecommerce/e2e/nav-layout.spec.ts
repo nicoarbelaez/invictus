@@ -31,7 +31,7 @@ test.describe('desktop nav', () => {
     const box = (await panel.boundingBox())!
     expect(box.width).toBeLessThan(720)
     expect(box.x + box.width).toBeLessThanOrEqual(1280)
-    await expect(panel.getByRole('link')).toHaveCount(10) // 9 categories + Ver todas
+    await expect(panel.getByRole('link')).toHaveCount(9) // 8 categories + Ver todas
 
     // The card zooms in: re-hover until the pointer-enter lands on the settled link.
     await expect(async () => {
@@ -50,7 +50,8 @@ test.describe('desktop nav', () => {
       .first()
       .boundingBox())!
     expect(Math.abs(logo.x + logo.width / 2 - (header.x + header.width / 2))).toBeLessThanOrEqual(2)
-    expect(logo.width).toBe(142) // size unchanged
+    // Dark is the default theme: its wordmark is 147 px wide (light one: 142), BRAND.logo.dark.
+    expect(logo.width).toBe(147)
     const joyas = (await page.getByRole('button', { name: 'Joyas' }).boundingBox())!
     expect(joyas.x).toBeLessThan(logo.x)
   })
@@ -168,12 +169,12 @@ test('the Joyas panel lists categories in Cormorant at 22 px (never below the di
   await page.goto('/')
   await expect(async () => {
     await page.getByRole('button', { name: 'Joyas' }).first().click()
-    await expect(page.locator('a[href="/category/anillos"]:visible').first()).toBeVisible({
+    await expect(page.locator('header a[href="/category/anillos"]:visible').first()).toBeVisible({
       timeout: 1000,
     })
   }).toPass()
   const style = await page
-    .locator('a[href="/category/anillos"]:visible')
+    .locator('header a[href="/category/anillos"]:visible')
     .first()
     .evaluate((a) => [getComputedStyle(a).fontSize, getComputedStyle(a).fontFamily])
   expect(style[0]).toBe('22px')

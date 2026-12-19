@@ -141,7 +141,7 @@ describe('productsForCategory', () => {
   })
 
   it('is empty for a category with no pieces or an unknown slug, never throws', () => {
-    expect(productsForCategory(inCategory, 'broches')).toEqual([])
+    expect(productsForCategory(inCategory, 'otros')).toEqual([])
     expect(productsForCategory(inCategory, 'nope')).toEqual([])
     expect(productsForCategory([], 'cadenas')).toEqual([])
   })

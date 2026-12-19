@@ -65,3 +65,36 @@ export async function getReels(): Promise<ReelItem[]> {
     return []
   }
 }
+
+/** Home feed: Instagram and TikTok take turns (CMS order within each), then any other reel fills in. */
+export function pickFeedReels(reels: readonly ReelItem[], n = 3): ReelItem[] {
+  const ig = reels.filter((r) => r.network === 'instagram')
+  const tt = reels.filter((r) => r.network === 'tiktok')
+  const mixed: ReelItem[] = []
+  for (let i = 0; i < Math.max(ig.length, tt.length); i++)
+    mixed.push(...[ig[i], tt[i]].filter(Boolean))
+  return [...mixed, ...reels.filter((r) => r.network === null)].slice(0, n)
+}
+
+/**
+ * Readable title from a social caption: first segment (before "•", "#" or a line break), with
+ * Unicode "bold" letters folded, emoji/symbols dropped, shouting turned into sentence case and
+ * karats written "18K". Acronyms without vowels ("RX") stay upper case.
+ */
+export function reelTitle(caption: string): string {
+  const head = caption.normalize('NFKC').split(/[•#\n]/)[0]
+  let text = head
+    .replace(/[^\p{L}\p{N}\s.,'-]/gu, ' ')
+    .replace(/(\p{L})(\d)/gu, '$1 $2')
+    .replace(/\s+/g, ' ')
+    .trim()
+  const letters = text.replace(/[^\p{L}]/gu, '')
+  if (letters && letters === letters.toUpperCase()) {
+    text = text
+      .split(' ')
+      .map((w) => (/^[^AEIOUÁÉÍÓÚ\d]{2,}$/u.test(w) ? w : w.toLowerCase()))
+      .join(' ')
+  }
+  text = text.replace(/\b(\d+)k\b/gi, '$1K')
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}

@@ -30,11 +30,13 @@ import {
   iconButtonClass,
   type NavCategory,
 } from '@/components/global/nav'
+import type { BrandAssets } from '@/lib/brand'
 
 interface MobileMenuDrawerProps {
   categories: NavCategory[]
   siteName: string
   currentPath: string
+  imagotipo?: BrandAssets['imagotipo']
 }
 
 /** Section rows: accordion triggers and the plain Favoritos / Sobre nosotros links share one look. */
@@ -47,7 +49,12 @@ const itemClass =
 // Joyas starts open; it closes like any section (single accordion: opening another closes it).
 const DEFAULT_SECTION = 'joyas'
 
-export function MobileMenuDrawer({ categories, siteName, currentPath }: MobileMenuDrawerProps) {
+export function MobileMenuDrawer({
+  categories,
+  siteName,
+  currentPath,
+  imagotipo,
+}: MobileMenuDrawerProps) {
   const wishlistCount = useWishlistStore((state) => state.ids.length)
 
   const cartCount = useCartStore((state) =>
@@ -74,7 +81,7 @@ export function MobileMenuDrawer({ categories, siteName, currentPath }: MobileMe
       >
         <SheetHeader className="flex-row items-center justify-between border-b px-3 py-3">
           <SheetTitle className="sr-only">Menú de navegación</SheetTitle>
-          <NavBrand className="px-1" siteName={siteName} variant="drawer" />
+          <NavBrand className="px-1" siteName={siteName} variant="drawer" imagotipo={imagotipo} />
           <SheetClose asChild>
             <Button
               variant="ghost"

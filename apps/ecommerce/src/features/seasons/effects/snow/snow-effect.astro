@@ -1,0 +1,37 @@
+---
+// Rendered only while a season with the `snow` effect is active (see base-layout.astro).
+---
+
+<canvas
+  data-snow-canvas
+  aria-hidden="true"
+  hidden
+  class="pointer-events-none fixed inset-0 z-40 size-full"></canvas>
+
+<script>
+  import { createSnow } from './snow-engine'
+  import {
+    getPreference,
+    subscribePreference,
+  } from '@/features/preferences/store/preferences.store'
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-snow-canvas]')
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+
+  if (canvas) {
+    const snow = createSnow(canvas)
+    const sync = () => {
+      if (getPreference('snow') && !reduced.matches && !document.hidden) snow.start()
+      else snow.stop()
+    }
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 200))
+    idle(() => {
+      sync()
+      subscribePreference('snow', sync)
+      reduced.addEventListener('change', sync)
+      document.addEventListener('visibilitychange', () =>
+        document.hidden ? snow.pause() : canvas.hidden ? sync() : snow.resume()
+      )
+    })
+  }
+</script>

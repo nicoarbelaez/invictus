@@ -91,7 +91,6 @@ export const CATEGORIES = [
   { slug: 'manillas', label: 'Manillas', isMain: true, image: '/categories/manillas-800.webp' },
   { slug: 'aretes', label: 'Aretes', isMain: true, image: '/categories/aretes-800.webp' },
   { slug: 'dijes', label: 'Dijes', isMain: true, image: '/categories/dijes-800.webp' },
-  { slug: 'broches', label: 'Broches', isMain: false, image: '/categories/broches-800.webp' },
   { slug: 'otros', label: 'Otros', isMain: false, image: '/categories/otros-800.webp' },
 ] as const satisfies readonly ProductCategoryInfo[]
 
@@ -161,7 +160,8 @@ export const PRODUCT_TYPES = {
   },
   broche: {
     label: 'Broche',
-    category: 'broches',
+    // No Broches category any more (owner, 2026-12-19): the CMS type stays and lands in Otros.
+    category: 'otros',
     fields: ['clasp', 'heightMm', 'widthMm'],
     selector: 'heightMm',
   },

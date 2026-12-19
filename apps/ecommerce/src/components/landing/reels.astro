@@ -1,131 +1,404 @@
 ---
-import SectionHeading from '@/components/landing/section-heading.astro'
+import { BadgeCheck } from 'lucide-react'
+import { buttonVariants } from '@/components/ui/button'
+import ReelScreen from '@/components/landing/reel-screen.astro'
 import SocialGlyph from '@/components/landing/social-glyph.astro'
 import { getSiteSettings } from '@/lib/cms/site-settings'
-import { cldImage, cldPoster, cldSrcSet, cldVideo } from '@/lib/media'
-import { getReels } from '@/lib/reels'
+import { getReels, pickFeedReels } from '@/lib/reels'
+import { currentBrand } from '@/features/seasons/domain/season-brand'
+import { cn } from '@/lib/utils'
 
 const NETWORK_LABEL = { instagram: 'Instagram', tiktok: 'TikTok' } as const
+// Fixed figure set by the owner (2026-12-19), Instagram + TikTok combined; written "18,8K" as a
+// nod to 18K gold. Not in the CMS by decision: update it here.
+const FOLLOWERS = '18,8K'
+/** Same figure in thousands, for the count-up. */
+const FOLLOWERS_VALUE = 18.8
 
 const [{ socialProfiles }, allReels] = await Promise.all([getSiteSettings(), getReels()])
-// Reels without a network (product links) have no panel to live in.
-const panels = socialProfiles.map((profile) => ({
-  profile,
-  reels: allReels.filter((r) => r.network === profile.network).slice(0, 3),
-}))
+const { imagotipoVertical } = currentBrand()
+const reels = pickFeedReels(allReels)
+const main = socialProfiles[0]
+const bio = socialProfiles.find((p) => p.bio)?.bio
+const usernameFor = (network: string | null) =>
+  socialProfiles.find((p) => p.network === network)?.username ?? main?.username ?? ''
 ---
 
 {
-  panels.length > 0 && (
-    <section aria-labelledby="social-title" class="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-24">
-      <SectionHeading id="social-title" title="Síguenos" />
-      <div class="grid gap-10 md:grid-cols-2 md:gap-8 lg:gap-12">
-        {panels.map(({ profile, reels }) => {
-          const label = NETWORK_LABEL[profile.network]
-          return (
-            <article aria-labelledby={`social-${profile.network}-name`} class="min-w-0">
-              <div class="bg-surface border-border flex flex-wrap items-center gap-x-4 gap-y-4 border p-5 md:p-6">
-                <img
-                  src="/icon.svg"
-                  alt=""
-                  width="80"
-                  height="80"
-                  class="border-border bg-surface size-16 shrink-0 rounded-full border object-contain p-2 md:size-20"
-                />
-                <div class="min-w-0 flex-1">
-                  <h3
-                    id={`social-${profile.network}-name`}
-                    class="font-sans text-xl leading-tight font-medium"
-                  >
-                    {profile.name ?? label}
-                  </h3>
-                  <p class="text-muted-foreground mt-1 flex items-center gap-1.5 text-sm">
-                    <SocialGlyph network={profile.network} size={16} />
-                    <span>@{profile.username}</span>
-                  </p>
-                </div>
-                {profile.bio && (
-                  <p class="text-muted-foreground line-clamp-2 w-full text-sm leading-relaxed">
-                    {profile.bio}
-                  </p>
-                )}
-                <a
-                  href={profile.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="border-foreground hover:bg-foreground hover:text-primary-foreground focus-ring inline-flex h-11 items-center justify-center gap-2 rounded-full border px-6 text-sm font-medium max-sm:w-full"
-                >
-                  <SocialGlyph network={profile.network} size={16} />
-                  Seguir en {label}
-                </a>
-              </div>
-              {reels.length > 0 && (
-                <ul class="mt-3 grid grid-cols-3 gap-1.5 md:gap-2">
-                  {reels.map((reel) => (
-                    <li>
-                      <a
-                        href={reel.permalink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Ver en ${label}: ${reel.caption || 'sin descripción'}`}
-                        class="group focus-ring bg-surface relative block aspect-[9/16] overflow-hidden"
-                      >
-                        {reel.videoUrl ? (
-                          <video
-                            src={cldVideo(reel.videoUrl)}
-                            poster={cldPoster(reel.videoUrl) ?? reel.posterUrl}
-                            muted
-                            loop
-                            playsinline
-                            preload="none"
-                            data-reel-video
-                            class="size-full object-cover transition-transform duration-250 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                          />
-                        ) : (
-                          <img
-                            src={cldImage(reel.posterUrl, 400)}
-                            srcset={cldSrcSet(reel.posterUrl, [400, 800])}
-                            sizes="(min-width: 1024px) 15vw, 30vw"
-                            alt=""
-                            loading="lazy"
-                            class="size-full object-cover transition-transform duration-250 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                          />
-                        )}
-                        <SocialGlyph
-                          network={profile.network}
-                          size={28}
-                          class="absolute top-2 right-2 size-7 text-white drop-shadow"
-                        />
-                        <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-2 pt-10 text-white max-sm:hidden md:p-3">
-                          <span class="line-clamp-2 text-[13px] leading-snug">{reel.caption}</span>
-                        </span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </article>
-          )
-        })}
+  main && (
+    <section
+      aria-labelledby="social-title"
+      class="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:px-6 md:py-24 lg:grid-cols-12 lg:items-center lg:gap-12"
+    >
+      <div class="lg:col-span-4">
+        <div class="flex items-center gap-5 md:gap-7">
+          <img
+            src={imagotipoVertical}
+            data-light-plate
+            alt=""
+            width="128"
+            height="128"
+            class="ring-gold/60 ring-offset-muted size-24 shrink-0 rounded-full bg-white object-contain px-3 py-4 ring-1 ring-offset-4 md:size-32"
+          />
+          <div class="min-w-0">
+            <h2 id="social-title" class="type-label-lg flex items-center gap-2">
+              <span class="truncate">{main.username}</span>
+              <BadgeCheck
+                className="fill-[#3897f0] text-white size-5 shrink-0"
+                aria-label="Cuenta verificada"
+              />
+            </h2>
+            <p class="mt-1.5 text-[15px]">
+              <strong data-count-to={FOLLOWERS_VALUE} class="font-semibold tabular-nums">
+                {FOLLOWERS}
+              </strong>{' '}
+              seguidores
+            </p>
+            <p class="text-muted-foreground mt-1 text-sm">Joyería en oro 18K</p>
+          </div>
+        </div>
+        {bio && <p class="mt-6 max-w-[48ch] leading-relaxed">{bio}</p>}
+        <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+          {socialProfiles.map((profile, i) => (
+            <a
+              href={profile.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class={buttonVariants({ variant: i === 0 ? 'default' : 'outline' })}
+            >
+              <SocialGlyph network={profile.network} size={16} />
+              Seguir en {NETWORK_LABEL[profile.network]}
+            </a>
+          ))}
+        </div>
       </div>
+
+      {reels.length > 0 && (
+        <social-feed class="block lg:col-span-8">
+          <ul
+            data-feed-row
+            class="-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 lg:gap-5 [&::-webkit-scrollbar]:hidden"
+          >
+            {reels.map((reel, i) => (
+              <li
+                data-feed-item={i}
+                class={cn(
+                  'w-[72%] shrink-0 snap-start sm:w-[42%] md:w-auto',
+                  // Middle phone sits higher: the feed reads as a rhythm, not a row of equal cards.
+                  i === 1 ? 'md:-mt-8' : 'md:mt-8'
+                )}
+              >
+                <div
+                  data-snow-surface
+                  class="aspect-9/16 overflow-hidden rounded-[1.25rem] shadow-[0_28px_50px_-28px_rgb(60_40_10/0.45)]"
+                >
+                  <ReelScreen
+                    reel={reel}
+                    username={usernameFor(reel.network)}
+                    index={i}
+                    mode="feed"
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <dialog
+            data-reel-dialog
+            aria-label={`Videos de ${main.username}`}
+            class="reel-dialog m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-black p-0 backdrop:bg-black/85 md:m-auto md:aspect-9/16 md:h-[min(92dvh,880px)] md:w-auto md:rounded-[1.25rem]"
+          >
+            <div
+              data-reel-scroller
+              tabindex="0"
+              role="region"
+              aria-label="Desliza hacia arriba para ver el siguiente video"
+              class="h-full snap-y snap-mandatory [scrollbar-width:none] overflow-y-auto overscroll-contain [&::-webkit-scrollbar]:hidden"
+            >
+              {reels.map((reel, i) => (
+                <div data-story={i} class="h-full snap-start snap-always">
+                  <ReelScreen
+                    reel={reel}
+                    username={usernameFor(reel.network)}
+                    index={i}
+                    mode="story"
+                  />
+                </div>
+              ))}
+            </div>
+          </dialog>
+        </social-feed>
+      )}
     </section>
   )
 }
 
+<style is:global>
+  /* Page underneath must not scroll while the reels dialog is open (progressive enhancement). */
+  .reel-dialog:modal {
+    overscroll-behavior: contain;
+  }
+  .reel-dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+</style>
+
 <script>
-  // Hover/focus-play only; touch devices keep the poster and open the link.
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-  document.querySelectorAll<HTMLVideoElement>('video[data-reel-video]').forEach((video) => {
-    const link = video.closest('a')
-    if (!link || reduce) return
-    const play = () => void video.play().catch(() => {})
-    const stop = () => {
-      video.pause()
-      video.currentTime = 0
+  type Video = HTMLVideoElement
+
+  /**
+   * Feed: one muted video at a time, in order; when it ends the next starts, looping. Runs only
+   * while the feed is on screen, never under reduced motion or Save-Data.
+   * Dialog: opens "from" the tapped phone; vertical snap scroll moves between videos like a reel,
+   * each one advancing to the next when it ends.
+   */
+  class SocialFeed extends HTMLElement {
+    #abort = new AbortController()
+    #observers: IntersectionObserver[] = []
+
+    connectedCallback() {
+      const { signal } = this.#abort
+      const on = <K extends keyof HTMLElementEventMap>(
+        el: EventTarget,
+        type: K,
+        fn: (e: HTMLElementEventMap[K]) => void
+      ) => el.addEventListener(type, fn as EventListener, { signal })
+
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+      const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+        ?.saveData
+      const row = this.querySelector<HTMLElement>('[data-feed-row]')!
+      const items = [...this.querySelectorAll<HTMLElement>('[data-feed-item]')]
+      const feedVideos = items.map((li) => li.querySelector<Video>('video'))
+      const dialog = this.querySelector<HTMLDialogElement>('[data-reel-dialog]')!
+      const scroller = dialog.querySelector<HTMLElement>('[data-reel-scroller]')!
+      const stories = [...dialog.querySelectorAll<HTMLElement>('[data-story]')]
+      const storyVideos = stories.map((s) => s.querySelector<Video>('video'))
+      const n = items.length
+
+      const progressOf = (video: Video) =>
+        video.closest('[data-reel-screen]')!.querySelector<HTMLElement>('[data-reel-progress]')!
+      const reset = (video: Video | null) => {
+        if (!video) return
+        video.pause()
+        video.currentTime = 0
+        progressOf(video).style.transform = 'scaleX(0)'
+      }
+      for (const video of [...feedVideos, ...storyVideos]) {
+        if (!video) continue
+        const bar = progressOf(video)
+        on(video, 'timeupdate', () => {
+          bar.style.transform = `scaleX(${video.currentTime / video.duration || 0})`
+        })
+      }
+
+      // ---- Feed ----
+      let current = 0
+      let inView = false
+      let userPaused = reduce || !!saveData
+      const toggle = this.querySelectorAll<HTMLButtonElement>('[data-reel-toggle]')
+      const syncToggle = () => {
+        for (const button of toggle) {
+          button.setAttribute('aria-label', userPaused ? 'Reproducir videos' : 'Pausar videos')
+          button.querySelector('[data-icon="pause"]')!.classList.toggle('hidden', userPaused)
+          button.querySelector('[data-icon="play"]')!.classList.toggle('hidden', !userPaused)
+        }
+      }
+      const playFeed = () => {
+        feedVideos.forEach((v, i) => i !== current && v?.pause())
+        const video = feedVideos[current]
+        if (video && inView && !userPaused && !dialog.open) void video.play().catch(() => {})
+      }
+      const advanceFeed = () => {
+        reset(feedVideos[current])
+        // Skip phones that are not rendered; bounded so a hidden feed cannot spin forever.
+        for (let tries = 0; tries < n; tries++) {
+          current = (current + 1) % n
+          if (items[current].offsetParent) break
+        }
+        // Mobile row: bring the next phone into view without moving the page vertically.
+        if (row.scrollWidth > row.clientWidth)
+          row.scrollTo({
+            left: items[current].offsetLeft - row.offsetLeft - 16,
+            behavior: reduce ? 'auto' : 'smooth',
+          })
+        playFeed()
+      }
+      feedVideos.forEach((video) => video && on(video, 'ended', advanceFeed))
+      for (const button of toggle)
+        on(button, 'click', () => {
+          userPaused = !userPaused
+          syncToggle()
+          if (userPaused) feedVideos[current]?.pause()
+          else playFeed()
+        })
+      syncToggle()
+      const feedObserver = new IntersectionObserver(
+        ([entry]) => {
+          inView = entry.isIntersecting
+          if (inView) playFeed()
+          else feedVideos[current]?.pause()
+        },
+        { threshold: 0.4 }
+      )
+      feedObserver.observe(row)
+
+      // ---- Dialog ----
+      let active = -1
+      let muted = true
+      const muteButtons = dialog.querySelectorAll<HTMLButtonElement>('[data-reel-mute]')
+      const syncMute = () => {
+        for (const v of storyVideos) if (v) v.muted = muted
+        for (const button of muteButtons) {
+          button.setAttribute('aria-label', muted ? 'Activar sonido' : 'Silenciar')
+          button.querySelector('[data-icon="muted"]')!.classList.toggle('hidden', !muted)
+          button.querySelector('[data-icon="sound"]')!.classList.toggle('hidden', muted)
+        }
+      }
+      const playStory = (i: number) => {
+        if (i === active) return
+        storyVideos.forEach((v, j) => j !== i && reset(v))
+        active = i
+        const video = storyVideos[i]
+        if (!video) return
+        video.muted = muted
+        void video.play().catch(() => {
+          // Sound blocked by the browser: keep playing muted.
+          muted = true
+          syncMute()
+          void video.play().catch(() => {})
+        })
+      }
+      const goTo = (i: number, smooth = !reduce) =>
+        scroller.scrollTo({
+          top: Math.min(Math.max(i, 0), n - 1) * scroller.clientHeight,
+          behavior: smooth ? 'smooth' : 'instant',
+        })
+      // The last one just ends: no wrap-around to the first.
+      storyVideos.forEach((video, i) => video && i < n - 1 && on(video, 'ended', () => goTo(i + 1)))
+
+      const storyObserver = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries)
+            if (e.isIntersecting) playStory(Number((e.target as HTMLElement).dataset.story))
+        },
+        { root: scroller, threshold: 0.6 }
+      )
+      stories.forEach((s) => storyObserver.observe(s))
+
+      let origin = 0
+      let closing = false
+      const phoneOf = (i: number) => {
+        const li = items[i]?.offsetParent ? items[i] : items[origin]
+        return li.firstElementChild!
+      }
+      // "Open"/"close" the phone: the dialog grows out of, and shrinks back into, the feed phone.
+      const morph = (from: Element, reverse: boolean) => {
+        const a = from.getBoundingClientRect()
+        const b = dialog.getBoundingClientRect()
+        const phone = {
+          transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`,
+          transformOrigin: 'top left',
+          borderRadius: '1.25rem',
+        }
+        const full = { transform: 'none', transformOrigin: 'top left' }
+        const timing = { duration: reverse ? 320 : 380, easing: 'cubic-bezier(.22,1,.36,1)' }
+        dialog.animate([{ opacity: reverse ? 1 : 0 }, { opacity: reverse ? 0 : 1 }], {
+          ...timing,
+          pseudoElement: '::backdrop',
+        })
+        return dialog.animate(reverse ? [full, phone] : [phone, full], timing)
+      }
+      const open = (i: number) => {
+        origin = i
+        feedVideos[current]?.pause()
+        muted = false // opened by a tap: try with sound
+        syncMute()
+        active = -1
+        dialog.showModal()
+        goTo(i, false)
+        playStory(i)
+        if (!reduce) morph(phoneOf(i), false)
+      }
+      const close = () => {
+        if (closing || !dialog.open) return
+        storyVideos[active]?.pause()
+        if (reduce) return dialog.close()
+        closing = true
+        morph(phoneOf(active), true)
+          .finished.catch(() => {})
+          .finally(() => {
+            closing = false
+            dialog.close()
+          })
+      }
+      for (const button of this.querySelectorAll<HTMLButtonElement>('[data-reel-open]'))
+        on(button, 'click', () => open(Number(button.dataset.reelOpen)))
+      for (const button of muteButtons)
+        on(button, 'click', () => {
+          muted = !muted
+          syncMute()
+        })
+      for (const button of dialog.querySelectorAll('[data-reel-close]')) on(button, 'click', close)
+      on(dialog, 'keydown', (e) => {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+        e.preventDefault()
+        goTo(active + (e.key === 'ArrowDown' ? 1 : -1))
+      })
+      // Esc: animate out instead of vanishing.
+      on(dialog, 'cancel', (e) => {
+        e.preventDefault()
+        close()
+      })
+      on(dialog, 'close', () => {
+        storyVideos.forEach(reset)
+        active = -1
+        playFeed()
+      })
+      // Light dismiss by hand (not closedby) so it can animate: a tap on the backdrop closes.
+      on(dialog, 'click', (e) => {
+        if (e.target !== dialog) return
+        const r = dialog.getBoundingClientRect()
+        const inside =
+          r.top <= e.clientY && e.clientY <= r.bottom && r.left <= e.clientX && e.clientX <= r.right
+        if (!inside) close()
+      })
+
+      this.#observers = [feedObserver, storyObserver]
     }
-    link.addEventListener('pointerenter', play)
-    link.addEventListener('pointerleave', stop)
-    link.addEventListener('focus', play)
-    link.addEventListener('blur', stop)
-  })
+
+    disconnectedCallback() {
+      this.#abort.abort()
+      this.#observers.forEach((o) => o.disconnect())
+    }
+  }
+  customElements.define('social-feed', SocialFeed)
+
+  // Followers grow from 0 to their figure the first time they come into view.
+  for (const el of document.querySelectorAll<HTMLElement>('[data-count-to]')) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) continue
+    const target = Number(el.dataset.countTo)
+    const final = el.textContent!.trim()
+    const format = (v: number) => `${v.toFixed(1).replace('.', ',')}K`
+    // Start from zero only while still off screen, so nobody sees "18,8K" drop to "0,0K".
+    if (el.getBoundingClientRect().top > innerHeight) el.textContent = format(0)
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        io.disconnect()
+        const start = performance.now()
+        const tick = (now: number) => {
+          const t = Math.min((now - start) / 1400, 1)
+          const eased = 1 - (1 - t) ** 3
+          el.textContent = t < 1 ? format(target * eased) : final
+          if (t < 1) requestAnimationFrame(tick)
+        }
+        requestAnimationFrame(tick)
+      },
+      // Fully visible and clear of the bottom 15% of the screen: the visitor is actually looking.
+      { threshold: 1, rootMargin: '0px 0px -15% 0px' }
+    )
+    io.observe(el)
+  }
 </script>
