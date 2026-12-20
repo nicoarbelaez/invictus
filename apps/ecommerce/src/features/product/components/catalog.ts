@@ -1,4 +1,4 @@
-import { computeFinalPrice, type Product } from '@/features/product/domain'
+import { computeFinalPrice, subtypesOf, type Product } from '@/features/product/domain'
 
 export type GoldColor = 'yellow' | 'white' | 'rose'
 export type SortKey = 'relevance' | 'price-asc' | 'price-desc' | 'newest'
@@ -70,6 +70,31 @@ export function suggestFromOtherCategories(
 /** The pieces of one category, in the order they come (the repository sorts by name). */
 export function productsForCategory(products: Product[], category: string): Product[] {
   return products.filter((p) => p.category === category)
+}
+
+export interface SubtypeChip {
+  slug: string
+  label: string
+  count: number
+  image?: string
+}
+
+/** Subtype chips of a category page: only subtypes with pieces, and only when there are two or more. */
+export function subtypeChips(products: Product[], category: string): SubtypeChip[] {
+  const chips = subtypesOf(category).flatMap((sub) => {
+    const pieces = products.filter((p) => p.type && sub.types.includes(p.type))
+    if (pieces.length === 0) return []
+    return [
+      { slug: sub.slug, label: sub.label, count: pieces.length, image: pieces[0].images?.[0]?.src },
+    ]
+  })
+  return chips.length > 1 ? chips : []
+}
+
+/** The pieces of one subtype; unknown subtype slugs give none. */
+export function productsForSubtype(products: Product[], category: string, slug: string): Product[] {
+  const sub = subtypesOf(category).find((s) => s.slug === slug)
+  return sub ? products.filter((p) => p.type && sub.types.includes(p.type)) : []
 }
 
 /** "Related" on a product page: same category first, then the rest, so the slots always fill. */

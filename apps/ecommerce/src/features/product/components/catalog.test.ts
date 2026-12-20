@@ -4,6 +4,8 @@ import {
   applyCatalogFilters,
   EMPTY_FILTERS,
   productsForCategory,
+  productsForSubtype,
+  subtypeChips,
   relatedProducts,
   suggestFromOtherCategories,
 } from './catalog'
@@ -175,5 +177,36 @@ describe('relatedProducts', () => {
   it('returns fewer when the catalog is small, and [] when it only has the product', () => {
     expect(ids(relatedProducts(all.slice(0, 2), all[0]))).toEqual(['b'])
     expect(relatedProducts([all[0]], all[0])).toEqual([])
+  })
+})
+
+describe('subtypes', () => {
+  const piece = (id: string, type: Product['type']): Product => ({
+    id,
+    slug: id,
+    title: id,
+    description: '',
+    images: [{ src: `/${id}.webp`, alt: '' }],
+    price: 1,
+    type,
+    category: 'aretes',
+  })
+  const earrings = [piece('t1', 'topo'), piece('c1', 'candonga'), piece('t2', 'topo')]
+
+  it('gives one chip per subtype with pieces, with count and first image', () => {
+    expect(subtypeChips(earrings, 'aretes')).toEqual([
+      { slug: 'topos', label: 'Topos', count: 2, image: '/t1.webp' },
+      { slug: 'candongas', label: 'Candongas', count: 1, image: '/c1.webp' },
+    ])
+  })
+
+  it('shows no chips when only one subtype has pieces', () => {
+    expect(subtypeChips([piece('t1', 'topo')], 'aretes')).toEqual([])
+    expect(subtypeChips(earrings, 'anillos')).toEqual([])
+  })
+
+  it('keeps only the pieces of one subtype', () => {
+    expect(productsForSubtype(earrings, 'aretes', 'topos').map((p) => p.id)).toEqual(['t1', 't2'])
+    expect(productsForSubtype(earrings, 'aretes', 'nope')).toEqual([])
   })
 })
