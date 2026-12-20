@@ -42,7 +42,11 @@ const routes = astroFiles(PAGES_DIR)
 describe('getStaticPaths data loading', () => {
   it('finds the dynamic routes it is supposed to guard', () => {
     expect(routes.map((r) => r.route).sort()).toEqual(
-      expect.arrayContaining(['category/[category].astro', 'products/[slug].astro'])
+      expect.arrayContaining([
+        'category/[category]/index.astro',
+        'category/[category]/[sub].astro',
+        'products/[slug].astro',
+      ])
     )
   })
 

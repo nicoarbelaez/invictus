@@ -8,6 +8,8 @@ import { currentBrand } from '@/features/seasons/domain/season-brand'
 import { cn } from '@/lib/utils'
 import { getSiteSettings } from '@/lib/cms'
 import { productRepository } from '@/features/product/repository'
+import { productsForCategory, subtypeChips } from '@/features/product/components/catalog'
+import { oncePerBuild } from '@/lib/cms/once-per-build'
 import { resolveBuildSeason } from '@/features/seasons/domain/seasons'
 import SnowEffect from '@/features/seasons/effects/snow/snow-effect.astro'
 
@@ -44,14 +46,26 @@ const {
 // Build time only: the season is frozen into the HTML, nothing is decided in the browser.
 const season = resolveBuildSeason()
 
-const [categories, site] = await Promise.all([productRepository.getCategories(), getSiteSettings()])
+const [categories, site, products] = await Promise.all([
+  productRepository.getCategories(),
+  getSiteSettings(),
+  oncePerBuild('products', () => productRepository.getProducts()),
+])
 
 const toNavCategory = (c: (typeof categories)[number]) => ({
   label: c.label == '' ? c.slug : c.label,
   href: `/category/${c.slug}`,
 })
 // The nav panels show a category photo; the footer only needs the link.
-const navCategories = categories.map((c) => ({ ...toNavCategory(c), image: c.image }))
+// Subtypes match the category page chips: only those with pieces, only when there are two or more.
+const navCategories = categories.map((c) => ({
+  ...toNavCategory(c),
+  image: c.image,
+  children: subtypeChips(productsForCategory(products, c.slug), c.slug).map((s) => ({
+    label: s.label,
+    href: `/category/${c.slug}/${s.slug}`,
+  })),
+}))
 const footerCategories = categories.map(toNavCategory)
 ---
 

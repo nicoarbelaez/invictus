@@ -82,13 +82,6 @@ export const CATEGORIES = [
   { slug: 'anillos', label: 'Anillos', isMain: true, image: '/categories/anillos-800.webp' },
   { slug: 'cadenas', label: 'Cadenas', isMain: true, image: '/categories/cadenas-800.webp' },
   { slug: 'pulseras', label: 'Pulseras', isMain: true, image: '/categories/pulseras-800.webp' },
-  {
-    slug: 'tobilleras',
-    label: 'Tobilleras',
-    isMain: true,
-    image: '/categories/tobilleras-800.webp',
-  },
-  { slug: 'manillas', label: 'Manillas', isMain: true, image: '/categories/manillas-800.webp' },
   { slug: 'aretes', label: 'Aretes', isMain: true, image: '/categories/aretes-800.webp' },
   { slug: 'dijes', label: 'Dijes', isMain: true, image: '/categories/dijes-800.webp' },
   { slug: 'otros', label: 'Otros', isMain: false, image: '/categories/otros-800.webp' },
@@ -104,6 +97,8 @@ export interface ProductTypeDefinition {
   fields: readonly FieldKey[]
   /** Measure the customer picks between variants; names the selector. */
   selector?: MeasureKey
+  /** URL slug and plural label inside its category; only types that share a category have one. */
+  sub?: { slug: string; label: string }
 }
 
 const CHAIN_FIELDS = ['lengthCm', 'widthMm', 'thicknessMm', 'weave', 'clasp'] as const
@@ -121,36 +116,44 @@ export const PRODUCT_TYPES = {
     category: 'pulseras',
     fields: CHAIN_FIELDS,
     selector: 'lengthCm',
+    // Not "Pulseras": the parent already says it (owner: "Pulseras > Pulseras" se ve fatal).
+    sub: { slug: 'eslabones', label: 'Eslabones' },
   },
   tobillera: {
     label: 'Tobillera',
-    category: 'tobilleras',
+    // Anklets and woven bracelets live under Pulseras (owner, 2026-12-19).
+    category: 'pulseras',
     fields: CHAIN_FIELDS,
     selector: 'lengthCm',
+    sub: { slug: 'tobilleras', label: 'Tobilleras' },
   },
   manilla_tejida: {
     label: 'Manilla tejida',
-    category: 'manillas',
+    category: 'pulseras',
     fields: ['lengthCm', 'widthMm', 'threadMaterial', 'threadColor', 'adjustable'],
     selector: 'lengthCm',
+    sub: { slug: 'manillas', label: 'Manillas' },
   },
   topo: {
     label: 'Topos',
     category: 'aretes',
     fields: ['diameterMm', 'closure'],
     selector: 'diameterMm',
+    sub: { slug: 'topos', label: 'Topos' },
   },
   candonga: {
     label: 'Candongas',
     category: 'aretes',
     fields: ['diameterMm', 'thicknessMm', 'closure'],
     selector: 'diameterMm',
+    sub: { slug: 'candongas', label: 'Candongas' },
   },
   candonga_arete: {
     label: 'Aretes',
     category: 'aretes',
     fields: ['heightMm', 'diameterMm', 'widthMm', 'closure'],
     selector: 'diameterMm',
+    sub: { slug: 'colgantes', label: 'Colgantes' },
   },
   dije: {
     label: 'Dije',
@@ -168,7 +171,7 @@ export const PRODUCT_TYPES = {
   set_juego: { label: 'Set', category: 'otros', fields: [] },
   reloj: { label: 'Reloj', category: 'otros', fields: [] },
   otro: { label: 'Otro', category: 'otros', fields: [] },
-} satisfies Record<ProductType, ProductTypeDefinition>
+} satisfies Record<ProductType, ProductTypeDefinition> as Record<ProductType, ProductTypeDefinition>
 
 export function getProductType(type: ProductType | undefined): ProductTypeDefinition {
   return PRODUCT_TYPES[type ?? 'otro']
@@ -178,4 +181,23 @@ export function getProductType(type: ProductType | undefined): ProductTypeDefini
 export function categoryOf(type: ProductType | undefined) {
   const slug = PRODUCT_TYPES[type ?? 'otro'].category
   return CATEGORIES.find((c) => c.slug === slug)!
+}
+
+export interface Subtype {
+  slug: string
+  label: string
+  types: ProductType[]
+}
+
+/** Subtypes of a category in registry order; empty for single-type categories. */
+export function subtypesOf(category: string): Subtype[] {
+  const subs: Subtype[] = []
+  for (const type of PRODUCT_TYPE_IDS) {
+    const { category: cat, sub } = PRODUCT_TYPES[type]
+    if (cat !== category || !sub) continue
+    const existing = subs.find((s) => s.slug === sub.slug)
+    if (existing) existing.types.push(type)
+    else subs.push({ ...sub, types: [type] })
+  }
+  return subs
 }

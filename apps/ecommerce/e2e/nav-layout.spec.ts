@@ -31,7 +31,12 @@ test.describe('desktop nav', () => {
     const box = (await panel.boundingBox())!
     expect(box.width).toBeLessThan(720)
     expect(box.x + box.width).toBeLessThanOrEqual(1280)
-    await expect(panel.getByRole('link')).toHaveCount(9) // 8 categories + Ver todas
+    const hrefs = await panel
+      .getByRole('link')
+      .evaluateAll((links) => links.map((l) => l.getAttribute('href') ?? ''))
+    // 6 categories (subtype links under them depend on CMS data) + Ver todas
+    expect(hrefs.filter((h) => /^\/category\/[a-z]+$/.test(h))).toHaveLength(6)
+    expect(hrefs).toContain('/catalog')
 
     // The card zooms in: re-hover until the pointer-enter lands on the settled link.
     await expect(async () => {

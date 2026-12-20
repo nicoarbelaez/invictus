@@ -1,0 +1,150 @@
+---
+import BaseLayout from '@/layouts/base-layout.astro'
+import { CategoryCatalog } from '@/features/product/components/category-catalog'
+import {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbSeparator,
+  BreadcrumbPage,
+} from '@/components/ui/breadcrumb'
+import { chipVariants } from '@/components/ui/chip'
+import { ProductList } from '@/components/share/product-list'
+import { cldImage } from '@/lib/media'
+import { cn } from '@/lib/utils'
+import {
+  productsForCategory,
+  productsForSubtype,
+  subtypeChips,
+  suggestFromOtherCategories,
+} from '@/features/product/components/catalog'
+import { subtypesOf, toCardProduct, type Product } from '@/features/product/domain'
+
+interface Props {
+  all: Product[]
+  category: { slug: string; label: string; image?: string }
+  /** Subtype slug; omitted on the category page itself. */
+  sub?: string
+}
+
+const { all, category, sub } = Astro.props
+const subtype = sub ? subtypesOf(category.slug).find((s) => s.slug === sub) : undefined
+const inCategory = productsForCategory(all, category.slug)
+const products = subtype ? productsForSubtype(inCategory, category.slug, subtype.slug) : inCategory
+const chips = subtypeChips(inCategory, category.slug)
+const suggested = suggestFromOtherCategories(all, category.slug)
+const label = subtype?.label ?? category.label
+const base = `/category/${category.slug}`
+// og:image must be absolute
+const shareImage = category.image ? new URL(category.image, Astro.site).href : undefined
+const active = 'border-foreground ring-1 ring-foreground hover:border-foreground'
+---
+
+<BaseLayout
+  title={`${label} | Invictus Joyas`}
+  image={shareImage}
+  imageWidth={shareImage ? 800 : undefined}
+  imageHeight={shareImage ? 1000 : undefined}
+  description={`Explora nuestra colección de ${label.toLowerCase()} en oro 18K.`}
+>
+  <div class="mx-auto max-w-7xl px-4 pt-6 pb-14 md:px-6 md:pt-8 md:pb-24">
+    <Breadcrumb className="mb-8 md:mb-10">
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/">Inicio</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        {
+          subtype ? (
+            <>
+              <BreadcrumbItem>
+                <BreadcrumbLink href={base}>{category.label}</BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>{subtype.label}</BreadcrumbPage>
+              </BreadcrumbItem>
+            </>
+          ) : (
+            <BreadcrumbItem>
+              <BreadcrumbPage>{category.label}</BreadcrumbPage>
+            </BreadcrumbItem>
+          )
+        }
+      </BreadcrumbList>
+    </Breadcrumb>
+
+    <header class="mb-6 flex items-baseline gap-4 md:mb-8">
+      <h1 class="type-page">{label}</h1>
+      <p class="text-muted-foreground text-sm tabular-nums">
+        {products.length}
+        {products.length === 1 ? 'pieza' : 'piezas'}
+      </p>
+    </header>
+
+    {
+      chips.length > 0 && (
+        <nav aria-label={`Tipos de ${category.label.toLowerCase()}`} class="mb-8 md:mb-10">
+          <ul class="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
+            <li class="snap-start">
+              <a
+                href={base}
+                aria-current={subtype ? undefined : 'page'}
+                class={cn(chipVariants({ variant: 'link' }), 'h-10', !subtype && active)}
+              >
+                Todos
+              </a>
+            </li>
+            {chips.map((chip) => (
+              <li class="snap-start">
+                <a
+                  href={`${base}/${chip.slug}`}
+                  aria-current={chip.slug === subtype?.slug ? 'page' : undefined}
+                  class={cn(
+                    chipVariants({ variant: 'media' }),
+                    chip.slug === subtype?.slug && active
+                  )}
+                >
+                  {chip.image ? (
+                    <img
+                      src={cldImage(chip.image, 96)}
+                      alt=""
+                      width="32"
+                      height="32"
+                      loading="lazy"
+                      decoding="async"
+                      class="bg-surface size-8 rounded-full object-cover"
+                    />
+                  ) : (
+                    <span class="bg-surface size-8 rounded-full" aria-hidden="true" />
+                  )}
+                  {chip.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+
+    <CategoryCatalog
+      products={products.map(toCardProduct)}
+      client:visible={{ rootMargin: '200px' }}
+    />
+
+    {
+      suggested.length > 0 && (
+        <section aria-labelledby="suggested-title" class="mt-14 md:mt-24">
+          <h2 id="suggested-title" class="type-section mb-8">
+            Quizás te pueda interesar
+          </h2>
+          <ProductList
+            products={suggested.map(toCardProduct)}
+            client:visible={{ rootMargin: '200px' }}
+          />
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>

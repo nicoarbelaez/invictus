@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { specRows, variantLabel, withVariant } from '../components/product-meta'
 import { ProductSchema, type Product } from './product.schema'
-import { CATEGORIES, PRODUCT_TYPES, PRODUCT_TYPE_IDS, categoryOf } from './product-types'
+import {
+  CATEGORIES,
+  PRODUCT_TYPES,
+  PRODUCT_TYPE_IDS,
+  categoryOf,
+  subtypesOf,
+} from './product-types'
 
 const chain: Product = {
   id: 'c',
@@ -35,6 +41,34 @@ describe('product types', () => {
   it('has no Broches category: brooch pieces (a CMS type) fall into Otros', () => {
     expect(CATEGORIES.map((c) => c.slug)).not.toContain('broches')
     expect(categoryOf('broche').slug).toBe('otros')
+  })
+
+  it('groups anklets and woven bracelets under Pulseras: five main categories', () => {
+    expect(CATEGORIES.filter((c) => c.isMain).map((c) => c.slug)).toEqual([
+      'anillos',
+      'cadenas',
+      'pulseras',
+      'aretes',
+      'dijes',
+    ])
+    expect(categoryOf('tobillera').slug).toBe('pulseras')
+    expect(categoryOf('manilla_tejida').slug).toBe('pulseras')
+  })
+
+  it('lists subtypes in registry order, only for categories with several types', () => {
+    expect(subtypesOf('aretes').map((s) => [s.slug, s.label])).toEqual([
+      ['topos', 'Topos'],
+      ['candongas', 'Candongas'],
+      ['colgantes', 'Colgantes'],
+    ])
+    expect(subtypesOf('pulseras').map((s) => s.slug)).toEqual([
+      'eslabones',
+      'tobilleras',
+      'manillas',
+    ])
+    expect(subtypesOf('pulseras')[2].types).toEqual(['manilla_tejida'])
+    expect(subtypesOf('anillos')).toEqual([])
+    expect(subtypesOf('otros')).toEqual([])
   })
 
   it('shows the selected variant values and inherits the rest', () => {

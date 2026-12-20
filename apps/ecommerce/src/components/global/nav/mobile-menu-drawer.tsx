@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { Menu, ShoppingBag, X } from 'lucide-react'
+import { ChevronDown, Menu, ShoppingBag, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -63,6 +63,8 @@ export function MobileMenuDrawer({
 
   const openSheet = useCartUIStore((state) => state.openSheet)
   const [section, setSection] = React.useState(DEFAULT_SECTION)
+  // Subtype lists start closed; one category open at a time.
+  const [openCategory, setOpenCategory] = React.useState<string | null>(null)
   const current = (href: string) => (currentPath === href ? 'page' : undefined)
 
   return (
@@ -100,17 +102,59 @@ export function MobileMenuDrawer({
               <AccordionTrigger className={sectionClass}>Joyas</AccordionTrigger>
               <AccordionContent className="pb-4 [&_a]:no-underline">
                 <ul>
-                  {categories.map((category) => (
-                    <li key={category.href}>
-                      <a
-                        href={category.href}
-                        aria-current={current(category.href)}
-                        className={itemClass}
-                      >
-                        {category.label}
-                      </a>
-                    </li>
-                  ))}
+                  {categories.map((category) => {
+                    const children = category.children ?? []
+                    const open = openCategory === category.href
+                    const listId = `sub-${category.href.split('/').pop()}`
+                    return (
+                      <li key={category.href}>
+                        <div className="flex items-center justify-between gap-2">
+                          <a
+                            href={category.href}
+                            aria-current={current(category.href)}
+                            className={cn(itemClass, 'flex-1')}
+                          >
+                            {category.label}
+                          </a>
+                          {children.length > 0 && (
+                            <button
+                              type="button"
+                              aria-expanded={open}
+                              aria-controls={listId}
+                              aria-label={`Tipos de ${category.label.toLowerCase()}`}
+                              onClick={() => setOpenCategory(open ? null : category.href)}
+                              className="focus-ring text-foreground/70 hover:text-foreground flex size-11 items-center justify-center rounded-sm"
+                            >
+                              <ChevronDown
+                                className={cn('size-4 transition-transform', open && 'rotate-180')}
+                                strokeWidth={1.5}
+                                aria-hidden
+                              />
+                            </button>
+                          )}
+                        </div>
+                        {children.length > 0 && (
+                          <ul
+                            id={listId}
+                            hidden={!open}
+                            className="border-border mb-1 ml-1 border-l pl-4"
+                          >
+                            {children.map((child) => (
+                              <li key={child.href}>
+                                <a
+                                  href={child.href}
+                                  aria-current={current(child.href)}
+                                  className={cn(itemClass, 'min-h-10 text-sm')}
+                                >
+                                  {child.label}
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </li>
+                    )
+                  })}
                   <li>
                     <a
                       href={CATALOG_HREF}

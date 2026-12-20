@@ -30,6 +30,29 @@ describe('MobileMenuDrawer', () => {
     )
   })
 
+  it('keeps subtypes collapsed until their category is expanded', () => {
+    const withSubs = [
+      ...categories,
+      {
+        label: 'Aretes',
+        href: '/category/aretes',
+        children: [{ label: 'Topos', href: '/category/aretes/topos' }],
+      },
+    ]
+    render(<MobileMenuDrawer categories={withSubs} siteName="Invictus" currentPath="/" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
+    const toggle = screen.getByRole('button', { name: 'Tipos de aretes' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('link', { name: 'Topos' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Tipos de anillos' })).toBeNull()
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('link', { name: 'Topos' })).toHaveAttribute(
+      'href',
+      '/category/aretes/topos'
+    )
+  })
+
   it('closes Joyas when Servicios opens, and leaves both closed when Servicios closes', () => {
     openMenu()
     fireEvent.click(section('Servicios'))

@@ -3,6 +3,8 @@ export interface NavCategory {
   href: string
   /** 800w category photo (public/categories); the 400w sibling sits next to it. */
   image?: string
+  /** Subtype links (Topos, Candongas…) shown under the category. */
+  children?: { label: string; href: string }[]
 }
 
 /** Full catalog page, built at build time. */
