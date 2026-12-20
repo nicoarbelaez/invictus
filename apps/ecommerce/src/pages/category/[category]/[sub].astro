@@ -1,0 +1,23 @@
+---
+import CategoryView from '@/features/product/components/category-view.astro'
+import { subtypesOf } from '@/features/product/domain'
+import { productRepository } from '@/features/product/repository'
+import { oncePerBuild } from '@/lib/cms/once-per-build'
+
+// Registry data only (see index.astro): one page per subtype, even before it has pieces.
+export async function getStaticPaths() {
+  const categories = await productRepository.getCategories()
+
+  return categories.flatMap((cat) =>
+    subtypesOf(cat.slug).map((sub) => ({
+      params: { category: cat.slug, sub: sub.slug },
+      props: { category: { slug: cat.slug, label: cat.label, image: cat.image }, sub: sub.slug },
+    }))
+  )
+}
+
+const { category, sub } = Astro.props
+const all = await oncePerBuild('products', () => productRepository.getProducts())
+---
+
+<CategoryView all={all} category={category} sub={sub} />

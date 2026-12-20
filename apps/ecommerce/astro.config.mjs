@@ -75,6 +75,9 @@ export default defineConfig({
   redirects: {
     '/catalogo': '/catalog',
     '/compramos-tu-oro': '/sell-your-gold',
+    // Manillas and Tobilleras became subtypes of Pulseras (2026-12-19).
+    '/category/manillas': '/category/pulseras/manillas',
+    '/category/tobilleras': '/category/pulseras/tobilleras',
   },
   // Same value as the SITE_URL env var, read here because `site` is needed before Astro loads .env.
   site: process.env.SITE_URL,
