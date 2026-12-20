@@ -153,7 +153,7 @@ function JewelryPanel({
     <div className={cn(panelInnerClass, 'grid grid-cols-[auto_auto] gap-10')}>
       <div>
         <p className={panelLabelClass}>Categorías</p>
-        <ul className="mt-3 grid w-max grid-flow-col grid-rows-5 gap-x-10">
+        <ul className="mt-3 grid w-max grid-flow-col grid-rows-3 gap-x-10 gap-y-1">
           {categories.map((category, i) => (
             <li key={category.href}>
               <NavigationMenuLink
@@ -169,6 +169,27 @@ function JewelryPanel({
                   {category.label}
                 </a>
               </NavigationMenuLink>
+              {category.children && category.children.length > 0 && (
+                <ul className="mt-0.5 flex gap-x-3">
+                  {category.children.map((child) => (
+                    <li key={child.href}>
+                      <NavigationMenuLink
+                        asChild
+                        className="text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground rounded-sm px-0 py-0 text-sm hover:bg-transparent hover:underline focus:bg-transparent aria-[current=page]:underline"
+                      >
+                        <a
+                          href={child.href}
+                          aria-current={currentPath === child.href ? 'page' : undefined}
+                          onPointerEnter={() => setActive(i)}
+                          onFocus={() => setActive(i)}
+                        >
+                          {child.label}
+                        </a>
+                      </NavigationMenuLink>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </li>
           ))}
         </ul>
